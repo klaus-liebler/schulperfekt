@@ -1,0 +1,364 @@
+@page "/bildschirme"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Geraete
+@using SchulPerfekt.Domain.Geraete
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject IJSRuntime Js
+@implements IAsyncDisposable
+
+<PageTitle>Bildschirme – SchulPerfekt</PageTitle>
+<h1>Bildschirme und Prüfungsmodus</h1>
+<p class="sc-unter">Bildschirm zeigen oder Schülerbildschirme ansehen – nur in der eigenen Stunde, ohne Aufzeichnung, endet automatisch mit der Stunde (FA-1526, FA-1528). Auf den Geräten erscheint dabei immer ein Hinweis.</p>
+
+@if (stunden.Count == 0)
+{
+    <p class="sc-hinweis">Laut Plan läuft gerade keine eigene Stunde. Bildschirme lassen sich ab fünf Minuten vor Beginn bis zum Ende einer eigenen Stunde übertragen.</p>
+}
+else
+{
+    <div class="sc-zeile" style="margin-bottom:12px">
+        @foreach (var s in stunden)
+        {
+            <RadzenButton Text="@($"{s.Stunde}. Std. · {s.Lerngruppe} · {s.Fach}")" ButtonStyle="@(s.LerngruppeId == gruppe?.LerngruppeId ? ButtonStyle.Primary : ButtonStyle.Light)"
+                          Click="@(() => Waehlen(s))" />
+        }
+    </div>
+}
+
+<details class="sc-karte" style="margin-bottom:12px">
+    <summary>Stunde nicht im Plan (z. B. kurzfristige Vertretung)?</summary>
+    <p class="sc-unter">Der Plan ist nicht immer aktuell. Mit kurzer Begründung lässt sich trotzdem übertragen (höchstens 45 Minuten); die Schulleitung erhält einen Hinweis (NFA-21).</p>
+    <div class="sc-zeile">
+        <RadzenDropDown @bind-Value="ohnePlanKlasse" Data="@klassen" TextProperty="Text" ValueProperty="Wert" Placeholder="Klasse" Style="width:140px" aria-label="Klasse" />
+        <RadzenTextBox @bind-Value="ohnePlanGrund" Placeholder="Begründung, z. B. Vertretung für Frau Graf" Style="width:340px" aria-label="Begründung" />
+        <BegruendeterButton Text="Auswählen" ButtonStyle="ButtonStyle.Light" Click="OhnePlan"
+                            Freigabe="@(ohnePlanKlasse == Guid.Empty || string.IsNullOrWhiteSpace(ohnePlanGrund) ? Freigabe.Nein("ANGABEN_FEHLEN", "Klasse und Begründung angeben.") : null)" />
+    </div>
+</details>
+
+@if (gruppe is { } gw)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile"><h2>@gw.Lerngruppe – Geräte</h2><span class="sc-unter">bis @Schulzeit.Lokal(gw.Ende).ToString("HH:mm") Uhr</span>
+            @if (gw.GrundOhnePlan is { } begruendung) { <span class="sc-pille warn">ohne Stunde laut Plan: @begruendung</span> }</div>
+        @if (geraete.Count == 0)
+        {
+            <p class="sc-leise">An Kinder dieser Lerngruppe sind keine Geräte ausgegeben (Seite „Geräte“, Ausgeben).</p>
+        }
+        else
+        {
+            <table class="sc-tabelle">
+                <thead><tr><th><input type="checkbox" checked="@(auswahl.Count == geraete.Count(x => x.Eingerichtet))" @onchange="AlleUmschalten" aria-label="alle wählen" /></th><th>Kind</th><th>Gerät</th><th>Hinweis</th></tr></thead>
+                @foreach (var g in geraete)
+                {
+                    <tr>
+                        <td><input type="checkbox" disabled="@(!g.Eingerichtet)" checked="@auswahl.Contains(g.GeraetId)" @onchange="@(() => Umschalten(g.GeraetId))" aria-label="@g.Person" /></td>
+                        <td>@g.Person</td><td>@g.Bezeichnung</td><td class="sc-leise">@g.Hinweis</td>
+                    </tr>
+                }
+            </table>
+            <div class="sc-zeile" style="margin-top:10px">
+                <BegruendeterButton Text="Bildschirme ansehen" Icon="grid_view" Click="Ansehen"
+                                    Freigabe="@(auswahl.Count == 0 ? Freigabe.Nein("KEINE_AUSWAHL", "Zuerst mindestens ein Gerät wählen.") : null)" />
+                <RadzenButton Text="Meinen Bildschirm zeigen" Icon="present_to_all" ButtonStyle="ButtonStyle.Light" Click="@(() => Zeigen(null))" />
+                <BegruendeterButton Text="Prüfungsmodus an" Icon="lock" ButtonStyle="ButtonStyle.Light" Click="@(() => Pruefung(true))"
+                                    Freigabe="@(auswahl.Count == 0 ? Freigabe.Nein("KEINE_AUSWAHL", "Zuerst mindestens ein Gerät wählen.") : null)" />
+                <BegruendeterButton Text="Prüfungsmodus aus" Icon="lock_open" ButtonStyle="ButtonStyle.Light" Click="@(() => Pruefung(false))"
+                                    Freigabe="@(auswahl.Count == 0 ? Freigabe.Nein("KEINE_AUSWAHL", "Zuerst mindestens ein Gerät wählen.") : null)" />
+            </div>
+        }
+    </section>
+
+    @if (vorschlag is { } pv)
+    {
+        <section class="sc-karte sc-hinweis">
+            <h2>Vorschlag: Prüfungsmodus für „@pv.Titel“</h2>
+            <p class="sc-unter">Laut Leistungsnachweis heute eine @pv.Art.Anzeigetext(). Der Vorschlag startet nichts – Auswahl oben anpassen (nur Anwesende), dann übernehmen oder ignorieren.</p>
+            @foreach (var z in pv.Geraete.Where(x => x.ZeitzugabeProzent > 0))
+            {
+                <div class="sc-zeile"><span class="sc-pille">Zeitzugabe @z.ZeitzugabeProzent %</span> @z.Person (Nachteilsausgleich)</div>
+            }
+            <RadzenButton Text="Vorschlag übernehmen" Icon="lock" Click="@(() => Pruefung(true))" />
+        </section>
+    }
+
+    <section class="sc-karte">
+        <h2>Unterrichtsprofil für diese Stunde</h2>
+        <p class="sc-unter">Nur die Apps des Profils sind auf Schul- und Leihgeräten nutzbar; endet automatisch mit der Stunde, danach gilt wieder das Grundprofil der Klasse. Privatgeräte bleiben unberührt.</p>
+        <div class="sc-zeile">
+            <RadzenDropDown TValue="Guid" @bind-Value="profilId" Data="@profile" TextProperty="Bezeichnung" ValueProperty="Id" Placeholder="Profil" Style="width:240px" aria-label="Profil" />
+            <BegruendeterButton Text="Aktivieren" Icon="apps" Click="Aktivieren" Freigabe="@(profilId == Guid.Empty ? Freigabe.Nein("KEIN_PROFIL", "Zuerst ein Profil wählen.") : null)" />
+        </div>
+        @foreach (var a in aktiv)
+        {
+            <div class="sc-zeile"><span class="sc-pille gut">aktiv</span> „@a.Profil“ in der @a.Lerngruppe bis @Schulzeit.Lokal(a.Ende).ToString("HH:mm") Uhr (@a.Geraete Geräte)
+                <RadzenButton Text="Beenden" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => ProfilBeenden(a.Id))" /></div>
+        }
+        <div class="sc-zeile" style="margin-top:8px">
+            <RadzenButton Text="Internet für private Geräte freischalten" Icon="wifi" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="Netz" />
+            @foreach (var n in netz)
+            {
+                <span class="sc-pille gut">Internet frei bis @Schulzeit.Lokal(n.Ende).ToString("HH:mm")</span>
+                <RadzenButton Text="beenden" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => NetzEnde(n.Id))" />
+            }
+        </div>
+        <Anlegen Objekt="Unterrichtsprofil" Ok="ProfilAnlegen" Grund="@(string.IsNullOrWhiteSpace(neuName) ? "Bitte eine Bezeichnung eintragen." : null)"
+                 Hinweis="@(apps.Count == 0 ? "Keine Lern-App mit Android-Paket freigegeben („App-Katalog“ der Unterrichts-Apps) – ein Profil kann dann nur sperren." : "Welche Apps die Tablets der Klasse während der Stunde zeigen.")">
+            <label class="sc-feldname" for="profil-name">Bezeichnung</label>
+            <input id="profil-name" class="rz-textbox" @bind="neuName" @bind:event="oninput" placeholder="z. B. Lesen mit Antolin" />
+            <label class="sc-feldname">Erlaubte Apps</label>
+            @foreach (var app in apps)
+            {
+                <label><input type="checkbox" checked="@neuApps.Contains(app.Wert)" @onchange="@(() => { if (!neuApps.Remove(app.Wert)) neuApps.Add(app.Wert); })" /> @app.Text</label>
+            }
+            <RadzenDropDown TValue="Guid?" @bind-Value="neuFokus" Data="@apps.Where(x => neuApps.Contains(x.Wert))" TextProperty="Text" ValueProperty="Wert" AllowClear="true"
+                            Placeholder="Fokus-App (Vollbild)" aria-label="Fokus-App" />
+            <label><input type="checkbox" @bind="neuSperren" /> Bildschirme sperren</label>
+        </Anlegen>
+    </section>
+}
+
+@foreach (var u in laufend)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>@(u.Richtung == Bildschirmrichtung.AnDieLehrkraft ? "Schülerbildschirme" : u.Weitergabe ? "Schülerbildschirm für alle" : "Ihr Bildschirm für alle")</h2>
+            <span class="sc-pille warn">läuft bis @Schulzeit.Lokal(u.Ende).ToString("HH:mm")</span>
+            <RadzenButton Text="Beenden" Icon="stop_screen_share" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" Click="@(() => Beenden(u.Id))" />
+        </div>
+        @if (u.Richtung == Bildschirmrichtung.AnDieLehrkraft)
+        {
+            <div class="sc-kacheln">
+                @foreach (var t in u.Geraete)
+                {
+                    <figure class="sc-kachel">
+                        <img class="sc-bild-leer" data-bild="@($"api/bildschirm/{u.Id}/bild/{t.GeraetId}")" alt="@($"Bildschirm von {t.Person}")" />
+                        <figcaption>
+                            <b>@t.Person</b>
+                            <span class="sc-leise">@(t.LetztesBild is null ? "wartet auf Zustimmung am Gerät …" : "live")</span>
+                            <RadzenButton Text="Für alle zeigen" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Disabled="@(t.LetztesBild is null)" Click="@(() => Zeigen(t.GeraetId))" />
+                        </figcaption>
+                    </figure>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="sc-leise">
+                @u.Geraete.Count(t => t.Verbunden) von @u.Geraete.Count Geräten zeigen das Bild.
+                @if (!u.Weitergabe && u.BildDerLehrkraft is null) { <span>Bitte im Browser den Bildschirm oder ein Fenster freigeben.</span> }
+            </p>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Stundenangebot> stunden = [];
+    private Stundenangebot? gruppe;
+    private IReadOnlyList<Schuelergeraet> geraete = [];
+    private readonly HashSet<Guid> auswahl = [];
+    private IReadOnlyList<Uebertragungsstand> laufend = [];
+    private IReadOnlyList<Auswahl<Guid>> klassen = [];
+    private Guid ohnePlanKlasse;
+    private string ohnePlanGrund = "";
+    private Timer? takt;
+    private Pruefungsvorschlag? vorschlag;
+    private IReadOnlyList<Profilzeile> profile = [];
+    private IReadOnlyList<Auswahl<Guid>> apps = [];
+    private IReadOnlyList<Aktivierungsstand> aktiv = [];
+    private Guid profilId;
+    private Guid? neuFokus;
+    private string neuName = "";
+    private bool neuSperren;
+    private readonly HashSet<Guid> neuApps = [];
+    private IReadOnlyList<SchulPerfekt.Application.Netz.Netzfreigabezeile> netz = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        stunden = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().StundenJetztAsync()) ?? [];
+        if (stunden.Count == 1)
+        {
+            await Waehlen(stunden[0]);
+        }
+
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().KlassenAsync()) ?? [];
+        await StandLaden();
+        takt = new Timer(async _ => { await StandLaden(); await InvokeAsync(StateHasChanged); }, null, 3000, 3000);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erstes)
+    {
+        if (laufend.Any(u => u.Richtung == Bildschirmrichtung.AnDieLehrkraft))
+        {
+            await Js.InvokeVoidAsync("scBildschirm.kachelnStarten");
+        }
+    }
+
+    private async Task StandLaden() => laufend = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().LaufendeAsync()) ?? [];
+
+    private async Task Waehlen(Stundenangebot s)
+    {
+        gruppe = s;
+        geraete = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().GeraeteAsync(s.LerngruppeId)) ?? [];
+        auswahl.Clear();
+        auswahl.UnionWith(geraete.Where(g => g.Eingerichtet).Select(g => g.GeraetId));
+        vorschlag = s.GrundOhnePlan is null ? await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().PruefungsvorschlagAsync(s.LerngruppeId)) : null;
+        if (vorschlag is { } v)
+        {
+            auswahl.IntersectWith(v.Geraete.Select(x => x.GeraetId));
+        }
+
+        await ProfileLaden();
+    }
+
+    private async Task ProfileLaden()
+    {
+        profile = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().ProfileAsync()) ?? [];
+        apps = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().AppsAsync()) ?? [];
+        aktiv = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().LaufendeAsync()) ?? [];
+        netz = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulPerfekt.Application.Netz.NetzDienst>().LaufendeAsync()) ?? [];
+    }
+
+    private async Task Netz()
+    {
+        if (gruppe is { } g && await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulPerfekt.Application.Netz.NetzDienst>().FreischaltenAsync(g.LerngruppeId, g.GrundOhnePlan)) is { } folge)
+        {
+            Arbeit.Erfolg(folge.Meldung);
+        }
+
+        await ProfileLaden();
+    }
+
+    private async Task NetzEnde(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SchulPerfekt.Application.Netz.NetzDienst>().BeendenAsync(id); return true; });
+        await ProfileLaden();
+    }
+
+    private async Task Aktivieren()
+    {
+        if (gruppe is { } g && await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().AktivierenAsync(g.LerngruppeId, profilId, g.GrundOhnePlan)) is { } folge)
+        {
+            Arbeit.Erfolg(folge.Meldung);
+        }
+
+        await ProfileLaden();
+    }
+
+    private async Task ProfilBeenden(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<UnterrichtDienst>().BeendenAsync(id); return true; });
+        await ProfileLaden();
+    }
+
+    private async Task<bool> ProfilAnlegen()
+    {
+        var ok = false;
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<UnterrichtDienst>().ProfilAnlegenAsync(neuName, neuApps.ToList(), neuFokus, neuSperren)) is { } id)
+        {
+            profilId = id;
+            neuName = "";
+            neuApps.Clear();
+            neuFokus = null;
+            ok = true;
+        }
+
+        await ProfileLaden();
+        return ok;
+    }
+
+    private async Task OhnePlan()
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().OhnePlanAsync(ohnePlanKlasse, ohnePlanGrund)) is { } s)
+        {
+            await Waehlen(s);
+        }
+    }
+
+    private void Umschalten(Guid id)
+    {
+        if (!auswahl.Remove(id))
+        {
+            auswahl.Add(id);
+        }
+    }
+
+    private void AlleUmschalten()
+    {
+        if (auswahl.Count == geraete.Count(x => x.Eingerichtet))
+        {
+            auswahl.Clear();
+        }
+        else
+        {
+            auswahl.UnionWith(geraete.Where(g => g.Eingerichtet).Select(g => g.GeraetId));
+        }
+    }
+
+    private async Task Ansehen()
+    {
+        if (gruppe is { } g && await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().AnsehenAsync(g.LerngruppeId, auswahl.ToList(), g.GrundOhnePlan)) != Guid.Empty)
+        {
+            await StandLaden();
+        }
+    }
+
+    private async Task Zeigen(Guid? quelle)
+    {
+        if (gruppe is not { } g)
+        {
+            return;
+        }
+
+        var id = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().ZeigenAsync(g.LerngruppeId, quelle, g.GrundOhnePlan));
+        if (id != Guid.Empty && quelle is null && !await Js.InvokeAsync<bool>("scBildschirm.teilen", id))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<BildschirmDienst>().BeendenAsync(id); return true; });
+            Arbeit.Erfolg("Freigabe im Browser abgebrochen – Übertragung beendet.");
+        }
+
+        await StandLaden();
+    }
+
+    private async Task Pruefung(bool an)
+    {
+        if (gruppe is { } g && await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BildschirmDienst>().PruefungsmodusAsync(g.LerngruppeId, auswahl.ToList(), an, g.GrundOhnePlan))
+                is { } folge)
+        {
+            Arbeit.Erfolg(folge.Meldung);
+        }
+    }
+
+    private async Task Beenden(Guid id)
+    {
+        var u = laufend.FirstOrDefault(x => x.Id == id);
+        if (u is { Richtung: Bildschirmrichtung.AnDieKlasse, Weitergabe: false })
+        {
+            await Js.InvokeVoidAsync("scBildschirm.beenden");
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<BildschirmDienst>().BeendenAsync(id); return true; });
+        await StandLaden();
+        if (!laufend.Any(x => x.Richtung == Bildschirmrichtung.AnDieLehrkraft))
+        {
+            await Js.InvokeVoidAsync("scBildschirm.kachelnStoppen");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (takt is not null)
+        {
+            await takt.DisposeAsync();
+        }
+
+        try
+        {
+            await Js.InvokeVoidAsync("scBildschirm.kachelnStoppen");
+        }
+        catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException)
+        {
+            // Verbindung schon weg bzw. nur statisch vorgerendert (dann lief nie ein Skript)
+        }
+    }
+}

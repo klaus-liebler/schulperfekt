@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H5P – SchulPerfekt</title>
+    <link rel="stylesheet" href="werkzeug.css">
+    <script src="h5p/main.bundle.js"></script>
+</head>
+<body>
+<div class="wz-seite" id="seite" hidden>
+    <header class="wz-kopf">
+        <div><h1 id="titel"></h1><p id="auftrag"></p></div>
+        <span class="wz-leise" id="stand"></span>
+    </header>
+    <div style="flex:1;overflow:auto;padding:14px"><div id="h5p" style="max-width:960px;margin:0 auto"></div></div>
+</div>
+<main class="wz-fehler" id="meldung"><h1>H5P</h1><p>H5P wird geladen …</p></main>
+<script>
+// H5P in SchulPerfekt (FA-1428): Paket der Lehrkraft (h5p-standalone, MIT); Ergebnis (xAPI „completed/answered“ mit Punkten) wird beim Kind gespeichert.
+const id = new URLSearchParams(location.search).get("id");
+const api = p => `/api/werkzeug/${id}${p}`;
+(async () => {
+    const r = await fetch(api(""));
+    if (r.status === 401) { location.href = "/anmelden?ReturnUrl=" + encodeURIComponent(location.pathname + location.search); return; }
+    const start = await r.json();
+    if (!r.ok) { document.querySelector("#meldung p").textContent = start.fehler ?? "Nicht verfügbar."; return; }
+    document.getElementById("titel").textContent = start.titel;
+    document.getElementById("auftrag").textContent = start.auftrag;
+    if (start.punkte != null) document.getElementById("stand").textContent = `Bisher: ${start.punkte} von ${start.hoechstpunkte} Punkten`;
+    document.getElementById("meldung").hidden = true;
+    document.getElementById("seite").hidden = false;
+    await new H5PStandalone.H5P(document.getElementById("h5p"), {
+        h5pJsonPath: api("/h5p"), frameJs: "h5p/frame.bundle.js", frameCss: "h5p/styles/h5p.css", frame: false, copyright: true,
+    });
+    H5P.externalDispatcher.on("xAPI", async ereignis => {
+        const s = ereignis.data.statement;
+        const verb = s.verb?.id ?? "";
+        if (!s.result?.score || !(verb.endsWith("/completed") || verb.endsWith("/answered")) || s.context?.contextActivities?.parent) return;
+        const ergebnis = JSON.stringify({ verb, ergebnis: s.result, zeitpunkt: new Date().toISOString() });
+        const a = await fetch(api(`/stand?punkte=${s.result.score.raw}&hoechstpunkte=${s.result.score.max}`),
+            { method: "POST", headers: { "Content-Type": "application/json" }, body: ergebnis });
+        document.getElementById("stand").textContent = a.ok ? `Gespeichert: ${s.result.score.raw} von ${s.result.score.max} Punkten` : "Speichern fehlgeschlagen";
+    });
+})();
+</script>
+</body>
+</html>

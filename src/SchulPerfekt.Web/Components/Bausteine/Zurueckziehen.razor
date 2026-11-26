@@ -1,0 +1,65 @@
+@*
+    Einheitliches Zurückziehen einer Fehleingabe (Korrekturregel, Klaus 24.11.2026): kleine Schaltfläche „Zurückziehen …“ öffnet eine Rückfrage mit
+    Begründungsfeld. Wer selbst eingetragen hat, darf 30 Minuten lang ohne Begründung zurückziehen; danach – und für fremde Einträge – ist sie Pflicht.
+    Ob das zutrifft, prüft der Dienst; die Meldung erklärt es. Der Eintrag bleibt durchgestrichen bzw. als Storno nachvollziehbar erhalten.
+*@
+<button type="button" class="sc-knopf leicht klein" @onclick="Oeffnen" title="Fehleingabe zurückziehen">@Text …</button>
+@if (offen)
+{
+    <div class="sc-modal-hintergrund">
+        <div class="sc-modal" role="dialog" aria-modal="true" aria-label="@Titel" @onkeydown="Taste" style="max-width:520px">
+            <h2>@Titel</h2>
+            <p class="sc-unter">@Was – der Eintrag bleibt nachvollziehbar erhalten. Kurz nach dem Eintragen geht es ohne Begründung, sonst bitte begründen.</p>
+            <div class="sc-modal-inhalt">
+                <input class="rz-textbox" @bind="grund" @bind:event="oninput" placeholder="Begründung, z. B. falsche Person ausgewählt" aria-label="Begründung" />
+            </div>
+            <div class="sc-dialogfuss">
+                <span class="sc-tastenhinweis"><kbd>Esc</kbd> bricht ab</span>
+                <button type="button" class="sc-knopf leicht" @onclick="() => offen = false">Abbrechen</button>
+                <button type="button" class="sc-knopf" disabled="@laeuft" @onclick="OkAsync">@Text</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Was zurückgezogen wird, z. B. „Fundstück „Blaue Jacke““.</summary>
+    [Parameter, EditorRequired] public string Was { get; set; } = "";
+    [Parameter] public string Text { get; set; } = "Zurückziehen";
+    [Parameter] public string Titel { get; set; } = "Fehleingabe zurückziehen?";
+    /// <summary>Aktion mit Begründung (leer = keine); true schließt den Dialog.</summary>
+    [Parameter, EditorRequired] public Func<string?, Task<bool>> Aktion { get; set; } = _ => Task.FromResult(true);
+
+    private bool offen, laeuft;
+    private string grund = "";
+
+    private void Oeffnen()
+    {
+        grund = "";
+        offen = true;
+    }
+
+    private void Taste(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            offen = false;
+        }
+    }
+
+    private async Task OkAsync()
+    {
+        laeuft = true;
+        try
+        {
+            if (await Aktion(string.IsNullOrWhiteSpace(grund) ? null : grund.Trim()))
+            {
+                offen = false;
+            }
+        }
+        finally
+        {
+            laeuft = false;
+        }
+    }
+}

@@ -1,0 +1,26 @@
+# SchulPerfekt: PostgreSQL 17 für Entwicklung und Tests (architektur.md „Datenbank“).
+# Entwicklung:  docker compose -f deploy/docker-compose.yml up -d db
+# Betrieb:      siehe deploy/server/README-server.md (eigene compose.yml mit Anwendung, nginx davor, Sicherung)
+# Eigene Ports (5440 Datenbank, 5300 Anwendung), damit andere Projekte auf dem Rechner nicht gestört werden.
+name: schulperfekt
+services:
+  db:
+    image: postgres:17
+    # viele Tabellen mit Ausschlussbedingungen und Row-Level Security: mehr Sperren je Transaktion als der Standard (64);
+    # bis zu 20 Schulungsinstanzen mit je eigenem Verbindungspool (FK-14): mehr Verbindungen als der Standard (100)
+    command: ["postgres", "-c", "max_locks_per_transaction=256", "-c", "max_connections=400"]
+    environment:
+      POSTGRES_USER: schulperfekt
+      # Nur für die lokale Entwicklung; der Server hat eigene Zufallswerte (deploy/server).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-entwicklung}
+      POSTGRES_DB: schulperfekt
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - schulperfekt-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U schulperfekt"]
+      interval: 5s
+      retries: 20
+volumes:
+  schulperfekt-db:

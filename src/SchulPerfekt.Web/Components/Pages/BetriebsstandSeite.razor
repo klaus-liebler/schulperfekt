@@ -1,0 +1,100 @@
+@page "/betrieb"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Betrieb
+@using SchulPerfekt.Domain.Betrieb
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Betriebsstand – SchulPerfekt</PageTitle>
+<h1>Betriebsstand</h1>
+<p class="sc-unter">Sicherungen mit Rücksicherungsprobe (NFA-12), Zeitplanerläufe und Zustellkanäle. Sicherung und Probe laufen nachts auf dem Server
+    (<code>deploy/server</code>, Schritt 04) und tragen sich hier ein.</p>
+
+@if (stand is not null)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>Sicherung</h2>
+            @if (stand.Sicherungslage.Erlaubt)
+            {
+                <span class="sc-pille gut">in Ordnung</span>
+            }
+            else
+            {
+                <span class="sc-pille @(stand.SicherungUeberwacht ? "krit" : "warn")">@stand.Sicherungslage.Text</span>
+            }
+        </div>
+        <dl class="sc-felder">
+            <dt>Letzte Sicherung</dt><dd>@Lauf(stand.LetzteSicherung)</dd>
+            <dt>Letzte Rücksicherungsprobe</dt><dd>@Lauf(stand.LetzteProbe)</dd>
+            <dt>Überwachung</dt><dd>@(stand.SicherungUeberwacht ? "an: fehlt eine geprüfte Sicherung länger als 26 Stunden, bekommt die Systemverwaltung eine Aufgabe" : "aus (Entwicklung bzw. Testsystem ohne Server-Skripte)")</dd>
+        </dl>
+        @if (stand.Verlauf.Count > 0)
+        {
+            <table class="sc-tabelle">
+                <thead><tr><th>Beginn</th><th>Art</th><th>Ergebnis</th><th>Größe</th><th>Hinweis</th></tr></thead>
+                @foreach (var s in stand.Verlauf)
+                {
+                    <tr>
+                        <td>@Schulzeit.Lokal(s.Beginn).ToString("dd.MM. HH:mm")</td><td>@s.Art.Anzeigetext()</td>
+                        <td><span class="sc-pille @(s.Erfolgreich ? "gut" : "krit")">@(s.Erfolgreich ? "erfolgreich" : "gescheitert")</span></td>
+                        <td>@Groesse(s.Groesse)</td><td>@s.Hinweis</td>
+                    </tr>
+                }
+            </table>
+        }
+    </section>
+
+    <section class="sc-karte">
+        <h2>Zustellkanäle</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Kanal</th><th>Anbindung</th><th>wartend</th><th>versendet (7 Tage)</th><th>fehlgeschlagen (7 Tage)</th></tr></thead>
+            @foreach (var k in stand.Kanaele)
+            {
+                <tr>
+                    <td>@k.Kanal.Anzeigetext()</td>
+                    <td><span class="sc-pille @(k.Echt ? "gut" : "warn")">@(k.Echt ? "echt" : "Mock")</span> @k.Beschreibung</td>
+                    <td>@k.Wartend</td><td>@k.VersendetWoche</td>
+                    <td>@if (k.FehlgeschlagenWoche > 0) { <span class="sc-pille krit">@k.FehlgeschlagenWoche</span> } else { <span>0</span> }</td>
+                </tr>
+            }
+        </table>
+    </section>
+
+    <section class="sc-karte">
+        <h2>Zeitplanerläufe</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Start</th><th>Lauf</th><th>Ergebnis</th><th>Anzahl</th></tr></thead>
+            @foreach (var l in stand.Laeufe)
+            {
+                <tr>
+                    <td>@Schulzeit.Lokal(l.Start).ToString("dd.MM. HH:mm")</td><td>@l.Art</td>
+                    <td><span class="sc-pille @(l.Erfolgreich ? "gut" : "krit")">@(l.Erfolgreich ? "erfolgreich" : l.Fehler ?? "gescheitert")</span></td>
+                    <td>@l.Anzahl</td>
+                </tr>
+            }
+        </table>
+    </section>
+
+    <section class="sc-karte">
+        <h2>Netz und Mail</h2>
+        <p class="sc-unter">Netz (Captive Portal bzw. RADIUS) und Mailserver fragen mit dem Schlüssel „Netz:Schluessel“ ab: <code>/api/netz/zulassungen</code> (Schulkonten mit
+            freigeschaltetem Internet) und <code>/api/mail/konten</code> (Mailkonten der Beschäftigten aus „Netz:Maildomaene“). Ohne Schlüssel sind beide Abfragen aus.</p>
+        @if (mail is not null) { <a href="@($"data:text/csv;charset=utf-8,{Uri.EscapeDataString(mail)}")" download="mailkonten.csv">mailkonten.csv</a> }
+        else { <RadzenButton Text="Mailkonten als CSV" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="Mail" /> }
+    </section>
+}
+
+@code {
+    private Betriebsstand? stand;
+    private string? mail;
+
+    private async Task Mail() => mail = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulPerfekt.Application.Netz.NetzDienst>().MailkontenExportAsync());
+
+    protected override async Task OnInitializedAsync() =>
+        stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<BetriebDienst>().StandAsync());
+
+    private static string Lauf(Sicherungslauf? s) => s is null ? "noch keine"
+        : $"{Schulzeit.Lokal(s.Ende):dd.MM.yyyy HH:mm} – {(s.Erfolgreich ? "erfolgreich" : "gescheitert")}, {Groesse(s.Groesse)}";
+
+    private static string Groesse(long b) => b switch { 0 => "–", < 1024 * 1024 => $"{b / 1024.0:0} KiB", _ => $"{b / 1024.0 / 1024.0:0.0} MiB" };
+}

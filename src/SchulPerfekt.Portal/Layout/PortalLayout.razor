@@ -1,0 +1,43 @@
+@inherits LayoutComponentBase
+@inject Api Api
+<div class="pt-app">
+    <header class="pt-kopf">
+        <a href="./"><img src="../design/logo-marke.svg" alt="" width="28" height="28" /><span>Schul<em>Perfekt</em></span></a>
+        <span style="font-size:13px">@ich?.Name</span>
+    </header>
+    @if (ich?.Kontext == "Uebung")
+    {
+        <div class="pt-uebung">ÜBUNG – erfundene Daten, nichts wird versendet</div>
+    }
+    <main class="pt-inhalt">@Body</main>
+    <nav class="pt-unten" aria-label="App-Navigation">
+        <a href="./">Start</a>
+        @if (ich?.Eltern == true)
+        {
+            <a href="krankmeldung">Krankmelden</a>
+            <a href="nachrichten">Nachrichten</a>
+        }
+        @if (ich?.Lehrkraft == true)
+        {
+            <a href="stunden">Stunden</a>
+            <a href="abwesenheit">Ich bin krank</a>
+        }
+        <a href="/">Verwaltung</a>
+    </nav>
+</div>
+
+@code {
+    private SchulPerfekt.Fachregeln.Portal.Ich? ich;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            ich = await Api.HolenAsync<SchulPerfekt.Fachregeln.Portal.Ich>("ich");
+        }
+        catch (Exception fehler) when (fehler is Ablehnung or HttpRequestException)
+        {
+            // offline: die Seiten zeigen den gespeicherten Stand
+        }
+    }
+}

@@ -1,0 +1,138 @@
+@page "/aufsicht"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Aufsicht
+@using SchulPerfekt.Domain.Aufsicht
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Schulaufsicht – SchulPerfekt</PageTitle>
+<h1>Schulaufsicht</h1>
+<p class="sc-unter">Meldungen der Schule an die Schulaufsicht als versiegelte Dokumente mit Eingangsbestätigung (FA-1901); die Aufsicht sieht Kennzahlen ohne Einzeldaten (FA-1902).</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+@if (eigene is not null)
+{
+    <section class="sc-karte">
+        <h2>Meldung abgeben (Schulleitung)</h2>
+        <div class="sc-zeile">
+            <RadzenDropDown TValue="Meldungsart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art der Meldung" />
+            <RadzenTextBox @bind-Value="betreff" Placeholder="Betreff" Style="flex:1" aria-label="Betreff" />
+        </div>
+        <RadzenTextArea @bind-Value="text" Rows="4" Style="width:100%" Placeholder="Sachverhalt – Namen von Kindern nur, wenn nötig" aria-label="Text der Meldung" />
+        <RadzenButton Text="Melden" Icon="send" Click="Melden" />
+        <div class="sc-zeile" style="margin-top:8px">
+            <b>Amtliche Schulstatistik</b>
+            <label>Stichtag</label><RadzenDatePicker TValue="DateTime" @bind-Value="stichtag" DateFormat="dd.MM.yyyy" />
+            <label><input type="checkbox" @bind="trotz" /> trotz offener Plausibilitätsbefunde</label>
+            <button type="button" class="sc-knopf leicht" @onclick="StatistikMelden">Als signierten Export melden …</button>
+        </div>
+        <table class="sc-tabelle" style="margin-top:12px">
+            @foreach (var m in eigene)
+            {
+                <tr><td>@Schulzeit.Lokal(m.GemeldetUm).ToString("dd.MM.yyyy")</td><td>@m.Art.Anzeigetext()</td><td><a href="@($"pruefen/{m.Pruefcode}")">@m.Betreff</a></td>
+                    <td>@if (m.EingangBestaetigtUm is { } e) { <span class="sc-pille gut">Eingang @Schulzeit.Lokal(e).ToString("dd.MM.")</span> } else { <span class="sc-pille warn">unbestätigt</span> }
+                        @if (m.Rueckfrage is { } r) { <span class="sc-hinweis">Rückfrage: @r</span> }
+                        @if (m.AntwortPruefcode is { } ac) { <a href="@($"pruefen/{ac}")">Antwort vom @Schulzeit.Lokal(m.BeantwortetUm!.Value).ToString("dd.MM.")</a> }
+                        else if (m.RueckfrageOffen)
+                        {
+                            <Anlegen Objekt="Antwort" Titel="@($"Rückfrage beantworten: {m.Betreff}")" OkText="Versiegeln und senden" Breite="640px" Ok="@(() => Antworten(m))"
+                                     Geoeffnet="@(() => antwort = "")" Grund="@(string.IsNullOrWhiteSpace(antwort) ? "Bitte die Antwort eintragen." : null)"
+                                     Hinweis="@($"Rückfrage: {m.Rueckfrage}")">
+                                <RadzenTextArea @bind-Value="antwort" Rows="6" aria-label="Antwort" />
+                            </Anlegen>
+                        }</td></tr>
+            }
+        </table>
+    </section>
+}
+
+@if (eingang is not null)
+{
+    <section class="sc-karte">
+        <h2>Eingang</h2>
+        <table class="sc-tabelle">
+            @foreach (var m in eingang)
+            {
+                <tr><td>@m.Schule</td><td>@Schulzeit.Lokal(m.GemeldetUm).ToString("dd.MM.yyyy")</td><td>@m.Art.Anzeigetext()</td><td><a href="@($"pruefen/{m.Pruefcode}")">@m.Betreff</a></td>
+                    <td>@if (m.EingangBestaetigtUm is null)
+                        {
+                            <RadzenTextBox @bind-Value="rueckfrage" Placeholder="Rückfrage (optional)" aria-label="Rückfrage" />
+                            <RadzenButton Text="Eingang bestätigen" Size="ButtonSize.ExtraSmall" Click="@(() => Bestaetigen(m))" />
+                        }
+                        else { <span class="sc-pille gut">bestätigt</span> }
+                        @if (m.AntwortPruefcode is { } ac) { <a href="@($"pruefen/{ac}")">Antwort der Schule</a> }
+                        else if (m.RueckfrageOffen) { <span class="sc-pille warn">Rückfrage offen</span> }</td></tr>
+            }
+        </table>
+    </section>
+    <section class="sc-karte">
+        <h2>Kennzahlen (letzte drei Monate)</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Schule</th><th>Kinder</th><th>Monat</th><th>geplant</th><th>vertreten</th><th>entfallen</th><th>Ausfallquote</th></tr></thead>
+            @foreach (var k in kennzahlen)
+            {
+                @foreach (var a in k.Ausfall)
+                {
+                    <tr><td>@k.Schule</td><td>@k.Schueler</td><td>@a.Zeitraum</td><td>@a.Geplant</td><td>@a.Vertreten</td><td>@a.Entfallen</td><td>@a.AusfallQuote %</td></tr>
+                }
+            }
+        </table>
+    </section>
+}
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Meldungsart>> Arten = Anzeige.Liste<Meldungsart>();
+    private IReadOnlyList<Meldungszeile>? eigene, eingang;
+    private IReadOnlyList<Aufsichtskennzahlen> kennzahlen = [];
+    private Meldungsart art = Meldungsart.BesonderesVorkommnis;
+    private string betreff = "", text = "", rueckfrage = "";
+    private NaechsteSchritte? folge;
+    private DateTime stichtag = Spieluhr.Heute;
+    private bool trotz;
+    private string antwort = "";
+
+    private async Task StatistikMelden()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufsichtDienst>().StatistikMeldenAsync(DateOnly.FromDateTime(stichtag), trotz));
+        await Laden();
+    }
+
+    private async Task<bool> Antworten(Meldungszeile m)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufsichtDienst>().RueckfrageBeantwortenAsync(m.Id, antwort));
+        await Laden();
+        return folge is not null;
+    }
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        (eigene, eingang, kennzahlen) = await Arbeit.MitAsync(async sp =>
+        {
+            var d = sp.GetRequiredService<AufsichtDienst>();
+            IReadOnlyList<Meldungszeile>? e = null, g = null;
+            IReadOnlyList<Aufsichtskennzahlen> k = [];
+            try { e = await d.EigeneAsync(); } catch (FachlicherFehler) { }
+            try { g = await d.EingangAsync(); k = await d.KennzahlenAsync(); } catch (FachlicherFehler) { }
+            return (e, g, k);
+        });
+    }
+
+    private async Task Melden()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufsichtDienst>().MeldenAsync(art, betreff, text));
+        if (folge is not null)
+        {
+            betreff = text = "";
+        }
+
+        await Laden();
+    }
+
+    private async Task Bestaetigen(Meldungszeile m)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<AufsichtDienst>().BestaetigenAsync(m.SchuleId, m.Id, rueckfrage); return true; });
+        rueckfrage = "";
+        await Laden();
+    }
+}

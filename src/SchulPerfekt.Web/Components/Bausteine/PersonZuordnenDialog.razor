@@ -1,0 +1,36 @@
+@*
+    Dialog „Person zuordnen“ (FA-3227, FA-3229): fehlertolerante Personenauswahl, OK erst mit gewählter Person. Ergebnis: Personenkurz oder null.
+*@
+@using SchulPerfekt.Application.Personen
+@inject DialogService Dialoge
+
+@if (Hinweis is { Length: > 0 })
+{
+    <p class="sc-unter">@Hinweis</p>
+}
+<label class="sc-feldname" for="person-zuordnen">@Feldname</label>
+<Personenauswahl Id="person-zuordnen" @bind-Value="person" Suche="Suche" />
+<Dialogknoepfe OkText="@OkText" Grund="@(person is null ? "Bitte zuerst eine Person wählen." : null)" Ok="Fertig" />
+
+@code {
+    [Parameter] public string? Hinweis { get; set; }
+    [Parameter] public string Feldname { get; set; } = "Person";
+    [Parameter] public string OkText { get; set; } = "Zuordnen";
+    [Parameter] public Func<IServiceProvider, string, Task<IReadOnlyList<Personenkurz>>>? Suche { get; set; }
+
+    private Personenkurz? person;
+
+    private Task<bool> Fertig()
+    {
+        Dialoge.Close(person);
+        return Task.FromResult(false);
+    }
+
+    /// <summary>Öffnet den Dialog und liefert die gewählte Person oder null (Abbrechen).</summary>
+    public static async Task<Personenkurz?> OeffnenAsync(DialogService dialoge, string titel, string okText, string? hinweis = null, string feldname = "Person",
+        Func<IServiceProvider, string, Task<IReadOnlyList<Personenkurz>>>? suche = null) =>
+        await dialoge.OpenAsync<PersonZuordnenDialog>(titel, new Dictionary<string, object?>
+        {
+            [nameof(OkText)] = okText, [nameof(Hinweis)] = hinweis, [nameof(Feldname)] = feldname, [nameof(Suche)] = suche,
+        }, new DialogOptions { Width = "520px", CloseDialogOnOverlayClick = false }) as Personenkurz;
+}

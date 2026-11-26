@@ -1,0 +1,202 @@
+@using SchulPerfekt.Application.Foerderung
+@using SchulPerfekt.Domain.Foerderung
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+@* Förderpläne und pädagogische Notizen eines Kindes (Modul 7). Ohne Recht erscheint die Karte nicht. *@
+@if (plaene is not null)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile"><h2>Förderung</h2><span class="sc-pille">sensibel · Zugriff wird protokolliert</span></div>
+        @foreach (var p in plaene)
+        {
+            <div class="sc-karte" style="padding:10px">
+                <div class="sc-zeile"><b>Förderplan: @p.Anlass</b>
+                    <span class="sc-pille @(p.EvaluationFaellig ? "krit" : "")">Überprüfung @p.Evaluation.ToString("dd.MM.yyyy")</span></div>
+                <span class="sc-leise">@p.Ausgangslage</span>
+                @foreach (var z in p.Ziele)
+                {
+                    <div><b>@z.Bereich:</b> @z.Ziel <span class="sc-pille @(z.Status == Zielstatus.Erreicht ? "gut" : z.Status == Zielstatus.InArbeit ? "" : "warn")">@z.Status.Anzeigetext()</span><br />
+                        <span class="sc-leise">Maßnahmen: @z.Massnahmen · verantwortlich: @z.Verantwortlich@(z.Auswertung is { } w ? $" · {w}" : "")</span></div>
+                }
+                @foreach (var b in p.Beteiligung)
+                {
+                    <div class="sc-leise">@Schulzeit.Lokal(b.Zeitpunkt).ToString("dd.MM.yyyy"): @b.Art.Anzeigetext() (@b.Person)@(b.Text is { } t ? $" – {t}" : "")</div>
+                }
+                <div class="sc-zeile">
+                    <Anlegen Objekt="Ziel" Ok="@(() => ZielHinzufuegen(p.Id))" Geoeffnet="@(() => zielText = massnahmen = "")" Grund="@(string.IsNullOrWhiteSpace(zielText) ? "Bitte das Ziel beschreiben." : null)">
+                        <label class="sc-feldname">Ziel</label>
+                        <RadzenTextArea @bind-Value="zielText" Rows="2" Placeholder="z. B. liest kurze Sätze sinnentnehmend" aria-label="neues Ziel" />
+                        <label class="sc-feldname">Maßnahmen</label>
+                        <RadzenTextArea @bind-Value="massnahmen" Rows="2" aria-label="Maßnahmen" />
+                    </Anlegen>
+                    <RadzenButton Text="Elterngespräch vermerken" Size="ButtonSize.Small" Variant="Variant.Text" Click="@(() => Gespraech(p.Id))" />
+                    <RadzenButton Text="Als PDF" Size="ButtonSize.Small" Variant="Variant.Text" Click="@(() => Pdf(p.Id))" />
+                    @if (pdf is { } c) { <a href="@($"pruefen/{c}/pdf")" target="_blank">öffnen</a> }
+                </div>
+            </div>
+        }
+        <Anlegen Objekt="Förderplan" Ok="PlanAnlegen" Grund="@(string.IsNullOrWhiteSpace(anlass) ? "Bitte den Anlass eintragen." : null)"
+                 Hinweis="Förderpläne sind besonders geschützt; sie sehen nur Zuständige.">
+            <RadzenTextBox @bind-Value="anlass" Placeholder="Anlass" aria-label="Anlass" />
+            <div class="sc-zeile"><label>Überprüfung am</label><RadzenDatePicker TValue="DateTime" @bind-Value="evaluation" DateFormat="dd.MM.yyyy" aria-label="Überprüfung am" /></div>
+            <RadzenTextArea @bind-Value="ausgangslage" Rows="3" Style="width:100%" Placeholder="Ausgangslage mit Stärken" aria-label="Ausgangslage" />
+        </Anlegen>
+
+        <h3>Sonderpädagogischer Unterstützungsbedarf</h3>
+        @foreach (var b in bedarfe)
+        {
+            <div><span class="sc-pille @(b.UeberpruefungFaellig(Spieluhr.HeuteDatum) ? "warn" : "")">@b.Schwerpunkt.Anzeigetext()</span> @b.Stand.Anzeigetext()
+                @if (b.Foerderort is { } o) { <span>· @o.Anzeigetext()</span> }
+                <span class="sc-leise">seit @b.Seit.ToString("dd.MM.yyyy")@(b.BescheidVom is { } bv ? $" · Bescheid vom {bv:dd.MM.yyyy}" : "")@(b.UeberpruefenBis is { } u ? $" · Überprüfung bis {u:dd.MM.yyyy}" : "")</span></div>
+        }
+        <Anlegen Objekt="Verfahrensstand" Titel="Sonderpädagogischer Bedarf: Stand setzen" OkText="Setzen" Ok="BedarfSetzen" Breite="560px"
+                 Geoeffnet="@(() => { schwerpunkt = Foerderschwerpunkt.Lernen; stand = Verfahrensstand.Beantragt; ort = null; bescheid = null; })"
+                 Grund="@(stand == Verfahrensstand.Festgestellt && (ort is null || bescheid is null) ? "Festgestellt braucht Förderort und Bescheiddatum." : null)"
+                 Hinweis="Gilt ab heute; frühere Stände bleiben in der Historie (Verfahren nach Landesrecht ⚑).">
+            <RadzenDropDown TValue="Foerderschwerpunkt" @bind-Value="schwerpunkt" Data="@Schwerpunkte" TextProperty="Text" ValueProperty="Wert" aria-label="Förderschwerpunkt" />
+            <RadzenDropDown TValue="Verfahrensstand" @bind-Value="stand" Data="@Staende" TextProperty="Text" ValueProperty="Wert" aria-label="Verfahrensstand" />
+            @if (stand == Verfahrensstand.Festgestellt)
+            {
+                <RadzenDropDown TValue="Foerderort?" @bind-Value="ort" Data="@Orte" TextProperty="Text" ValueProperty="Wert" Placeholder="Förderort" aria-label="Förderort" />
+                <div class="sc-zeile"><label>Bescheid vom</label><RadzenDatePicker TValue="DateTime?" @bind-Value="bescheid" DateFormat="dd.MM.yyyy" /></div>
+            }
+        </Anlegen>
+
+        <h3>Nachteilsausgleich</h3>
+        @foreach (var a in ausgleiche)
+        {
+            <div><span class="sc-pille">@a.Art.Anzeigetext()@(a.ZeitzugabeProzent > 0 ? $" +{a.ZeitzugabeProzent} %" : "")</span> @a.Beschreibung
+                <span class="sc-leise">ab @a.Von.ToString("dd.MM.yyyy")@(a.Bis is { } b ? $" bis {b.AddDays(-1):dd.MM.yyyy}" : "")</span></div>
+        }
+        <div class="sc-zeile">
+            <RadzenDropDown TValue="Nachteilsausgleichsart" @bind-Value="ausgleichsart" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art des Nachteilsausgleichs" />
+            @if (ausgleichsart == Nachteilsausgleichsart.Zeit) { <RadzenNumeric TValue="int" @bind-Value="zeitzugabe" Min="0" Max="100" Style="width:80px" aria-label="Zeitzugabe in Prozent" /> }
+            <RadzenTextBox @bind-Value="ausgleichText" Placeholder="worin besteht der Ausgleich" aria-label="Beschreibung des Nachteilsausgleichs" />
+            <RadzenDatePicker TValue="DateTime?" @bind-Value="ausgleichBis" DateFormat="dd.MM.yyyy" Placeholder="befristet bis" aria-label="befristet bis" />
+            <RadzenButton Text="Setzen" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="AusgleichSetzen" />
+        </div>
+        <p class="sc-leise">Bei Prüfungen sieht die Lehrkraft nur die Zeitzugabe, nicht die Beschreibung (FA-1511).</p>
+
+        <h3>Pädagogische Notizen</h3>
+        @foreach (var n in notizen)
+        {
+            <div><span class="sc-pille">@n.Sichtbarkeit.Anzeigetext()</span> <span class="sc-leise">@Schulzeit.Lokal(n.Zeitpunkt).ToString("dd.MM.yyyy") · @n.Autor</span><br />@n.Text</div>
+        }
+        <div class="sc-zeile">
+            <RadzenTextBox @bind-Value="notiz" Placeholder="Notiz" Style="flex:1" aria-label="Notiz" />
+            <RadzenDropDown TValue="Vertraulichkeit" @bind-Value="sichtbarkeit" Data="@Stufen" TextProperty="Text" ValueProperty="Wert" aria-label="Sichtbarkeit" />
+            <RadzenButton Text="Notieren" Size="ButtonSize.Small" Click="Notieren" />
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid PersonId { get; set; }
+
+    private static readonly IReadOnlyList<Auswahl<Vertraulichkeit>> Stufen = Anzeige.Liste<Vertraulichkeit>();
+    private static readonly IReadOnlyList<Auswahl<Nachteilsausgleichsart>> Arten = Anzeige.Liste<Nachteilsausgleichsart>();
+    private IReadOnlyList<Nachteilsausgleichansicht> ausgleiche = [];
+    private static readonly IReadOnlyList<Auswahl<Foerderschwerpunkt>> Schwerpunkte = Anzeige.Liste<Foerderschwerpunkt>();
+    private static readonly IReadOnlyList<Auswahl<Verfahrensstand>> Staende = Anzeige.Liste<Verfahrensstand>();
+    private static readonly IReadOnlyList<Auswahl<Foerderort?>> Orte = Enum.GetValues<Foerderort>().Select(o => new Auswahl<Foerderort?>(o, o.Anzeigetext())).ToList();
+    private IReadOnlyList<Foerderbedarfansicht> bedarfe = [];
+    private Foerderschwerpunkt schwerpunkt;
+    private Verfahrensstand stand;
+    private Foerderort? ort;
+    private DateTime? bescheid;
+
+    private async Task<bool> BedarfSetzen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp =>
+        {
+            var heute = sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Heute;
+            await sp.GetRequiredService<SonderpaedagogikDienst>().BedarfAsync(PersonId, schwerpunkt, stand, ort, bescheid is { } b ? DateOnly.FromDateTime(b) : null, null, heute);
+            return true;
+        });
+        await Laden();
+        return ok;
+    }
+    private Nachteilsausgleichsart ausgleichsart = Nachteilsausgleichsart.Zeit;
+    private int zeitzugabe = 25;
+    private string ausgleichText = "";
+    private DateTime? ausgleichBis;
+    private IReadOnlyList<Foerderplanansicht>? plaene;
+    private IReadOnlyList<Notizansicht> notizen = [];
+    private string anlass = "", ausgangslage = "", zielText = "", massnahmen = "", notiz = "";
+    private DateTime evaluation = Spieluhr.Heute.AddMonths(3);
+    private Vertraulichkeit sichtbarkeit = Vertraulichkeit.Klassenteam;
+    private string? pdf;
+
+    protected override async Task OnParametersSetAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        await PlaeneLaden();
+        ausgleiche = plaene is null ? [] : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FoerderDienst>().NachteilsausgleicheAsync(PersonId)) ?? [];
+        bedarfe = plaene is null ? [] : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SonderpaedagogikDienst>().BedarfeAsync(PersonId)) ?? [];
+    }
+
+    private async Task AusgleichSetzen()
+    {
+        if (await Arbeit.VersuchenAsync(async sp =>
+            {
+                var heute = sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Heute;
+                await sp.GetRequiredService<FoerderDienst>().NachteilsausgleichAsync(PersonId, ausgleichsart, zeitzugabe, ausgleichText, heute,
+                    ausgleichBis is { } b ? DateOnly.FromDateTime(b).AddDays(1) : null);
+                return true;
+            }))
+        {
+            ausgleichText = "";
+        }
+
+        await Laden();
+    }
+
+    private async Task PlaeneLaden() =>
+        (plaene, notizen) = await Arbeit.MitAsync(async sp =>
+        {
+            var f = sp.GetRequiredService<FoerderDienst>();
+            try
+            {
+                return (await f.FuerKindAsync(PersonId), await f.NotizenAsync(PersonId));
+            }
+            catch (FachlicherFehler)
+            {
+                return ((IReadOnlyList<Foerderplanansicht>?)null, (IReadOnlyList<Notizansicht>)[]);
+            }
+        });
+
+    private async Task<bool> PlanAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FoerderDienst>().PlanAnlegenAsync(PersonId, anlass, ausgangslage, DateOnly.FromDateTime(evaluation))) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> ZielHinzufuegen(Guid plan)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FoerderDienst>().ZielSetzenAsync(plan, null, "allgemein", zielText, massnahmen,
+            sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Person, Zielstatus.InArbeit, null)) is not null;
+        zielText = massnahmen = "";
+        await Laden();
+        return ok;
+    }
+
+    private async Task Gespraech(Guid plan)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<FoerderDienst>().BeteiligenAsync(plan, Beteiligungsart.Gespraech, null); return true; });
+        await Laden();
+    }
+
+    private async Task Pdf(Guid plan) => pdf = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FoerderDienst>().DokumentAsync(plan));
+
+    private async Task Notieren()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<FoerderDienst>().NotizAsync(PersonId, sichtbarkeit, notiz); return true; }))
+        {
+            notiz = "";
+        }
+
+        await Laden();
+    }
+}

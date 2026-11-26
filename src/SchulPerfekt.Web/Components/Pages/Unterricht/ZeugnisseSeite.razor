@@ -1,0 +1,255 @@
+@page "/zeugnisse"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Leistung
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Leistung
+@using SchulPerfekt.Fachregeln
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Zeugnisse – SchulPerfekt</PageTitle>
+<h1>Zeugnisse</h1>
+<p class="sc-unter">Art je Jahrgang und Halbjahr laut Landesprofil (Berichtszeugnis in der Schuleingangsphase, Noten ab Klasse 3, Empfehlung in Klasse 4 ⚑ prüfen).
+    Noten- und Textvorschläge kommen aus Notenbuch und Kompetenzraster – übernommen wird nur, was die Lehrkraft bestätigt. Die Schulleitung gibt frei; dann
+    entsteht das versiegelte PDF mit den Fehltagen aus dem Klassenbuch.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <RadzenDropDown TValue="Guid" Value="@klasse" ValueChanged="@(async (Guid k) => { klasse = k; await Laden(); })" Data="@klassen" TextProperty="Name" ValueProperty="Id"
+                        Placeholder="Klasse" aria-label="Klasse" />
+        <RadzenButton Text="Zeugnisse vorbereiten" Icon="playlist_add" Variant="Variant.Outlined" Click="Vorbereiten" Disabled="@(klasse == Guid.Empty)" />
+        @if (zeilen.Count > 0)
+        {
+            <span class="sc-pille">@zeilen.Count(z => z.Status == Zeugnisstatus.Entwurf) Entwürfe</span>
+            <span class="sc-pille warn">@zeilen.Count(z => z.Status == Zeugnisstatus.Fertig) fertig</span>
+            <span class="sc-pille gut">@zeilen.Count(z => z.Status is Zeugnisstatus.Freigegeben or Zeugnisstatus.Ausgegeben) freigegeben</span>
+            <BegruendeterButton Text="Fertige freigeben" Icon="verified" Click="Freigeben"
+                                Freigabe="@(zeilen.Any(z => z.Status == Zeugnisstatus.Fertig) ? null : Freigabe.Nein("NICHTS_FERTIG", "Noch kein Zeugnis ist fertig gemeldet."))" />
+            <RadzenButton Text="Als ausgegeben vermerken" Variant="Variant.Text" Click="Ausgeben" Disabled="@(!zeilen.Any(z => z.Status == Zeugnisstatus.Freigegeben))" />
+        }
+    </div>
+    @if (zeilen.Count > 0)
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Kind</th><th>Status</th><th>offen</th><th></th></tr></thead>
+            @foreach (var z in zeilen)
+            {
+                <tr>
+                    <td><a href="" @onclick="@(() => Oeffnen(z.ZeugnisId))" @onclick:preventDefault>@z.Name</a>
+                        @if (z.OhneWarnung) { <span class="sc-pille krit" title="Note 5 oder 6 ohne Warnung im Schuljahr – Nichtversetzung deswegen ggf. ausgeschlossen ⚑">Gefährdung ohne Warnung</span> }
+                        else if (z.Gefaehrdung) { <span class="sc-pille warn" title="Note 5 oder 6 – Warnung wurde erteilt">Gefährdung, gewarnt</span> }</td>
+                    <td><span class="sc-pille @(z.Status switch { Zeugnisstatus.Fertig => "warn", Zeugnisstatus.Freigegeben or Zeugnisstatus.Ausgegeben => "gut", _ => "" })">@z.Status.Anzeigetext()</span></td>
+                    <td>@(z.Fehlt == 0 ? "vollständig" : $"{z.Fehlt} Abschnitte")</td>
+                    <td>@if (z.Pruefcode is { } c)
+                        {
+                            <a href="@($"pruefen/{c}/pdf")" target="_blank">PDF</a>
+                            <Anlegen Objekt="Neuausstellung" Titel="@($"Zeugnis von {z.Name} neu ausstellen")" OkText="Neu ausstellen" Ok="@(() => Neuausstellen(z))"
+                                     Geoeffnet="@(() => grund = "")" Grund="@(string.IsNullOrWhiteSpace(grund) ? "Bitte den Grund angeben." : null)"
+                                     Hinweis="Ein neues versiegeltes Dokument mit Verweis auf das bisherige; das bisherige bleibt im Archiv (zweiter Faktor nötig).">
+                                <input class="rz-textbox" @bind="grund" @bind:event="oninput" placeholder="Grund, z. B. Verlust oder Namensänderung" aria-label="Grund" />
+                            </Anlegen>
+                        }</td>
+                </tr>
+            }
+        </table>
+    }
+</section>
+
+@if (klasse != Guid.Empty && (kandidaten.Count > 0 || warnungen.Count > 0))
+{
+    <section class="sc-karte">
+        <h2>Warnungen bei Versetzungsgefährdung</h2>
+        <p class="sc-leise">Kandidaten aus den Notenvorschlägen (5 oder 6 ⚑). Die Warnung geht als versiegeltes Schreiben und als Nachricht mit Lesebestätigung an die Eltern;
+            die erste Bestätigung gilt als Zustellnachweis (FA-607).</p>
+        <table class="sc-tabelle">
+            @foreach (var g in kandidaten.GroupBy(k => (k.KindId, k.Kind)).Where(g => warnungen.All(w => w.KindId != g.Key.KindId)))
+            {
+                <tr><td><b>@g.Key.Kind</b></td><td>@string.Join(", ", g.Select(x => $"{x.Fach} ({x.Note})"))</td>
+                    <td><button type="button" class="sc-knopf klein" @onclick="() => Warnen(g.Key.KindId, g.Key.Kind, g.ToList())">Warnen …</button></td></tr>
+            }
+            @foreach (var w in warnungen)
+            {
+                <tr><td>@w.Kind</td><td>@string.Join(", ", w.Faecher) <span class="sc-leise">gewarnt @w.ErteiltAm.ToString("dd.MM.")</span></td>
+                    <td><a href="@($"pruefen/{w.Pruefcode}/pdf")" target="_blank">Schreiben</a>
+                        <span class="sc-pille @(w.ZugestelltAm is null ? "warn" : "gut")">@(w.ZugestelltAm is { } z ? $"zugestellt {z:dd.MM.}" : "noch nicht bestätigt")</span></td></tr>
+            }
+        </table>
+    </section>
+}
+
+@if (ansicht is { } a)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>@a.Name · @a.Zeugnis.Art.Anzeigetext(), @a.Zeugnis.Halbjahr. Halbjahr</h2>
+            <span class="sc-pille">@a.Status.Anzeigetext()</span>
+            <span class="sc-leise">Fehltage bisher: @a.Fehltage (unentschuldigt @a.Unentschuldigt)</span>
+        </div>
+        @foreach (var x in a.Abschnitte)
+        {
+            var schluessel = (x.Abschnitt, x.FachId);
+            <div class="sc-karte" style="padding:10px">
+                <div class="sc-zeile">
+                    <b>@x.Titel</b>
+                    @if (x.Abschnitt == Zeugnisabschnitt.Fach && a.Zeugnis.Art != Zeugnisart.Bericht)
+                    {
+                        <RadzenNumeric TValue="int?" Value="@noten.GetValueOrDefault(schluessel)" ValueChanged="@(v => noten[schluessel] = v)" Min="1" Max="6" Style="width:80px"
+                                       aria-label="@($"Note {x.Titel}")" />
+                        @if (noten.GetValueOrDefault(schluessel) is { } n) { <span>@Noten.Text(n)</span> }
+                        @if (x.Vorschlag is { } v && v != noten.GetValueOrDefault(schluessel)) { <RadzenButton Text="@($"Vorschlag {v} übernehmen")" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => noten[schluessel] = v)" /> }
+                    }
+                </div>
+                @if (x.Abschnitt != Zeugnisabschnitt.Fach || a.Zeugnis.Art != Zeugnisart.Noten)
+                {
+                    <RadzenTextArea Value="@texte.GetValueOrDefault(schluessel)" ValueChanged="@(t => texte[schluessel] = t)" Rows="3" Style="width:100%" aria-label="@($"Text {x.Titel}")" />
+                    @if (x.Textvorschlag is { } tv && string.IsNullOrWhiteSpace(texte.GetValueOrDefault(schluessel)))
+                    {
+                        <div class="sc-zeile"><span class="sc-leise">Vorschlag aus dem Kompetenzraster: @tv</span>
+                            <RadzenButton Text="übernehmen" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => texte[schluessel] = tv)" /></div>
+                    }
+                }
+            </div>
+        }
+        <div class="sc-zeile">
+            <RadzenButton Text="Speichern" Icon="save" Click="Speichern" Disabled="@(a.Status is Zeugnisstatus.Freigegeben or Zeugnisstatus.Ausgegeben)" />
+            <BegruendeterButton Text="Fertig zur Konferenz" Icon="task_alt" Click="Fertig" ButtonStyle="ButtonStyle.Success"
+                                Freigabe="@(a.Fehlt.Count > 0 ? Freigabe.Nein("UNVOLLSTAENDIG", $"Es fehlt noch: {string.Join(", ", a.Fehlt)}.") : null)" />
+        </div>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Guid klasse;
+    private IReadOnlyList<Zeugnisuebersichtszeile> zeilen = [];
+    private Zeugnisansicht? ansicht;
+    private readonly Dictionary<(Zeugnisabschnitt, Guid?), int?> noten = [];
+    private readonly Dictionary<(Zeugnisabschnitt, Guid?), string> texte = [];
+    private NaechsteSchritte? folge;
+    private IReadOnlyList<Gefaehrdung> kandidaten = [];
+    private IReadOnlyList<Warnungszeile> warnungen = [];
+    private string grund = "";
+
+    private async Task WarnungenLaden()
+    {
+        kandidaten = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<WarnungDienst>().KandidatenAsync(klasse); } catch (FachlicherFehler) { return []; } });
+        warnungen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<WarnungDienst>().WarnungenAsync(klasse); } catch (FachlicherFehler) { return []; } });
+    }
+
+    private async Task Warnen(Guid kind, string name, List<Gefaehrdung> faecher)
+    {
+        if (await Dialoge.BestaetigenAsync($"Warnung für {name} ({string.Join(", ", faecher.Select(f => f.Fach))}) an die Eltern senden?", "Warnung senden?", "Senden"))
+        {
+            await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<WarnungDienst>().WarnenAsync(klasse, kind, faecher.Select(f => (f.FachId, (int?)f.Note)).ToList()));
+            await Laden();
+        }
+    }
+
+    private async Task<bool> Neuausstellen(Zeugnisuebersichtszeile z)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ZeugnisDienst>().NeuausstellenAsync(z.ZeugnisId, grund, Heute));
+        await Laden();
+        return folge is not null;
+    }
+
+    private DateOnly Heute => Spieluhr.HeuteDatum;
+
+    [SupplyParameterFromQuery(Name = "klasse")] public Guid? KlasseAusAdresse { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        if (KlasseAusAdresse is { } k)
+        {
+            klasse = k;
+            await Laden();
+        }
+    }
+
+    private async Task Laden()
+    {
+        ansicht = null;
+        zeilen = await Arbeit.MitAsync(async sp =>
+        {
+            try
+            {
+                return await sp.GetRequiredService<ZeugnisDienst>().UebersichtAsync(klasse, Heute);
+            }
+            catch (FachlicherFehler)
+            {
+                return [];
+            }
+        });
+        await WarnungenLaden();
+    }
+
+    private async Task Vorbereiten()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ZeugnisDienst>().VorbereitenAsync(klasse, Heute));
+        await Laden();
+    }
+
+    private async Task Oeffnen(Guid id)
+    {
+        ansicht = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ZeugnisDienst>().AnsichtAsync(id));
+        noten.Clear();
+        texte.Clear();
+        foreach (var x in ansicht?.Abschnitte ?? [])
+        {
+            noten[(x.Abschnitt, x.FachId)] = x.Note;
+            texte[(x.Abschnitt, x.FachId)] = x.Text;
+        }
+    }
+
+    private async Task Speichern()
+    {
+        var a = ansicht!;
+        var ok = await Arbeit.VersuchenAsync(async sp =>
+        {
+            var z = sp.GetRequiredService<ZeugnisDienst>();
+            foreach (var x in a.Abschnitte)
+            {
+                var k = (x.Abschnitt, x.FachId);
+                var note = x.Abschnitt == Zeugnisabschnitt.Fach && a.Zeugnis.Art != Zeugnisart.Bericht ? noten.GetValueOrDefault(k) : null;
+                var text = texte.GetValueOrDefault(k) ?? "";
+                if (note != x.Note || text.Trim() != x.Text)
+                {
+                    await z.SetzenAsync(a.Zeugnis.Id, x.Abschnitt, x.FachId, note, text);
+                }
+            }
+
+            return true;
+        });
+        if (ok)
+        {
+            Arbeit.Erfolg("Zeugnis gespeichert");
+            await Laden();
+            await Oeffnen(a.Zeugnis.Id);
+        }
+    }
+
+    private async Task Fertig()
+    {
+        await Speichern();
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ZeugnisDienst>().FertigAsync(ansicht!.Zeugnis.Id));
+        await Laden();
+    }
+
+    private async Task Freigeben()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ZeugnisDienst>().FreigebenAsync(klasse, Heute));
+        await Laden();
+    }
+
+    private async Task Ausgeben()
+    {
+        var n = await Arbeit.VersuchenAsync(async sp => (int?)await sp.GetRequiredService<ZeugnisDienst>().AusgebenAsync(klasse, Heute));
+        if (n is not null)
+        {
+            Arbeit.Erfolg($"{n} Zeugnisse als ausgegeben vermerkt – Eltern sehen sie jetzt in der App");
+        }
+
+        await Laden();
+    }
+}

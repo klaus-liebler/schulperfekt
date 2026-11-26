@@ -1,0 +1,209 @@
+@page "/stunden"
+@page "/stunde/{Id:guid}"
+@page "/abwesenheit"
+@page "/arbeitsauftraege"
+@using System.Text.Json
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+@inject IJSRuntime Js
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>Stunden – SchulPerfekt</PageTitle>
+@if (warten > 0)
+{
+    <span class="netz" role="status">@warten Erfassung(en) warten auf Netz</span>
+}
+@if (Nav.Uri.Contains("abwesenheit") || Nav.Uri.Contains("arbeitsauftraege"))
+{
+    <h1>Ich bin krank</h1>
+    <div class="karte">
+        <div class="wahl">
+            <button class="@(tage == 1 ? "an" : "")" @onclick="@(() => tage = 1)">heute</button>
+            <button class="@(tage == 2 ? "an" : "")" @onclick="@(() => tage = 2)">heute und morgen</button>
+        </div>
+        <label>ab Stunde (wenn ich gehe) <input type="number" min="1" max="8" @bind="abStunde" /></label>
+        <button class="gross" @onclick="Krank">Abwesenheit melden</button>
+    </div>
+}
+else if (Id is { } id && tag?.Stunden.FirstOrDefault(s => s.StundeninstanzId == id) is { } s)
+{
+    <h1>@s.Lerngruppe · @s.Fach</h1>
+    <span class="leise">@s.Nummer. Stunde, @s.Beginn–@s.Ende, Raum @s.Raum @(s.Vertretung ? "· Vertretung" : "")</span>
+    @if (tag.Arbeitsauftraege.TryGetValue(id, out var auftrag))
+    {
+        <p class="hinweis">Arbeitsauftrag: @auftrag</p>
+    }
+    <p class="leise">Tippen = fehlt, nochmal = verspätet, nochmal = da. Krank Gemeldete sind vorbelegt.</p>
+    <div class="schueler">
+        @foreach (var z in tag.Listen.GetValueOrDefault(id) ?? [])
+        {
+            var art = abweichung.GetValueOrDefault(z.PersonId);
+            <button class="@(art == "Abwesend" ? "fehlt" : art == "Verspaetet" ? "spaet" : "")" @onclick="@(() => Tippen(z.PersonId))" aria-label="@($"{z.Name}: {art ?? "da"}")">
+                @z.Name.Split(',').Last().Trim()<br /><span class="leise">@(art switch { "Abwesend" => "fehlt", "Verspaetet" => "verspätet", _ => "da" })@(z.Vorbelegung is { } v ? $" · {v}" : "")</span>
+                @if (z.Besonderheit) { <br /><span class="pille krit">!</span> }
+            </button>
+        }
+    </div>
+    <button class="gross" @onclick="@(() => Erfassen(id))">@(abweichung.Count == 0 ? "Alle da" : $"Alle anderen da ({abweichung.Count})")</button>
+}
+else
+{
+    <h1>Meine Stunden @datum.ToString("dddd, dd.MM.")</h1>
+    @if (tag is null)
+    {
+        <p class="pt-laden">@(hinweis ?? "Wird geladen …")</p>
+    }
+    else
+    {
+        <span class="leise">Stand @tag.Stand.ToLocalTime().ToString("HH:mm") @(offline ? "(offline gespeichert)" : "")</span>
+        @foreach (var st in tag.Stunden)
+        {
+            <a class="karte" style="text-decoration:none;color:inherit" href="@($"stunde/{st.StundeninstanzId}")">
+                <b>@st.Nummer. @st.Lerngruppe · @st.Fach</b>
+                <span class="leise">@st.Beginn–@st.Ende · Raum @st.Raum @(st.Vertretung ? "· Vertretung" : "")</span>
+                @if (erfasst.Contains(st.StundeninstanzId)) { <span class="pille">erfasst</span> }
+            </a>
+        }
+        @if (tag.Stunden.Count == 0)
+        {
+            <p class="leise">Heute keine Stunden.</p>
+        }
+    }
+}
+@if (meldung is not null)
+{
+    <p class="ok" role="status">@meldung</p>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    private readonly DateOnly datum = Uhr.HeuteDatum;
+    private Lehrkrafttag? tag;
+    private readonly Dictionary<Guid, string> abweichung = [];
+    private readonly HashSet<Guid> erfasst = [];
+    private int warten, tage = 1;
+    private int? abStunde;
+    private bool offline;
+    private string? meldung, hinweis;
+    private DotNetObjectReference<Stunden>? selbst;
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            tag = await Api.HolenAsync<Lehrkrafttag>($"lehrkraft/tag?tag={datum:yyyy-MM-dd}");
+            await Js.InvokeVoidAsync("scOffline.tagSpeichern", datum.ToString("yyyy-MM-dd"), JsonSerializer.Serialize(tag, Json));
+        }
+        catch (Exception e) when (e is HttpRequestException or Ablehnung)
+        {
+            var gespeichert = await Js.InvokeAsync<string?>("scOffline.tagLaden", datum.ToString("yyyy-MM-dd"));
+            tag = gespeichert is null ? null : JsonSerializer.Deserialize<Lehrkrafttag>(gespeichert, Json);
+            offline = tag is not null;
+            hinweis = tag is null ? "Keine Verbindung und noch kein gespeicherter Tag." : null;
+        }
+
+        await Abgleichen();
+    }
+
+    protected override void OnParametersSet()
+    {
+        abweichung.Clear();
+        if (Id is { } id && tag?.Listen.GetValueOrDefault(id) is { } liste)
+        {
+            foreach (var z in liste.Where(z => z.Vorbelegung is "krank gemeldet" or "beurlaubt" or "abwesend gemeldet" || z.Beobachtung is "Abwesend" or "Verspaetet"))
+            {
+                abweichung[z.PersonId] = z.Beobachtung is "Verspaetet" ? "Verspaetet" : "Abwesend";
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erstes)
+    {
+        if (erstes)
+        {
+            selbst = DotNetObjectReference.Create(this);
+            await Js.InvokeVoidAsync("scOffline.beiNetz", selbst);
+        }
+    }
+
+    [JSInvokable]
+    public async Task NetzWiederDa()
+    {
+        await Abgleichen();
+        StateHasChanged();
+    }
+
+    private void Tippen(Guid person)
+    {
+        var jetzt = abweichung.GetValueOrDefault(person);
+        if (jetzt is null)
+        {
+            abweichung[person] = "Abwesend";
+        }
+        else if (jetzt == "Abwesend")
+        {
+            abweichung[person] = "Verspaetet";
+        }
+        else
+        {
+            abweichung.Remove(person);
+        }
+    }
+
+    /// <summary>Erfassung mit Gerätezeit in die Warteschlange; Übertragung sofort oder sobald wieder Netz da ist (FK-07 R4).</summary>
+    private async Task Erfassen(Guid stunde)
+    {
+        var e = new Erfassungsanfrage(Guid.NewGuid(), stunde, datum, Uhr.JetztUtc, "App", abweichung.Select(a => new Abweichungszeile(a.Key, a.Value, null)).ToList());
+        await Js.InvokeVoidAsync("scOffline.erfassungMerken", e.Id.ToString(), JsonSerializer.Serialize(e, Json));
+        erfasst.Add(stunde);
+        meldung = abweichung.Count == 0 ? "Alle da – gespeichert." : $"Gespeichert: {abweichung.Count} Abweichungen.";
+        await Abgleichen();
+        Nav.NavigateTo("stunden");
+    }
+
+    private async Task Abgleichen()
+    {
+        var liste = (await Js.InvokeAsync<string[]>("scOffline.warteschlange")).Select(j => JsonSerializer.Deserialize<Erfassungsanfrage>(j, Json)!).ToList();
+        warten = liste.Count;
+        if (liste.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var ergebnisse = await Api.SendenAsync<List<Erfassungsergebnis>>("lehrkraft/erfassungen", liste);
+            foreach (var r in ergebnisse)
+            {
+                await Js.InvokeVoidAsync("scOffline.entfernen", r.Id.ToString());
+                if (!r.Ok)
+                {
+                    meldung = r.Text;
+                }
+            }
+
+            warten = 0;
+        }
+        catch (HttpRequestException)
+        {
+            // offline: bleibt in der Warteschlange
+        }
+    }
+
+    private async Task Krank()
+    {
+        try
+        {
+            var heute = Uhr.HeuteDatum;
+            meldung = (await Api.SendenAsync<Folge>("lehrkraft/abwesenheit", new Abwesenheitsanfrage(heute, heute.AddDays(tage - 1), abStunde))).Meldung;
+        }
+        catch (Ablehnung a)
+        {
+            meldung = a.Fehler.Text;
+        }
+    }
+
+    public void Dispose() => selbst?.Dispose();
+}

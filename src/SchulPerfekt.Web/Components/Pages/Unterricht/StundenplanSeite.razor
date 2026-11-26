@@ -1,0 +1,172 @@
+@page "/stundenplan"
+@page "/schuljahr"
+@page "/kalender"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Stundenplan
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Stundenplan
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+
+<PageTitle>Stundenplan – SchulPerfekt</PageTitle>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (Nav.Uri.Contains("/schuljahr") || Nav.Uri.Contains("/kalender"))
+{
+    <h1>Schuljahr @schuljahr?.Name und Kalender</h1>
+    <p class="sc-unter">Ferien und Feiertage aus dem Landesprofil, ergänzt durch die Schule; jede Änderung ist ein neuer freigegebener Kalenderstand (UC-301). Bewegliche Ferientage zählen gegen die Höchstzahl (R5).</p>
+    <div class="sc-raster-2">
+        <section class="sc-karte">
+            <table class="sc-tabelle">
+                <thead><tr><th>von</th><th>bis</th><th>Art</th><th>Bezeichnung</th><th>Herkunft</th></tr></thead>
+                @foreach (var e in kalender)
+                {
+                    <tr><td>@e.Von.ToString("dd.MM.yyyy")</td><td>@e.Bis.ToString("dd.MM.yyyy")</td><td>@e.Art</td><td>@e.Bezeichnung</td><td>@e.Herkunft</td></tr>
+                }
+            </table>
+        </section>
+        <section class="sc-karte">
+            <h2>Eintrag ergänzen</h2>
+            <RadzenDatePicker @bind-Value="von" DateFormat="dd.MM.yyyy" aria-label="von" />
+            <RadzenDatePicker @bind-Value="bis" DateFormat="dd.MM.yyyy" aria-label="bis" />
+            <RadzenDropDown @bind-Value="art" Data="@(Anzeige.Liste(Enum.GetValues<Kalendertagart>().Skip(1)))" TextProperty="Text" ValueProperty="Wert" />
+            <RadzenTextBox @bind-Value="bezeichnung" Placeholder="Bezeichnung" />
+            <RadzenButton Text="Freigeben" Click="Ergaenzen" />
+            <h2>Kalenderabo</h2>
+            <p class="sc-leise">Persönlicher, widerrufbarer Link (iCal) mit Fach, Lerngruppe, Raum und Kürzel, ohne Gründe (UC-307).</p>
+            <RadzenButton Text="Abo-Link erzeugen" ButtonStyle="ButtonStyle.Light" Click="Abo" />
+            @if (abo is not null)
+            {
+                <code>@abo</code>
+            }
+        </section>
+    </div>
+}
+else
+{
+    <div class="sc-kopf">
+        <div>
+            <h1>Stundenplan</h1>
+            <p class="sc-unter">Planstände mit Gültigkeit (FK-04 R1); Import aus dem Stundenplanprogramm erzeugt einen Entwurf mit Vergleich und Prüfungen.</p>
+        </div>
+        <RadzenDropDown TValue="Guid" Value="@klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Change="@(v => { klasse = (Guid)v; _ = Woche(); })" Placeholder="Klasse" Style="width:160px" />
+    </div>
+    <section class="sc-karte">
+        <h2>Woche ab @montag.ToString("dd.MM.yyyy") @(klassen.FirstOrDefault(k => k.Id == klasse)?.Name)</h2>
+        <div class="sc-plan">
+            <div class="k"></div>
+            @foreach (var t in Enumerable.Range(0, 5))
+            {
+                <div class="k">@montag.AddDays(t).ToString("ddd dd.MM.")</div>
+            }
+            @for (var st = 1; st <= 6; st++)
+            {
+                var stunde = st;
+                <div class="k">@stunde.</div>
+                @for (var t = 0; t < 5; t++)
+                {
+                    var s = woche.FirstOrDefault(x => x.Datum == montag.AddDays(t) && x.Stunde == stunde);
+                    <div class="z @(s?.Entfaellt == true ? "entfall" : s?.Massnahme is not null ? "vertretung" : "")">@if (s is not null) { <b>@s.Fach</b> <span>@(s.VertretungKuerzel ?? s.LehrkraftKuerzel)</span><br /><span class="sc-leise">@s.Raum</span> }</div>
+                }
+            }
+        </div>
+    </section>
+    <div class="sc-raster-2">
+        <section class="sc-karte">
+            <h2>Import (UC-304)</h2>
+            <p class="sc-leise">Untis-Export GPU001.TXT einfügen (wird erkannt, ⚑ prüfen) oder Zeilen „Wochentag;Stunde;Klasse;Kürzel;Fach;Raum“. Unbekannte Schlüssel werden zum Zuordnen angezeigt.</p>
+            <RadzenTextArea @bind-Value="importText" Rows="6" Style="width:100%;font-family:monospace" Placeholder="Mo;1;1a;KRA;D;R101" />
+            <div class="sc-zeile"><label>gültig ab</label><RadzenDatePicker @bind-Value="gueltigAb" DateFormat="dd.MM.yyyy" /><RadzenButton Text="Importieren (Entwurf)" Click="Importieren" /></div>
+            @if (import is { } i)
+            {
+                <p><b>@i.Unterschiede.Count Unterschiede</b> zum gültigen Plan</p>
+                <ul>@foreach (var u in i.Unterschiede.Take(30)) { <li>@u.Art: @u.Text</li> }</ul>
+                @foreach (var b in i.Befunde)
+                {
+                    <p class="@(b.Blockierend ? "sc-hinweis" : "sc-info")">@b.Text</p>
+                }
+                @foreach (var u in i.UnbekannteSchluessel)
+                {
+                    <p class="sc-hinweis">Unbekannt: @u</p>
+                }
+                <BegruendeterButton Text="Planstand freigeben" Click="Freigeben"
+                                    Freigabe="@(i.Befunde.FirstOrDefault(b => b.Blockierend) is { } blo ? Freigabe.Nein("BEFUNDE", $"Planstand kann nicht freigegeben werden: {i.Befunde.Count(b => b.Blockierend)} blockierende Befunde ({blo.Text}).") : null)" />
+            }
+        </section>
+        <section class="sc-karte">
+            <h2>Unterrichtsverteilung Soll/Ist (R6)</h2>
+            <table class="sc-tabelle">
+                @foreach (var s in sollIst)
+                {
+                    <tr><td>@s.Kuerzel</td><td>Soll @s.Soll.ToString("0.#")</td><td>Ist @s.Ist.ToString("0.#")</td><td>@if (s.Ist > s.Soll) { <span class="sc-pille warn">+@((s.Ist - s.Soll).ToString("0.#"))</span> } else if (s.Ist < s.Soll) { <span class="sc-pille">@((s.Ist - s.Soll).ToString("0.#"))</span> }</td></tr>
+                }
+            </table>
+        </section>
+    </div>
+}
+
+@code {
+    private Schuljahr? schuljahr;
+    private IReadOnlyList<Kalendereintrag> kalender = [];
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Guid klasse;
+    private DateOnly montag;
+    private List<Planstunde> woche = [];
+    private IReadOnlyList<SollIst> sollIst = [];
+    private DateTime von = Spieluhr.Heute, bis = Spieluhr.Heute, gueltigAb = Spieluhr.Heute.AddDays(7);
+    private Kalendertagart art = Kalendertagart.Sondertag;
+    private string bezeichnung = "", importText = "";
+    private string? abo;
+    private Importergebnis? import;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var heute = Spieluhr.HeuteDatum;
+        montag = heute.AddDays(-(((int)heute.DayOfWeek + 6) % 7));
+        await Arbeit.MitAsync(async sp =>
+        {
+            var a = sp.GetRequiredService<Ausfuehrung>();
+            var plan = sp.GetRequiredService<StundenplanDienst>();
+            schuljahr = await plan.SchuljahrAsync(a.Schule, a.Heute);
+            kalender = schuljahr is null ? [] : await plan.KalenderAsync(schuljahr.Id);
+            klassen = await sp.GetRequiredService<Personenakte>().KlassenAsync();
+            sollIst = await plan.SollIstAsync();
+            return true;
+        });
+        klasse = klassen.FirstOrDefault()?.Id ?? Guid.Empty;
+        await Woche();
+    }
+
+    private async Task Woche()
+    {
+        woche = await Arbeit.MitAsync(async sp =>
+        {
+            var a = sp.GetRequiredService<Ausfuehrung>();
+            var plan = sp.GetRequiredService<StundenplanDienst>();
+            var liste = new List<Planstunde>();
+            for (var t = 0; t < 5; t++)
+            {
+                liste.AddRange((await plan.TagesplanAsync(a.Schule, montag.AddDays(t))).Where(s => s.Lerngruppen.Contains(klasse)));
+            }
+
+            return liste;
+        });
+        StateHasChanged();
+    }
+
+    private async Task Ergaenzen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanDienst>().KalendereintragAsync(schuljahr!.Id, DateOnly.FromDateTime(von), DateOnly.FromDateTime(bis), art, bezeichnung));
+        await OnInitializedAsync();
+    }
+
+    private async Task Abo() => abo = Nav.BaseUri + "kalender/" + await Arbeit.MitAsync<StundenplanDienst, string>(d => d.KalenderaboAsync()) + ".ics";
+
+    private async Task Importieren() => import = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanDienst>().ImportierenAsync(importText, DateOnly.FromDateTime(gueltigAb)));
+
+    private async Task Freigeben()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanDienst>().FreigebenAsync(import!.PlanstandId, import.Befunde));
+        import = null;
+    }
+}

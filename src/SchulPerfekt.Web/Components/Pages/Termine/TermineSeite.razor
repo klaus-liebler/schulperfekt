@@ -1,0 +1,115 @@
+@page "/termine"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Termine
+@using SchulPerfekt.Domain.Termine
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Termine – SchulPerfekt</PageTitle>
+<h1>Schulterminkalender</h1>
+<p class="sc-unter">Termine der Schule für Ihre Zielgruppen, genehmigte Veranstaltungen und Sitzungen, zu denen Sie eingeladen sind (Modul 9, FA-901). Beim Anlegen nennt
+    SchulPerfekt Konflikte mit unterrichtsfreien Tagen, Klassenarbeiten, Veranstaltungen und anderen Terminen. Im persönlichen Kalenderabo (Stundenplan) stehen sie mit drin.</p>
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <Anlegen Objekt="Termin" Ok="Anlegen" Breite="640px" Geoeffnet="Leeren"
+                 Grund="@(string.IsNullOrWhiteSpace(titel) ? "Bitte einen Titel angeben." : zielgruppe == Terminzielgruppe.Lerngruppe && klasse is null ? "Bitte die Klasse wählen." : null)">
+            <input class="rz-textbox" @bind="titel" @bind:event="oninput" placeholder="Titel, z. B. Elternabend 1. Klassen" aria-label="Titel" />
+            <div class="sc-zeile"><label>am</label><RadzenDatePicker TValue="DateTime" @bind-Value="tag" DateFormat="ddd dd.MM.yyyy" />
+                <label>bis</label><RadzenDatePicker TValue="DateTime?" @bind-Value="bisTag" DateFormat="dd.MM.yyyy" Placeholder="(eintägig)" /></div>
+            <div class="sc-zeile"><label>von</label><input class="rz-textbox" type="time" @bind="beginn" style="width:120px" aria-label="Beginn" />
+                <label>bis</label><input class="rz-textbox" type="time" @bind="ende" style="width:120px" aria-label="Ende" /></div>
+            <input class="rz-textbox" @bind="ort" @bind:event="oninput" placeholder="Ort (optional)" aria-label="Ort" />
+            <div class="sc-zeile">
+                <RadzenDropDown TValue="Terminzielgruppe" @bind-Value="zielgruppe" Data="@Zielgruppen" TextProperty="Text" ValueProperty="Wert" aria-label="Zielgruppe" />
+                @if (zielgruppe == Terminzielgruppe.Lerngruppe)
+                {
+                    <RadzenDropDown TValue="Guid?" @bind-Value="klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse" aria-label="Klasse" />
+                }
+                <label><input type="checkbox" @bind="oeffentlich" /> öffentlich</label>
+            </div>
+        </Anlegen>
+        <button type="button" class="sc-knopf leicht" @onclick="() => Blaettern(-28)">← früher</button>
+        <button type="button" class="sc-knopf leicht" @onclick="() => Blaettern(28)">später →</button>
+        <span class="sc-leise">@von.ToString("dd.MM.") – @von.AddDays(55).ToString("dd.MM.yyyy")</span>
+    </div>
+    @if (konflikte.Count > 0)
+    {
+        <p class="sc-hinweis">Angelegt. Bitte prüfen: @string.Join(" · ", konflikte)</p>
+    }
+    <table class="sc-tabelle">
+        <thead><tr><th>Tag</th><th>Zeit</th><th>Was</th><th>für</th><th>Ort</th><th></th></tr></thead>
+        @foreach (var e in eintraege)
+        {
+            <tr class="@(e.Tag == Spieluhr.HeuteDatum ? "sc-heute" : "")">
+                <td>@e.Tag.ToString("ddd dd.MM.")@(e.BisTag != e.Tag ? $" – {e.BisTag:dd.MM.}" : "")</td>
+                <td>@(e.Beginn is { } b ? b.ToString("HH:mm") + (e.Ende is { } en ? "–" + en.ToString("HH:mm") : "") : "ganztägig")</td>
+                <td>@if (e.Art != "Termin") { <span class="sc-pille">@e.Art</span> } <b>@e.Titel</b></td>
+                <td>@e.Fuer</td><td>@e.Ort</td>
+                <td>@if (e.Art == "Termin" && e.Aenderbar) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Loeschen(e)">Löschen …</button> }</td>
+            </tr>
+        }
+    </table>
+    @if (eintraege.Count == 0)
+    {
+        <p class="sc-leise">Keine Termine in diesem Zeitraum.</p>
+    }
+</section>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Terminzielgruppe>> Zielgruppen = Anzeige.Liste<Terminzielgruppe>();
+    private IReadOnlyList<Kalendereintrag> eintraege = [];
+    private IReadOnlyList<SchulPerfekt.Application.Personen.Klassenzeile> klassen = [];
+    private IReadOnlyList<string> konflikte = [];
+    private DateOnly von = Spieluhr.HeuteDatum.AddDays(-7);
+    private string titel = "", ort = "";
+    private DateTime tag;
+    private DateTime? bisTag;
+    private TimeOnly? beginn, ende;
+    private Terminzielgruppe zielgruppe;
+    private Guid? klasse;
+    private bool oeffentlich;
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulPerfekt.Application.Personen.Personenakte>().KlassenAsync()) ?? [];
+        await Laden();
+    }
+
+    private async Task Laden() => eintraege = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulterminDienst>().KalenderAsync(von, von.AddDays(55))) ?? [];
+
+    private async Task Blaettern(int tage)
+    {
+        von = von.AddDays(tage);
+        await Laden();
+    }
+
+    private void Leeren()
+    {
+        titel = ort = "";
+        tag = Spieluhr.Heute.AddDays(7);
+        bisTag = null;
+        beginn = ende = null;
+        zielgruppe = Terminzielgruppe.Alle;
+        klasse = null;
+        oeffentlich = false;
+    }
+
+    private async Task<bool> Anlegen()
+    {
+        var t = new Terminangaben(titel, DateOnly.FromDateTime(tag), bisTag is { } b ? DateOnly.FromDateTime(b) : null, beginn, ende, ort, zielgruppe, klasse, oeffentlich);
+        var r = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulterminDienst>().AnlegenAsync(t));
+        konflikte = r.Konflikte ?? [];
+        await Laden();
+        return r.Konflikte is not null;
+    }
+
+    private async Task Loeschen(Kalendereintrag e)
+    {
+        if (await Dialoge.LoeschenAsync($"Termin „{e.Titel}“ am {e.Tag:dd.MM.yyyy}"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SchulterminDienst>().LoeschenAsync(e.Id); return true; });
+            await Laden();
+        }
+    }
+}

@@ -1,0 +1,273 @@
+@page "/monitore"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Monitore
+@using SchulPerfekt.Domain.Monitore
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Navigation
+@inject DialogService Dialoge
+@inject IJSRuntime JS
+
+<PageTitle>Monitore – SchulPerfekt</PageTitle>
+<h1>Monitore und Schwarzes Brett</h1>
+<p class="sc-unter">Bildschirme im Lehrerzimmer und im Foyer zeigen den Vertretungsplan (heute, ab der eingestellten Uhrzeit auch morgen), „Demnächst“ aus Kalender,
+    Veranstaltungen und Schwarzem Brett und auf Wunsch Präsentationen im Wechsel. Öffentliche Monitore zeigen nur Klasse, Stunde, Fach, Raum und Änderung – Kürzel nur,
+    wenn eingeschaltet, nie Namen oder Gründe. Jeder Monitor hat eine geheime Adresse, die sich jederzeit sperren oder erneuern lässt.</p>
+
+@if (adresse is not null)
+{
+    <section class="sc-karte sc-hinweis">
+        <b>Adresse für „@adresseFuer“</b> (nur jetzt sichtbar; im Browser des Monitors im Vollbild öffnen):
+        <div><code>@adresse</code></div>
+        <div class="sc-leise">Für den Einbau in PowerPoint (Add-in „Web Viewer“, nur über https ⚑ prüfen): <code>@(adresse)?kompakt=1</code> – feste 16:9-Ansicht ohne Folienwechsel.</div>
+    </section>
+}
+
+<Anlegen Objekt="Monitor" Ok="Anlegen" Grund="@(string.IsNullOrWhiteSpace(neuName) ? "Bitte eine Bezeichnung eintragen." : null)"
+         Hinweis="Danach erscheint einmalig die geheime Adresse für den Browser des Monitors.">
+    <label class="sc-feldname" for="monitor-name">Bezeichnung</label>
+    <input id="monitor-name" class="rz-textbox" @bind="neuName" @bind:event="oninput" placeholder="z. B. Foyer Eingang" />
+    <label class="sc-feldname">Profil</label>
+    <RadzenDropDown TValue="Monitorprofil" @bind-Value="neuProfil" Data="@Profile" TextProperty="Text" ValueProperty="Wert" aria-label="Profil" />
+</Anlegen>
+
+@foreach (var m in monitore)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile"><h2>@m.Bezeichnung</h2><span class="sc-pille">@m.Profil.Anzeigetext()</span>
+            @if (m.Widerrufen) { <span class="sc-pille krit">gesperrt</span> }
+            @if (!m.Widerrufen) { <RadzenButton Text="Vorschau" Icon="open_in_new" Size="ButtonSize.Small" Click="@(() => Vorschau(m))" title="Öffnet die Monitoransicht in einem neuen Fenster (Adresse 30 Minuten gültig)" /> }
+            <RadzenButton Text="Neue Adresse …" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Erneuern(m))" />
+            @if (!m.Widerrufen) { <RadzenButton Text="Sperren …" Size="ButtonSize.Small" Variant="Variant.Text" ButtonStyle="ButtonStyle.Danger" Click="@(() => Sperren(m))" /> }
+        </div>
+        <div class="sc-zeile">
+            @if (m.Profil == Monitorprofil.Oeffentlich)
+            {
+                <label><input type="checkbox" checked="@einst[m.Id].Kuerzel" @onchange="@(e => einst[m.Id] = einst[m.Id] with { Kuerzel = (bool)e.Value! })" /> Lehrkraftkürzel zeigen</label>
+            }
+            <label>„Morgen“ ab <input type="time" value="@einst[m.Id].MorgenAb.ToString("HH\\:mm")" @onchange="@(e => einst[m.Id] = einst[m.Id] with { MorgenAb = TimeOnly.Parse((string)e.Value!) })" aria-label="Morgen ab Uhrzeit" /></label>
+            <label>Plan <input type="number" min="5" max="600" style="width:70px" value="@einst[m.Id].Plan" @onchange="@(e => einst[m.Id] = einst[m.Id] with { Plan = int.Parse((string)e.Value!) })" aria-label="Sekunden je Planseite" /> s</label>
+            <label>Folie <input type="number" min="3" max="600" style="width:70px" value="@einst[m.Id].Folie" @onchange="@(e => einst[m.Id] = einst[m.Id] with { Folie = int.Parse((string)e.Value!) })" aria-label="Sekunden je Folie" /> s</label>
+            <label>Plan nach <input type="number" min="0" max="100" style="width:60px" value="@einst[m.Id].Nach" @onchange="@(e => einst[m.Id] = einst[m.Id] with { Nach = int.Parse((string)e.Value!) })" aria-label="Plan nach so vielen Folien" /> Folien (0 = nach allen)</label>
+            <label>Jahrgänge <input type="number" min="1" max="13" style="width:60px" value="@einst[m.Id].JgVon" @onchange="@(e => einst[m.Id] = einst[m.Id] with { JgVon = Zahl(e.Value) })" aria-label="Jahrgang von" />
+                bis <input type="number" min="1" max="13" style="width:60px" value="@einst[m.Id].JgBis" @onchange="@(e => einst[m.Id] = einst[m.Id] with { JgBis = Zahl(e.Value) })" aria-label="Jahrgang bis" />
+                <span class="sc-leise">(leer = alle)</span></label>
+            <label>Spalten <select value="@einst[m.Id].Spalten" @onchange="@(e => einst[m.Id] = einst[m.Id] with { Spalten = int.Parse((string)e.Value!) })" aria-label="Spalten">
+                <option value="2">2 (breiter Bildschirm)</option><option value="1">1 (schmal, Demnächst daneben)</option></select></label>
+            <RadzenButton Text="Takt speichern" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Einstellen(m))" />
+        </div>
+        <h3>Präsentationen im Wechsel</h3>
+        <table class="sc-tabelle">
+            @foreach (var p in m.Praesentationen)
+            {
+                <tr><td>@p.Titel</td><td>@p.Folien Folien</td><td>@p.GueltigVon.ToString("dd.MM.yyyy") – @(p.GueltigBis?.ToString("dd.MM.yyyy") ?? "offen")</td>
+                    <td>@if (p.GiltHeute) { <span class="sc-pille gut">läuft</span> }</td>
+                    <td><RadzenButton Icon="arrow_upward" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Schieben(p.Id, -1))" aria-label="nach vorn" />
+                        <RadzenButton Icon="arrow_downward" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Schieben(p.Id, 1))" aria-label="nach hinten" />
+                        <RadzenButton Text="Entfernen …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" ButtonStyle="ButtonStyle.Danger" Click="@(() => Entfernen(p))" /></td></tr>
+            }
+        </table>
+        <Anlegen Objekt="Präsentation" Ok="@(() => Hochladen(m))" Geoeffnet="@(() => { titel = ""; dateien.Clear(); })"
+                 Grund="@(dateien.Count == 0 ? "Bitte zuerst Folien auswählen." : null)"
+                 Hinweis="@($"Folien als Bilder (PNG/JPEG) oder als ZIP – in PowerPoint „Datei → Exportieren → Dateityp ändern → PNG → Alle Folien“. Präsentationen (PPTX, PDF) wandelt der Server um, wenn ein Folienwandler installiert ist: {wandler}.")">
+            <label class="sc-feldname" for="praes-titel">Titel</label>
+            <input id="praes-titel" class="rz-textbox" @bind="titel" @bind:event="oninput" placeholder="z. B. Adventsbasar (sonst Dateiname)" />
+            <div class="sc-zeile"><label>gültig von</label><RadzenDatePicker TValue="DateTime" @bind-Value="von" DateFormat="dd.MM.yyyy" aria-label="gültig von" />
+                <label>bis</label><RadzenDatePicker TValue="DateTime?" @bind-Value="bis" DateFormat="dd.MM.yyyy" aria-label="gültig bis" /></div>
+            <label class="sc-feldname">Folien</label>
+            <InputFile multiple accept="image/png,image/jpeg,.zip,.pdf,.pptx,.odp" OnChange="Gewaehlt" aria-label="Folien auswählen" />
+            @if (dateien.Count > 0) { <span class="sc-leise">@dateien.Count Datei(en) gewählt</span> }
+        </Anlegen>
+    </section>
+}
+
+<section class="sc-karte">
+    <h2>Schwarzes Brett</h2>
+    <Anlegen Objekt="Aushang" OkText="Aushängen" Ok="Aushaengen" Grund="@(string.IsNullOrWhiteSpace(aTitel) ? "Bitte einen Titel eintragen." : null)">
+        <label class="sc-feldname" for="aushang-titel">Titel</label>
+        <input id="aushang-titel" class="rz-textbox" @bind="aTitel" @bind:event="oninput" placeholder="z. B. Bücherflohmarkt" />
+        <label class="sc-feldname" for="aushang-text">Text</label>
+        <RadzenTextArea id="aushang-text" @bind-Value="aText" Rows="3" aria-label="Text des Aushangs" />
+        <div class="sc-zeile"><label>hängt bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="aBis" DateFormat="dd.MM.yyyy" aria-label="Ablaufdatum" />
+            <label><input type="checkbox" @bind="aOeffentlich" /> auch im Foyer</label></div>
+    </Anlegen>
+    <table class="sc-tabelle">
+        @foreach (var a in aushaenge)
+        {
+            <tr><td><b>@a.Titel</b> @a.Text</td><td>@a.Von.ToString("dd.MM.") – @a.Bis.ToString("dd.MM.")</td><td>@(a.Oeffentlich ? "Foyer und Lehrerzimmer" : "nur Lehrerzimmer")</td>
+                <td><RadzenButton Text="Abnehmen …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Abnehmen(a))" /></td></tr>
+        }
+    </table>
+</section>
+
+<section class="sc-karte">
+    <h2>In eine bestehende PowerPoint einbauen</h2>
+    <p>Läuft im Foyer schon eine PowerPoint-Schleife, lässt sich die SchulPerfekt-Ansicht als Folie einbauen: In PowerPoint (Microsoft 365) „Einfügen → Add-Ins → Web Viewer“
+        wählen und die Adresse mit <code>?kompakt=1</code> eintragen. Die Ansicht aktualisiert sich in der laufenden Bildschirmpräsentation selbst. Das Add-in verlangt eine
+        https-Adresse ⚑ prüfen. Umgekehrt zeigt SchulPerfekt hochgeladene Folien im Wechsel mit dem Plan – dann braucht der Monitor nur einen Browser im Vollbild.</p>
+</section>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Monitorprofil>> Profile = Anzeige.Liste<Monitorprofil>();
+    private sealed record Einstellung(bool Kuerzel, TimeOnly MorgenAb, int Plan, int Folie, int Nach, int? JgVon, int? JgBis, int Spalten);
+
+    private static int? Zahl(object? wert) => int.TryParse(wert as string, out var z) ? z : null;
+    private IReadOnlyList<Monitorzeile> monitore = [];
+    private readonly Dictionary<Guid, Einstellung> einst = [];
+    private IReadOnlyList<Aushang> aushaenge = [];
+    private string neuName = "", titel = "", aTitel = "", aText = "", wandler = "";
+    private Monitorprofil neuProfil = Monitorprofil.Oeffentlich;
+    private DateTime von = Spieluhr.Heute, aBis = Spieluhr.Heute.AddDays(7);
+    private DateTime? bis;
+    private bool aOeffentlich = true;
+    private string? adresse, adresseFuer;
+    private readonly List<(string, byte[])> dateien = [];
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        monitore = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MonitorDienst>().MonitoreAsync()) ?? [];
+        aushaenge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MonitorDienst>().AushaengeAsync()) ?? [];
+        wandler = await Arbeit.MitAsync<MonitorDienst, string>(d => Task.FromResult(d.WandlerBeschreibung));
+        foreach (var m in monitore)
+        {
+            einst[m.Id] = new(m.KuerzelZeigen, m.MorgenAb, m.PlanSekunden, m.FolieSekunden, m.PlanNachFolien, m.JahrgangVon, m.JahrgangBis, m.Spalten);
+        }
+    }
+
+    /// <summary>Vorschau in neuem Fenster: kurzlebiges eigenes Token, die geheime Adresse des Monitors bleibt unverändert.</summary>
+    private async Task Vorschau(Monitorzeile m)
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MonitorDienst>().VorschauAsync(m.Id)) is { } t)
+        {
+            await JS.InvokeVoidAsync("open", Navigation.ToAbsoluteUri($"m/{t}").ToString(), "_blank", "noopener");
+        }
+    }
+
+    private void Zeigen(string bezeichnung, string token)
+    {
+        adresseFuer = bezeichnung;
+        adresse = Navigation.ToAbsoluteUri($"m/{token}").ToString();
+    }
+
+    private async Task<bool> Anlegen()
+    {
+        var ok = false;
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MonitorDienst>().AnlegenAsync(neuName, neuProfil)) is { Token: { } t })
+        {
+            Zeigen(neuName, t);
+            neuName = "";
+            ok = true;
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task Erneuern(Monitorzeile m)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Der Monitor „{m.Bezeichnung}“ bekommt eine neue geheime Adresse. Die bisherige funktioniert danach nicht mehr – der Browser am Monitor muss die neue öffnen.",
+                "Neue Adresse erzeugen?", "Neue Adresse"))
+        {
+            return;
+        }
+
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MonitorDienst>().TokenErneuernAsync(m.Id)) is { } t)
+        {
+            Zeigen(m.Bezeichnung, t);
+        }
+
+        await Laden();
+    }
+
+    private async Task Sperren(Monitorzeile m)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Der Monitor „{m.Bezeichnung}“ zeigt danach nichts mehr an. Mit „Neue Adresse“ lässt er sich später wieder einrichten.",
+                "Monitor sperren?", "Sperren"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MonitorDienst>().WiderrufenAsync(m.Id); return true; });
+        await Laden();
+    }
+
+    private async Task Einstellen(Monitorzeile m)
+    {
+        var e = einst[m.Id];
+        if (await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MonitorDienst>().EinstellenAsync(m.Id, e.Kuerzel, e.MorgenAb, e.Plan, e.Folie, e.Nach, default, e.JgVon, e.JgBis, e.Spalten); return true; }))
+        {
+            Arbeit.Erfolg("Gespeichert");
+        }
+
+        await Laden();
+    }
+
+    private async Task Gewaehlt(InputFileChangeEventArgs e)
+    {
+        dateien.Clear();
+        foreach (var f in e.GetMultipleFiles(200))
+        {
+            using var ms = new MemoryStream();
+            await f.OpenReadStream(MonitorDienst.HoechstGroesse).CopyToAsync(ms);
+            dateien.Add((f.Name, ms.ToArray()));
+        }
+    }
+
+    private async Task<bool> Hochladen(Monitorzeile m)
+    {
+        var t = string.IsNullOrWhiteSpace(titel) ? Path.GetFileNameWithoutExtension(dateien.FirstOrDefault().Item1 ?? "Präsentation") : titel;
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<MonitorDienst>().PraesentationAsync(m.Id, t, DateOnly.FromDateTime(von),
+            bis is { } b ? DateOnly.FromDateTime(b) : null, dateien.ToList())) is not null;
+        if (ok)
+        {
+            Arbeit.Erfolg("Präsentation übernommen");
+            titel = "";
+            dateien.Clear();
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task Schieben(Guid id, int richtung)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MonitorDienst>().VerschiebenAsync(id, richtung); return true; });
+        await Laden();
+    }
+
+    private async Task Entfernen(Praesentationszeile p)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Die Präsentation „{p.Titel}“ wird aus dem Wechsel genommen und gelöscht.", "Präsentation entfernen?", "Entfernen"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MonitorDienst>().PraesentationEntfernenAsync(p.Id); return true; });
+        await Laden();
+    }
+
+    private async Task<bool> Aushaengen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<MonitorDienst>().AushangAsync(aTitel, aText, Spieluhr.HeuteDatum,
+            DateOnly.FromDateTime(aBis), aOeffentlich)) is not null;
+        if (ok)
+        {
+            aTitel = aText = "";
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task Abnehmen(Aushang a)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Der Aushang „{a.Titel}“ verschwindet sofort von allen Monitoren.", "Aushang abnehmen?", "Abnehmen"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MonitorDienst>().AushangBeendenAsync(a.Id); return true; });
+        await Laden();
+    }
+}

@@ -1,0 +1,118 @@
+@page "/oeffentlichkeit"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Kommunikation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+@inject NavigationManager Nav
+
+<PageTitle>Öffentlichkeitsarbeit – SchulPerfekt</PageTitle>
+<h1>Öffentlichkeitsarbeit</h1>
+<p class="sc-unter">Neuigkeiten für die Website, öffentliche Feeds (RSS, JSON, iCal) über eine geheime Adresse und Infoabende für künftige Familien mit Anmeldung
+    ohne Konto (Modul 30). Feeds enthalten nie Personendaten; öffentliche Termine sind Veranstaltungen, die für das Foyer freigegeben sind.</p>
+
+<section class="sc-karte">
+    <h2>Feeds für die Website</h2>
+    @if (adresse is { } a)
+    {
+        <p class="sc-hinweis">Neue Adresse (nur jetzt sichtbar – in das CMS der Website eintragen):</p>
+        <ul>
+            <li>Neuigkeiten (RSS): <code>@a/neuigkeiten.rss</code></li>
+            <li>Neuigkeiten (JSON): <code>@a/neuigkeiten.json</code></li>
+            <li>Termine (iCal): <code>@a/termine.ics</code></li>
+            <li>Anmeldung Infoabend: <code>@(Nav.BaseUri)info/@token</code></li>
+        </ul>
+    }
+    else
+    {
+        <p>@(feedAktiv ? "Eine Feedadresse ist aktiv." : "Noch keine Feedadresse.")</p>
+    }
+    <button type="button" class="sc-knopf leicht" @onclick="FeedNeu">@(feedAktiv ? "Neue Adresse erzeugen …" : "Feedadresse anlegen")</button>
+</section>
+
+<section class="sc-karte">
+    <h2>Neuigkeiten</h2>
+    <Anlegen Objekt="Neuigkeit" OkText="Veröffentlichen" Ok="NeuigkeitAnlegen" Breite="680px" Geoeffnet="@(() => { nTitel = nText = ""; })"
+             Grund="@(string.IsNullOrWhiteSpace(nTitel) || string.IsNullOrWhiteSpace(nText) ? "Bitte Titel und Text eintragen." : null)"
+             Hinweis="Erscheint sofort im Feed der Website. Bitte keine Namen von Kindern; Fotos folgen mit der Einwilligungsprüfung.">
+        <input class="rz-textbox" @bind="nTitel" @bind:event="oninput" placeholder="Titel" aria-label="Titel" />
+        <RadzenTextArea @bind-Value="nText" Rows="6" aria-label="Text" />
+    </Anlegen>
+    <table class="sc-tabelle">
+        @foreach (var n in neuigkeiten)
+        {
+            <tr class="@(n.Zurueckgezogen ? "sc-leise" : "")"><td>@Schulzeit.Lokal(n.Veroeffentlicht).ToString("dd.MM.yyyy")</td><td><b>@n.Titel</b> <span class="sc-leise">@(n.Text.Length > 90 ? n.Text[..90] + " …" : n.Text)</span></td>
+                <td>@if (n.Zurueckgezogen) { <span class="sc-pille">zurückgezogen</span> } else { <button type="button" class="sc-knopf leicht klein" @onclick="() => Zurueckziehen(n)">Zurückziehen …</button> }</td></tr>
+        }
+    </table>
+</section>
+
+<section class="sc-karte">
+    <h2>Infoabende</h2>
+    <Anlegen Objekt="Infoabend" Ok="InfoAnlegen" Geoeffnet="@(() => { iTitel = "Infoabend für die Einschulung"; iOrt = "Aula"; iPlaetze = 60; })"
+             Grund="@(string.IsNullOrWhiteSpace(iTitel) ? "Bitte einen Titel eintragen." : null)">
+        <input class="rz-textbox" @bind="iTitel" @bind:event="oninput" aria-label="Titel" />
+        <div class="sc-zeile"><label>Beginn</label><RadzenDatePicker TValue="DateTime" @bind-Value="iBeginn" ShowTime="true" DateFormat="dd.MM.yyyy HH:mm" /></div>
+        <input class="rz-textbox" @bind="iOrt" @bind:event="oninput" placeholder="Ort" aria-label="Ort" />
+        <div class="sc-zeile"><label>Plätze</label><RadzenNumeric TValue="int" @bind-Value="iPlaetze" Min="1" Max="500" Style="width:90px" /></div>
+    </Anlegen>
+    @foreach (var i in infos)
+    {
+        <h3>@i.Titel <span class="sc-leise">@Schulzeit.Lokal(i.Beginn).ToString("dd.MM.yyyy HH:mm") · @i.Ort</span> <span class="sc-pille">@i.Angemeldet / @i.Plaetze</span></h3>
+        <table class="sc-tabelle">@foreach (var an in i.Anmeldungen) { <tr><td>@an.Name</td><td>@an.Email</td><td>@an.Personen Pers.</td></tr> }</table>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<Neuigkeitszeile> neuigkeiten = [];
+    private IReadOnlyList<Infozeile> infos = [];
+    private bool feedAktiv;
+    private string? adresse, token;
+    private string nTitel = "", nText = "", iTitel = "", iOrt = "";
+    private int iPlaetze = 60;
+    private DateTime iBeginn = Spieluhr.Heute.AddDays(21).AddHours(19);
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        neuigkeiten = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OeffentlichkeitDienst>().NeuigkeitenAsync()) ?? [];
+        infos = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OeffentlichkeitDienst>().InfoveranstaltungenAsync()) ?? [];
+        feedAktiv = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<OeffentlichkeitDienst>().FeedAktivAsync(); } catch (FachlicherFehler) { return false; } });
+    }
+
+    private async Task FeedNeu()
+    {
+        if (feedAktiv && !await Dialoge.BestaetigenAsync("Die bisherige Feedadresse funktioniert danach nicht mehr; die Website muss die neue eintragen.", "Neue Feedadresse?", "Neue Adresse"))
+        {
+            return;
+        }
+
+        token = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OeffentlichkeitDienst>().FeedNeuAsync());
+        adresse = token is null ? null : $"{Nav.BaseUri}feed/{token}";
+        await Laden();
+    }
+
+    private async Task<bool> NeuigkeitAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<OeffentlichkeitDienst>().NeuigkeitAsync(nTitel, nText)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Zurueckziehen(Neuigkeitszeile n)
+    {
+        if (await Dialoge.BestaetigenAsync($"„{n.Titel}“ verschwindet aus dem Feed der Website.", "Neuigkeit zurückziehen?", "Zurückziehen"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<OeffentlichkeitDienst>().ZurueckziehenAsync(n.Id); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task<bool> InfoAnlegen()
+    {
+        var beginn = Schulzeit.AlsUtc(DateOnly.FromDateTime(iBeginn), TimeOnly.FromDateTime(iBeginn));
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<OeffentlichkeitDienst>().InfoveranstaltungAsync(iTitel, beginn, iOrt, iPlaetze)) is not null;
+        await Laden();
+        return ok;
+    }
+}

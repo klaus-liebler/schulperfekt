@@ -1,0 +1,136 @@
+@page "/veranstaltungen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Application.Termine
+@using SchulPerfekt.Domain.Klassenbuch
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Ausflüge und Veranstaltungen – SchulPerfekt</PageTitle>
+<h1>Ausflüge und Veranstaltungen</h1>
+<p class="sc-unter">Planen mit Lerngruppe, Begleitung und Elternbrief; Konflikte (Klassenarbeit, unterrichtsfreie Tage) werden genannt. Mit der Genehmigung der
+    Schulleitung gehen der Elternbrief mit Zusage/Absage (mit Schulsiegel) und die Abwesenheit der Begleitung an die Vertretungsplanung. Wer absagt, wird im
+    Unterricht erwartet; Teilnehmende sind im Klassenbuch entschuldigt.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@foreach (var h in hinweise) { <p class="sc-hinweis">@h</p> }
+
+<section class="sc-karte">
+    <Anlegen Objekt="Ausflug oder Veranstaltung" Titel="Ausflug oder Veranstaltung planen" OkText="Planen" Ok="Planen" Breite="760px"
+             Grund="@(klasse == Guid.Empty ? "Bitte eine Klasse wählen." : string.IsNullOrWhiteSpace(bezeichnung) ? "Bitte eine Bezeichnung eintragen." : null)"
+             Hinweis="Konflikte (Klassenarbeit, unterrichtsfreie Tage) nennt SchulPerfekt nach dem Planen; genehmigt wird von der Schulleitung.">
+    <div class="sc-zeile">
+        <RadzenDropDown TValue="Guid" @bind-Value="klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse" aria-label="Klasse" />
+        <RadzenDropDown TValue="Veranstaltungsart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+        <RadzenTextBox @bind-Value="bezeichnung" Placeholder="Bezeichnung, z. B. Zoo" aria-label="Bezeichnung" />
+        <RadzenTextBox @bind-Value="ort" Placeholder="Ort" aria-label="Ort" />
+    </div>
+    <div class="sc-zeile">
+        <label>von</label><RadzenDatePicker TValue="DateTime" @bind-Value="von" DateFormat="dd.MM.yyyy" aria-label="von" />
+        <label>bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="bis" DateFormat="dd.MM.yyyy" aria-label="bis" />
+        <label for="kosten">Kosten je Kind (€)</label><RadzenNumeric TValue="decimal?" @bind-Value="kosten" Name="kosten" Style="width:100px" />
+        <RadzenDropDown TValue="IEnumerable<Guid>" @bind-Value="begleitung" Data="@beschaeftigte" TextProperty="Text" ValueProperty="Wert" Multiple="true" Chips="true"
+                        Placeholder="Begleitung" aria-label="Begleitung" Style="min-width:260px" />
+    </div>
+    <RadzenTextArea @bind-Value="brief" Rows="4" Style="width:100%" Placeholder="Elternbrief: Ablauf, Treffpunkt, Mitzubringen …" aria-label="Elternbrief" />
+    <label><input type="checkbox" @bind="oeffentlich" /> auch auf dem Foyer-Monitor zeigen</label>
+    </Anlegen>
+</section>
+
+<section class="sc-karte">
+    <h2>Geplant</h2>
+    <table class="sc-tabelle">
+        <thead><tr><th>Datum</th><th>Was</th><th>Ort</th><th></th></tr></thead>
+        @foreach (var v in liste)
+        {
+            <tr>
+                <td>@v.Von.ToString("dd.MM.yyyy")@(v.Bis != v.Von ? $"–{v.Bis:dd.MM.}" : "")</td>
+                <td><a href="" @onclick="@(() => Oeffnen(v.Id))" @onclick:preventDefault>@v.Art.Anzeigetext(): @v.Bezeichnung</a></td>
+                <td>@v.Ort</td>
+                <td><span class="sc-pille @(v.GenehmigtDurchId is null ? "warn" : "gut")">@(v.GenehmigtDurchId is null ? "zur Genehmigung" : "genehmigt")</span></td>
+            </tr>
+        }
+    </table>
+</section>
+
+@if (ansicht is { } a)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>@a.Veranstaltung.Bezeichnung (@a.Lerngruppe)</h2>
+            <span class="sc-pille gut">@a.Zusagen Zusagen</span><span class="sc-pille krit">@a.Absagen Absagen</span><span class="sc-pille warn">@a.Offen offen</span>
+            @if (!a.Genehmigt) { <RadzenButton Text="Genehmigen" Icon="verified" Click="@(() => Genehmigen(a.Veranstaltung.Id))" /> }
+        </div>
+        <p>Begleitung: @string.Join(", ", a.Begleitung)@(a.Veranstaltung.KostenJeKind is { } k ? $" · Kosten je Kind {k:0.00} €" : "")</p>
+        @foreach (var h in a.Hinweise) { <p class="sc-hinweis">@h</p> }
+        <table class="sc-tabelle">
+            @foreach (var r in a.Rueckmeldungen)
+            {
+                <tr><td>@r.Kind</td><td><span class="sc-pille @(r.Status switch { "Zusage" => "gut", "Absage" => "krit", _ => "warn" })">@r.Status</span></td></tr>
+            }
+        </table>
+    </section>
+}
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Veranstaltungsart>> Arten = Anzeige.Liste<Veranstaltungsart>();
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private List<Auswahl<Guid>> beschaeftigte = [];
+    private IReadOnlyList<SchulischeVeranstaltung> liste = [];
+    private Veranstaltungsansicht? ansicht;
+    private Guid klasse;
+    private Veranstaltungsart art = Veranstaltungsart.Ausflug;
+    private string bezeichnung = "", ort = "", brief = "";
+    private bool oeffentlich;
+    private DateTime von = Spieluhr.Heute.AddDays(14), bis = Spieluhr.Heute.AddDays(14);
+    private decimal? kosten;
+    private IEnumerable<Guid> begleitung = [];
+    private IReadOnlyList<string> hinweise = [];
+    private NaechsteSchritte? folge;
+
+    private sealed record Geplant(Guid Id, IReadOnlyList<string> Hinweise);
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        beschaeftigte = await Arbeit.MitAsync(async sp =>
+        {
+            var v = sp.GetRequiredService<Personenverzeichnis>();
+            var a = sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>();
+            var kuerzel = await v.KuerzelAsync(a.Schule, a.Heute);
+            var namen = await v.KurzAsync(kuerzel.Keys, a.Heute);
+            return kuerzel.Select(k => new Auswahl<Guid>(k.Key, $"{namen[k.Key].Anzeigename} ({k.Value})")).OrderBy(x => x.Text, StringComparer.CurrentCulture).ToList();
+        });
+        await Laden();
+    }
+
+    private async Task Laden() => liste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VeranstaltungDienst>().ListeAsync()) ?? [];
+
+    private async Task<bool> Planen()
+    {
+        var e = await Arbeit.VersuchenAsync(async sp =>
+        {
+            var (id, h) = await sp.GetRequiredService<VeranstaltungDienst>().PlanenAsync(new Veranstaltungsplan(klasse, art,
+                bezeichnung, DateOnly.FromDateTime(von), DateOnly.FromDateTime(bis), ort, kosten, begleitung.ToList(), brief, oeffentlich));
+            return new Geplant(id, h);
+        });
+        if (e is { } g)
+        {
+            var id = g.Id;
+            hinweise = g.Hinweise;
+            Arbeit.Erfolg("Geplant – zur Genehmigung bei der Schulleitung");
+            await Laden();
+            await Oeffnen(id);
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task Oeffnen(Guid id) => ansicht = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VeranstaltungDienst>().AnsichtAsync(id));
+
+    private async Task Genehmigen(Guid id)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VeranstaltungDienst>().GenehmigenAsync(id));
+        await Laden();
+        await Oeffnen(id);
+    }
+}

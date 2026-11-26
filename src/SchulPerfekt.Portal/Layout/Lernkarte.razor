@@ -1,0 +1,55 @@
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+@* Zeugnisse und Förderpläne der eigenen Kinder (Modul 6/7) *@
+@foreach (var z in zeugnisse)
+{
+    <div class="karte">
+        <b>@z.Titel</b>
+        <a class="knopf" href="@($"/pruefen/{z.Pruefcode}/pdf")" target="_blank">Zeugnis öffnen (PDF)</a>
+    </div>
+}
+@foreach (var p in plaene)
+{
+    <div class="karte">
+        <b>Förderplan für @p.Kind: @p.Anlass</b>
+        @foreach (var ziel in p.Ziele) { <span>@ziel</span> }
+        <span class="leise">Nächste Überprüfung am @p.Evaluation.ToString("dd.MM.yyyy")</span>
+        @if (p.Gesehen)
+        {
+            <span class="leise">✔ von Ihnen zur Kenntnis genommen</span>
+        }
+        else
+        {
+            <button class="knopf" @onclick="@(() => Kenntnis(p.Id))">Zur Kenntnis genommen</button>
+        }
+    </div>
+}
+
+@code {
+    // DTOs nur aus Fachregeln (im veröffentlichten Build vor dem Kürzen geschützt)
+    private IReadOnlyList<Zeugniszeile> zeugnisse = [];
+    private IReadOnlyList<Foerderplanzeile> plaene = [];
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        try
+        {
+            var l = await Api.HolenAsync<Lernuebersicht>("lernen");
+            (zeugnisse, plaene) = (l.Zeugnisse, l.Plaene);
+        }
+        catch (Exception e) when (e is HttpRequestException or Ablehnung)
+        {
+            zeugnisse = [];
+            plaene = [];
+        }
+    }
+
+    private async Task Kenntnis(Guid id)
+    {
+        await Api.SendenAsync($"foerderplan/{id}/kenntnis");
+        await Laden();
+    }
+}

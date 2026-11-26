@@ -1,0 +1,12 @@
+/* Schulungsbetrieb (FK-14): Spielzeitleiste und Seite „Spielzeit“ */
+.sc-spielzeit { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; padding: 6px 20px; background: var(--sc-tanne); color: var(--sc-weiss); font-size: 13px; }
+.sc-spielzeit b { font-size: 14px; }
+.sc-spielzeit a { color: var(--sc-sonne); font-weight: 600; }
+.sc-spielzeit.angehalten { background: var(--sc-tinte); }
+.sc-spielzeit.wartung { background: var(--sc-sonne); color: var(--sc-tinte); }
+.sc-spielzeit.wartung a { color: var(--sc-tinte); }
+.sc-spielzeit-instanz { opacity: .85; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.sc-spielzeit-gross { font-size: 26px; font-weight: 700; color: var(--sc-tinte); }
+.sc-spielzeit-karte .sc-knopf.aktiv { outline: 2px solid var(--sc-akzent); }
+.sc-luft { margin-top: 12px; gap: 8px; flex-wrap: wrap; }
+.sc-tabelle tr.sc-aktiv td { background: var(--sc-sonne-hell); }

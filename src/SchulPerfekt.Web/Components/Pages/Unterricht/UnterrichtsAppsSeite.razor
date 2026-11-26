@@ -1,0 +1,75 @@
+@page "/unterrichts-apps"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Lernen
+@using SchulPerfekt.Domain.Lernen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Unterrichts-Apps – SchulPerfekt</PageTitle>
+<h1>Unterrichts-Apps</h1>
+<p class="sc-unter">Alles, was Sie und die Kinder im Unterricht digital benutzen (FK-15). <b>Eingebaute</b> Apps laufen in SchulPerfekt auf dem Schulserver –
+    nichts geht an Dritte, angemeldet wird über SchulPerfekt. <b>Angebundene</b> Apps gehören externen Anbietern; sie starten über LTI 1.3 mit einem Pseudonym
+    oder als Link und brauchen die Freigabe der Schule. Welche Apps es gibt, steht im <a href="lernapps">App-Katalog</a>.</p>
+
+<h2>In SchulPerfekt eingebaut</h2>
+<div class="sc-apps">
+    <a class="sc-app-karte" href="quiz">
+        <b>Quiz und Abstimmung</b><span class="sc-leise">Podium</span>
+        <span>Quiz aus der Stunde, Direktfrage, Abstimmung; Kinder antworten mit Konto oder Spitzname, die Auswertung geht ins Notenbuch.</span>
+        <span class="sc-pille gut">Daten bleiben in der Schule</span>
+    </a>
+    @foreach (var a in eingebaut)
+    {
+        <a class="sc-app-karte" href="werkzeuge">
+            <b>@a.App.Name</b><span class="sc-leise">@a.App.Einbindung.Anzeigetext()</span>
+            <span>@Beschreibung(a.App.Einbindung) Einsatz mit Auftrag in der Lerngruppe, der Stand liegt im Ordner des Kindes.</span>
+            <span class="sc-pille gut">Daten bleiben in der Schule</span>
+        </a>
+    }
+    @if (eingebaut.Count == 0)
+    {
+        <p class="sc-leise">GeoGebra, H5P und die Zeichenfläche erscheinen hier, sobald sie im <a href="lernapps">App-Katalog</a> mit ihrer Einbindung aufgenommen sind.</p>
+    }
+</div>
+
+<h2>Angebunden (externe Anbieter)</h2>
+<div class="sc-apps">
+    @foreach (var a in angebunden)
+    {
+        <a class="sc-app-karte" href="lernapps">
+            <b>@a.App.Name</b><span class="sc-leise">@a.App.Anbieter · @a.App.Einbindung.Anzeigetext()</span>
+            <span>@(a.Lerngruppen.Count > 0 ? $"Freigeschaltet für {string.Join(", ", a.Lerngruppen)}." : "Noch für keine Lerngruppe freigeschaltet.")
+                @(a.App.AndroidPaket is null ? "" : " Auch als App auf den Schul-Tablets.")</span>
+            @if (a.Freigegeben)
+            {
+                <span class="sc-pille">freigegeben · @(a.App.Einbindung == Einbindung.Lti13 ? "nur Pseudonym" : a.VornameErlaubt ? "Vorname und Klasse" : "Pseudonym und Klasse")</span>
+            }
+            else
+            {
+                <span class="sc-pille warn">nicht freigegeben@(a.Auftragsverarbeitung ? "" : " · kein Vertrag zur Auftragsverarbeitung")</span>
+            }
+        </a>
+    }
+    @if (angebunden.Count == 0)
+    {
+        <p class="sc-leise">Noch keine externe App im Katalog.</p>
+    }
+</div>
+
+@code {
+    private List<Lernappzeile> eingebaut = [], angebunden = [];
+
+    private static string Beschreibung(Einbindung e) => e switch
+    {
+        Einbindung.GeoGebra => "Geometrie, Funktionen, Konstruktionen.",
+        Einbindung.H5P => "Interaktive Übungen aus H5P-Paketen.",
+        Einbindung.Excalidraw => "Zeichenfläche zum Skizzieren und Erklären.",
+        _ => "",
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var katalog = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LernappDienst>().KatalogAsync()) ?? [];
+        eingebaut = katalog.Where(a => a.App.Einbindung.Eingebaut()).ToList();
+        angebunden = katalog.Where(a => !a.App.Einbindung.Eingebaut()).ToList();
+    }
+}

@@ -1,0 +1,132 @@
+@page "/telefon"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Kommunikation
+@using SchulPerfekt.Fachregeln
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Telefon – SchulPerfekt</PageTitle>
+<h1>Telefon</h1>
+<p class="sc-unter">Telefonnotizen und Rückrufbitten, Anruferkennung über hinterlegte Rufnummern und der Sprachagent für Krankmeldungen (Modul 31). Der Agent trägt
+    nur nach Identifikation (Rufnummer und Geburtsdatum) und Bestätigung ein; Notfallwörter führen sofort zu einem Menschen und zum Hinweis auf 110/112.
+    Bis zur Anbindung der Telefonanlage lässt sich ein Anruf hier durchspielen.</p>
+
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Anruf</h2>
+        <div class="sc-zeile">
+            <input class="rz-textbox" @bind="nummer" @bind:event="oninput" @bind:after="Erkennen" placeholder="Rufnummer, z. B. 0171 2345678" aria-label="Rufnummer" />
+        </div>
+        @if (erkannt is { } e)
+        {
+            <p><b>@e.Name</b> @(e.Beschaeftigt ? "(Beschäftigte/r)" : "") @if (e.Kinder.Count > 0) { <span class="sc-leise">· Kinder: @string.Join(", ", e.Kinder)</span> }
+                @if (e.OffeneNotizen > 0) { <span class="sc-pille warn">@e.OffeneNotizen Rückruf(e) offen</span> }</p>
+        }
+        else if (nummer.Length >= 6)
+        {
+            <p class="sc-leise">Keine eindeutige Zuordnung.</p>
+        }
+        <div class="sc-zeile">
+            <Anlegen Objekt="Telefonnotiz" Ok="NotizAnlegen" Geoeffnet="@(() => { notiz = ""; rueckruf = true; })" Grund="@(string.IsNullOrWhiteSpace(notiz) ? "Bitte kurz notieren, worum es ging." : null)"
+                     Hinweis="@(erkannt is { } er ? $"Anruf von {er.Name}" : $"Rufnummer {nummer}")">
+                <RadzenTextArea @bind-Value="notiz" Rows="3" aria-label="Notiz" />
+                <label><input type="checkbox" @bind="rueckruf" /> Rückruf nötig</label>
+            </Anlegen>
+            <button type="button" class="sc-knopf leicht" disabled="@(nummer.Length < 6)" @onclick="AgentStarten">Sprachagent annehmen lassen</button>
+        </div>
+        @if (gespraech is not null)
+        {
+            <div class="sc-gespraech" aria-live="polite">
+                @foreach (var z in gespraech.Verlauf)
+                {
+                    <div class="@(z.StartsWith("Agent:") ? "agent" : "anrufer")">@z</div>
+                }
+            </div>
+            @if (gespraech.Schritt is not (Anrufschritt.Fertig or Anrufschritt.Weiterleitung))
+            {
+                <div class="sc-zeile">
+                    <input class="rz-textbox" style="flex:1" @bind="eingabe" @bind:event="oninput" @onkeydown="@(async k => { if (k.Key == "Enter") await Sagen(); })"
+                           placeholder="Was die anrufende Person sagt …" aria-label="Eingabe der anrufenden Person" />
+                    <button type="button" class="sc-knopf" @onclick="Sagen">Sagen</button>
+                </div>
+            }
+            else
+            {
+                <p class="sc-hinweis">Gespräch beendet – die Zusammenfassung steht rechts.</p>
+            }
+        }
+    </section>
+    <section class="sc-karte">
+        <h2>Notizen und Rückrufe</h2>
+        <table class="sc-tabelle">
+            @foreach (var n in notizen)
+            {
+                <tr class="@(n.Erledigt ? "sc-leise" : "")">
+                    <td>@Schulzeit.Lokal(n.Zeitpunkt).ToString("dd.MM. HH:mm")<br /><span class="sc-leise">@(n.Person ?? n.Rufnummer)</span></td>
+                    <td>@if (n.VomSprachagenten) { <span class="sc-pille">Sprachagent</span> } @n.Zusammenfassung</td>
+                    <td>@if (n.Rueckruf && !n.Erledigt) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Erledigt(n)">Rückruf erledigt …</button> }</td>
+                </tr>
+            }
+        </table>
+    </section>
+</div>
+
+@code {
+    private string nummer = "", notiz = "", eingabe = "";
+    private bool rueckruf = true;
+    private Anruferkennung? erkannt;
+    private Anrufzustand? gespraech;
+    private IReadOnlyList<Notizzeile> notizen = [];
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden() => notizen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<TelefonieDienst>().NotizenAsync()) ?? [];
+
+    private async Task Erkennen()
+    {
+        gespraech = null;
+        erkannt = nummer.Length < 6 ? null : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<TelefonieDienst>().ErkennenAsync(nummer));
+    }
+
+    private async Task<bool> NotizAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<TelefonieDienst>().NotizAsync(nummer, notiz, rueckruf)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task AgentStarten()
+    {
+        var r = await Arbeit.VersuchenAsync(async sp => (Anrufzustand?)(await sp.GetRequiredService<TelefonieDienst>().AnrufAsync(nummer)).Zustand);
+        gespraech = r;
+    }
+
+    private async Task Sagen()
+    {
+        if (gespraech is null || string.IsNullOrWhiteSpace(eingabe))
+        {
+            return;
+        }
+
+        var text = eingabe;
+        eingabe = "";
+        var a = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<TelefonieDienst>().SchrittAsync(nummer, gespraech, text));
+        if (a is not null)
+        {
+            gespraech = a.Zustand;
+            if (a.Zustand.Schritt is Anrufschritt.Fertig or Anrufschritt.Weiterleitung)
+            {
+                await Laden();
+            }
+        }
+    }
+
+    private async Task Erledigt(Notizzeile n)
+    {
+        if (await Dialoge.BestaetigenAsync($"Rückruf bei {n.Person ?? n.Rufnummer} erledigt?", "Rückruf erledigt?", "Erledigt"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<TelefonieDienst>().ErledigtAsync(n.Id); return true; });
+            await Laden();
+        }
+    }
+}

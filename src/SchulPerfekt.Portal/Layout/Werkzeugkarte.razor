@@ -1,0 +1,29 @@
+@inject HttpClient Http
+
+@* Werkzeuge (FA-1427): offene Aufträge der eigenen Lerngruppen (GeoGebra, H5P, Excalidraw, LTI) *@
+@foreach (var w in liste)
+{
+    <div class="karte">
+        <b>@w.Titel</b>
+        <span class="leise">@w.App · @w.Lerngruppe@(string.IsNullOrWhiteSpace(w.Auftrag) ? "" : " · " + w.Auftrag)</span>
+        <a class="knopf" href="@($"/werkzeuge/oeffnen.html?id={w.Id}")">Öffnen</a>
+    </div>
+}
+
+@code {
+    private sealed record Werkzeug(Guid Id, string Titel, string Auftrag, string App, string? Lerngruppe, bool Offen);
+
+    private List<Werkzeug> liste = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            liste = (await Http.GetFromJsonAsync<List<Werkzeug>>("api/werkzeug") ?? []).Where(w => w.Offen).ToList();
+        }
+        catch (HttpRequestException)
+        {
+            // offline: nichts anzeigen
+        }
+    }
+}

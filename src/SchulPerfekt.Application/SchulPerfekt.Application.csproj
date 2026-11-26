@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dienste je Modul, Ports, Rechteprüfung, Protokoll. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SchulPerfekt.Domain\SchulPerfekt.Domain.csproj" />
+    <ProjectReference Include="..\SchulPerfekt.Fachregeln\SchulPerfekt.Fachregeln.csproj" />
+    <ProjectReference Include="..\SchulPerfekt.Planung\SchulPerfekt.Planung.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchulPerfekt.Application.Tests" />
+  </ItemGroup>
+</Project>

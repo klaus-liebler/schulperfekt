@@ -1,0 +1,285 @@
+@using QRCoder
+@using SchulPerfekt.Application.Geraete
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Geraete
+@implements IDisposable
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+@* Massenaktionen der Geräteverwaltung (FA-1529 bis FA-1534): Auswahl, Vorschau, Bestätigung durch Eingabe der Zahl, Aufträge mit Stand je Gerät,
+   Lieferungen mit einem QR-Code je Lieferung, Etiketten, Ausgabe per Scan, Vorschlag zum Schuljahreswechsel. *@
+<section class="sc-karte">
+    <h2>Massenaktionen</h2>
+    <p class="sc-leise">Viele Geräte auf einmal: per Filter oder per Liste (Serien- bzw. Inventarnummern, auch aus dem Scanner). Die Vorschau nennt die genaue Zahl und
+        erklärt gesperrte Fälle; bestätigt wird durch Eingabe der Zahl. Zurücksetzen, Rückgabe und Aussondern ab @(vorschau?.Schwelle ?? 20) Geräten gibt eine zweite Person frei.
+        Ausgeführt wird im Hintergrund in Wellen; Geräte ohne Kontakt holen ihren Befehl beim nächsten Abruf.</p>
+    <div class="sc-zeile">
+        <RadzenDropDown @bind-Value="aktion" Data="@(Anzeige.Liste(Enum.GetValues<Massenaktion>()))" TextProperty="Text" ValueProperty="Wert" Style="width:280px" aria-label="Aktion" />
+        @if (aktion == Massenaktion.KofferZuordnen)
+        {
+            <RadzenDropDown @bind-Value="ziel" Data="@koffer" TextProperty="Name" ValueProperty="Id" Style="width:220px" Placeholder="Koffer" aria-label="Zielkoffer" />
+        }
+        else if (aktion == Massenaktion.LerngruppeZuordnen)
+        {
+            <RadzenDropDown @bind-Value="ziel" Data="@klassen" TextProperty="Name" ValueProperty="Id" Style="width:160px" Placeholder="Klasse" aria-label="Zielklasse" />
+        }
+    </div>
+    <div class="sc-zeile">
+        <RadzenDropDown TValue="Guid?" @bind-Value="filterKlasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" AllowClear="true" Placeholder="Klasse" Style="width:120px" aria-label="Filter Klasse" />
+        <RadzenNumeric TValue="int?" @bind-Value="filterJahrgang" Min="1" Max="13" Placeholder="Jahrgang" Style="width:110px" aria-label="Filter Jahrgang" />
+        <RadzenDropDown TValue="Guid?" @bind-Value="filterKoffer" Data="@koffer" TextProperty="Name" ValueProperty="Id" AllowClear="true" Placeholder="Koffer" Style="width:200px" aria-label="Filter Koffer" />
+        <RadzenTextBox @bind-Value="filterModell" Placeholder="Modell" Style="width:140px" aria-label="Filter Modell" />
+        <RadzenDropDown TValue="Eigentumsmodell?" @bind-Value="filterEigentum" Data="@(Anzeige.Liste(Enum.GetValues<Eigentumsmodell>()))" TextProperty="Text" ValueProperty="Wert"
+                        AllowClear="true" Placeholder="Eigentum" Style="width:150px" aria-label="Filter Eigentum" />
+        <RadzenNumeric TValue="int?" @bind-Value="filterOhneKontakt" Min="1" Placeholder="ohne Kontakt seit … Tagen" Style="width:190px" aria-label="ohne Kontakt seit Tagen" />
+        <RadzenCheckBox @bind-Value="filterAbgaenger" Name="abgaenger" /><label for="abgaenger">Abgänger zum Schuljahresende</label>
+    </div>
+    <RadzenTextArea @bind-Value="filterListe" Rows="2" Style="width:100%" Placeholder="oder Liste: Serien- bzw. Inventarnummern (eine je Zeile, Scanner möglich)" aria-label="Liste" />
+    <div class="sc-zeile">
+        <RadzenButton Text="Vorschau" Icon="preview" Click="Vorschau" />
+        @if (wechsel is { Geraete.Count: > 0 })
+        {
+            <RadzenButton Text="@($"Vorschlag Schuljahreswechsel: {wechsel.Geraete.Count} Geräte der Abgänger zurücknehmen")" Variant="Variant.Outlined" Click="WechselUebernehmen" />
+        }
+    </div>
+
+    @if (vorschau is { } v)
+    {
+        <div class="@(v.Gesperrt > 0 || v.OhneKontakt > 0 ? "sc-hinweis" : "sc-info")"><b>@v.Satz</b>
+            @if (v.VierAugen) { <br />@($"Ab {v.Schwelle} Geräten gibt eine zweite Person diese unumkehrbare Aktion frei (Vier-Augen-Prinzip).") }
+            @if (v.NichtGefunden.Count > 0) { <br />@($"Nicht gefunden: {string.Join(", ", v.NichtGefunden.Take(10))}{(v.NichtGefunden.Count > 10 ? " …" : "")}") }
+        </div>
+        <div class="sc-zeile">
+            <label for="zahl">Zur Bestätigung die Zahl eingeben:</label>
+            <RadzenNumeric TValue="int?" @bind-Value="bestaetigung" Name="zahl" Style="width:100px" />
+            <RadzenButton Text="@(v.VierAugen ? "Zur Freigabe vorlegen" : "Ausführen")" Icon="playlist_play" ButtonStyle="@(Massenvorbehalt(v.Aktion) ? ButtonStyle.Danger : ButtonStyle.Primary)"
+                          Disabled="@(bestaetigung != v.Moeglich || v.Moeglich == 0)" Click="Anlegen" />
+        </div>
+        <details>
+            <summary>@v.Zeilen.Count Geräte in der Auswahl</summary>
+            <table class="sc-tabelle">
+                <thead><tr><th>Inventarnummer</th><th>Modell</th><th>zugeordnet</th><th>Koffer</th><th>Kontakt</th><th></th></tr></thead>
+                @foreach (var z in v.Zeilen.Take(300))
+                {
+                    <tr><td>@(z.Inventarnummer ?? z.Bezeichnung)</td><td>@z.Modell</td><td>@z.Zuordnung</td><td>@z.Koffer</td>
+                        <td>@(z.LetzterKontakt is { } k ? Schulzeit.Lokal(k).ToString("dd.MM.") : "–")</td>
+                        <td>@if (z.Gesperrt is { } g) { <span class="sc-pille warn">@g</span> }</td></tr>
+                }
+            </table>
+        </details>
+    }
+</section>
+
+<section class="sc-karte">
+    <h2>Aufträge</h2>
+    @if (auftraege.Count == 0) { <p class="sc-leise">Noch keine Massenaktionen.</p> }
+    <table class="sc-tabelle">
+        @foreach (var a in auftraege.Take(12))
+        {
+            var fertig = a.Erledigt + a.Uebersprungen;
+            <tr>
+                <td><b>@a.Titel</b><div class="sc-leise">@Schulzeit.Lokal(a.Erstellt).ToString("dd.MM. HH:mm") · @a.ErstelltVon@(a.FreigegebenVon is { } f ? $" · freigegeben von {f}" : "")</div></td>
+                <td style="min-width:220px">
+                    <div class="sc-fortschritt" role="progressbar" aria-valuemin="0" aria-valuemax="@a.Gesamt" aria-valuenow="@fertig"><i style="width:@(a.Gesamt == 0 ? 0 : 100 * fertig / a.Gesamt)%"></i></div>
+                    <span class="sc-leise">@a.Erledigt erledigt · @a.Erteilt warten auf Gerät · @a.Offen offen@(a.Uebersprungen > 0 ? $" · {a.Uebersprungen} übersprungen" : "")@(a.Fehler > 0 ? $" · {a.Fehler} Fehler" : "")</span>
+                </td>
+                <td><span class="sc-pille @(a.Status switch { Massenauftragsstatus.Abgeschlossen => "gut", Massenauftragsstatus.WartetAufFreigabe => "warn", Massenauftragsstatus.Abgelehnt => "krit", _ => "info" })">@a.Status.Anzeigetext()</span></td>
+                <td>
+                    @if (a.DarfFreigeben)
+                    {
+                        <RadzenButton Text="Freigeben" Size="ButtonSize.Small" Click="@(() => Freigeben(a.Id, true))" />
+                        <RadzenButton Text="Ablehnen" Size="ButtonSize.Small" Variant="Variant.Text" Click="@(() => Freigeben(a.Id, false))" />
+                    }
+                    <a href="@($"api/geraete/massenauftrag/{a.Id}/bericht.csv")">Bericht</a>
+                </td>
+            </tr>
+        }
+    </table>
+</section>
+
+<section class="sc-karte">
+    <h2>Neue Geräte: Lieferung aufnehmen</h2>
+    <p class="sc-leise">Seriennummern vom Lieferschein (CSV oder Scanner) einlesen, Ziel wählen: Dann gilt ein QR-Code für die ganze Lieferung – jedes Gerät richtet sich beim
+        ersten Start selbst ein, bekommt seine Inventarnummer, seinen Koffer bzw. seine Klasse und damit sein Profil. Etiketten mit QR-Code gibt es als PDF.</p>
+    <div class="sc-zeile">
+        <Anlegen Objekt="Lieferung" OkText="Lieferung erfassen" Ok="LieferungErfassen" Breite="720px"
+                 Grund="@(string.IsNullOrWhiteSpace(lieferZeilen) ? "Bitte die Seriennummern einlesen (je Zeile eine)." : lieferKoffer is null && lieferKlasse is null ? "Bitte ein Ziel wählen: Koffer oder Klasse." : null)">
+            <div class="sc-zeile">
+                <RadzenTextBox @bind-Value="lieferschein" Placeholder="Lieferschein" Style="width:160px" aria-label="Lieferschein" />
+                <RadzenTextBox @bind-Value="lieferModell" Placeholder="Modell" Style="width:220px" aria-label="Modell der Lieferung" />
+            </div>
+            <div class="sc-zeile">
+                <RadzenDropDown TValue="Guid?" @bind-Value="lieferKoffer" Data="@koffer" TextProperty="Name" ValueProperty="Id" AllowClear="true" Placeholder="Ziel: Koffer" Style="width:220px" aria-label="Zielkoffer der Lieferung" />
+                <RadzenDropDown TValue="Guid?" @bind-Value="lieferKlasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" AllowClear="true" Placeholder="oder Klasse" Style="width:140px" aria-label="Zielklasse der Lieferung" />
+            </div>
+            <RadzenTextArea @bind-Value="lieferZeilen" Rows="6" Style="width:100%" Placeholder="Seriennummer;Inventarnummer (Inventarnummer optional, sonst fortlaufend)" aria-label="Seriennummern der Lieferung" />
+        </Anlegen>
+        <Anlegen Objekt="Koffer" Ok="KofferAnlegen" Geoeffnet="@(() => neuerKoffer = "")" Grund="@(string.IsNullOrWhiteSpace(neuerKoffer) ? "Bitte einen Namen eintragen." : null)">
+            <label class="sc-feldname" for="koffer-name">Name</label>
+            <input id="koffer-name" class="rz-textbox" @bind="neuerKoffer" @bind:event="oninput" placeholder="z. B. Tablet-Koffer 3 (Jahrgang 2)" />
+        </Anlegen>
+    </div>
+    <table class="sc-tabelle">
+        @foreach (var l in lieferungen)
+        {
+            <tr><td><b>@l.Lieferschein</b> · @l.Modell → @l.Ziel</td><td>@l.Eingerichtet von @l.Erwartet eingerichtet</td>
+                <td><RadzenButton Text="QR-Code für die Lieferung" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => LieferQr(l.Id))" />
+                    <a href="@($"api/geraete/lieferung/{l.Id}/etiketten.pdf")" target="_blank">Etiketten (PDF)</a></td></tr>
+        }
+    </table>
+    @if (lieferAuftrag is not null)
+    {
+        <div class="sc-zeile" style="align-items:flex-start">
+            <img src="@lieferQrBild" alt="QR-Code für die Einrichtung aller Geräte der Lieferung" width="200" height="200" />
+            <p>Ein Code für alle Geräte dieser Lieferung, gültig bis @Schulzeit.Lokal(lieferAuftrag.Ablauf).ToString("dd.MM.yyyy"). Jedes Tablet nach dem Auspacken: sechsmal
+                tippen, WLAN wählen, diesen QR-Code scannen – fertig. Geräte, deren Seriennummer nicht auf dem Lieferschein steht, werden abgewiesen.</p>
+        </div>
+    }
+</section>
+
+<section class="sc-karte">
+    <h2>Ausgabe per Scan</h2>
+    <div class="sc-zeile">
+        <RadzenTextBox @bind-Value="scanGeraet" Placeholder="Gerät scannen (Inventar- oder Seriennummer)" Style="width:280px" aria-label="Gerät scannen" />
+        <div style="width:280px"><Personenauswahl @bind-Value="scanPerson" Platzhalter="Kind eintippen …" /></div>
+        <RadzenButton Text="Ausgeben" Click="Ausgeben" Disabled="@(scanPerson is null || string.IsNullOrWhiteSpace(scanGeraet))" />
+    </div>
+    @foreach (var z in ausgegeben.TakeLast(5).Reverse()) { <div class="sc-leise">✓ @z</div> }
+</section>
+
+@code {
+    [Parameter] public EventCallback Geaendert { get; set; }
+
+    private Massenaktion aktion = Massenaktion.Rueckgabe;
+    private Guid ziel;
+    private Guid? filterKlasse, filterKoffer, lieferKoffer, lieferKlasse;
+    private int? filterJahrgang, filterOhneKontakt, bestaetigung;
+    private string? filterModell, filterListe;
+    private Eigentumsmodell? filterEigentum;
+    private bool filterAbgaenger;
+    private Massenvorschau? vorschau;
+    private Wechselvorschlag? wechsel;
+    private IReadOnlyList<Massenstand> auftraege = [];
+    private IReadOnlyList<(Guid Id, string Name)> kofferRoh = [];
+    private IReadOnlyList<Auswahl> koffer = [], klassen = [];
+    private IReadOnlyList<(Guid Id, string Lieferschein, string Modell, int Erwartet, int Eingerichtet, string Ziel)> lieferungen = [];
+    private string lieferschein = "", lieferModell = "", lieferZeilen = "", neuerKoffer = "", scanGeraet = "";
+    private Einrichtungsauftrag? lieferAuftrag;
+    private string? lieferQrBild;
+    private Personenkurz? scanPerson;
+    private readonly List<string> ausgegeben = [];
+    private Timer? takt;
+
+    private sealed record Auswahl(Guid Id, string Name);
+
+    private static bool Massenvorbehalt(Massenaktion a) => GeraeteMassenDienst.Unumkehrbar(a);
+
+    private Geraetefilter Filter => new(filterKlasse, filterJahrgang, filterKoffer, filterModell, null, filterEigentum, null, filterOhneKontakt, filterAbgaenger, filterListe);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Laden();
+        // Fortschritt laufender Aufträge alle 3 Sekunden nachladen (ohne die Seite zu blockieren)
+        takt = new Timer(_ => InvokeAsync(async () =>
+        {
+            if (auftraege.Any(a => a.Status == Massenauftragsstatus.Laeuft))
+            {
+                auftraege = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteMassenDienst>().AuftraegeAsync()) ?? [];
+                StateHasChanged();
+            }
+        }), null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
+    }
+
+    public void Dispose() => takt?.Dispose();
+
+    private async Task Laden()
+    {
+        await Arbeit.VersuchenAsync(async sp =>
+        {
+            var d = sp.GetRequiredService<GeraeteMassenDienst>();
+            koffer = (await d.KofferAsync()).Select(k => new Auswahl(k.Id, $"{k.Name} ({k.Geraete})")).ToList();
+            klassen = (await sp.GetRequiredService<Personenakte>().KlassenAsync()).Select(k => new Auswahl(k.Id, k.Name)).ToList();
+            auftraege = await d.AuftraegeAsync();
+            lieferungen = await d.LieferungenAsync();
+            wechsel = await d.WechselvorschlagAsync();
+            return true;
+        });
+    }
+
+    private async Task Vorschau()
+    {
+        bestaetigung = null;
+        vorschau = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteMassenDienst>().VorschauAsync(aktion, Filter));
+    }
+
+    private async Task WechselUebernehmen()
+    {
+        (aktion, filterAbgaenger, filterKlasse, filterJahrgang, filterKoffer, filterListe) = (Massenaktion.Rueckgabe, true, null, null, null, null);
+        await Vorschau();
+    }
+
+    private async Task Anlegen()
+    {
+        if (vorschau is null)
+        {
+            return;
+        }
+
+        var parameter = aktion is Massenaktion.KofferZuordnen or Massenaktion.LerngruppeZuordnen ? ziel.ToString() : null;
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GeraeteMassenDienst>().AnlegenAsync(aktion, Filter, bestaetigung ?? 0, parameter)) is not null)
+        {
+            Arbeit.Erfolg(vorschau.VierAugen ? "Zur Freigabe vorgelegt – eine zweite Person gibt frei." : "Läuft im Hintergrund – der Stand erscheint unter „Aufträge“.");
+            vorschau = null;
+            await Laden();
+            await Geaendert.InvokeAsync();
+        }
+    }
+
+    private async Task Freigeben(Guid id, bool ja)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GeraeteMassenDienst>().FreigebenAsync(id, ja); return true; });
+        await Laden();
+    }
+
+    private async Task<bool> KofferAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GeraeteMassenDienst>().KofferAnlegenAsync(neuerKoffer)) is not null;
+        neuerKoffer = "";
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> LieferungErfassen()
+    {
+        var e = await Arbeit.VersuchenAsync(async sp => (int?)(await sp.GetRequiredService<GeraeteMassenDienst>().LieferungAsync(lieferschein, lieferModell, Plattform.Android,
+            Eigentumsmodell.Schulgeraet, lieferKoffer, lieferKlasse, lieferZeilen)).Geraete);
+        if (e is { } n)
+        {
+            Arbeit.Erfolg($"{n} Geräte erwartet – jetzt den QR-Code für die Lieferung erzeugen.");
+            lieferZeilen = "";
+        }
+
+        await Laden();
+        return e is not null;
+    }
+
+    private async Task LieferQr(Guid id)
+    {
+        lieferAuftrag = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteDienst>().LieferungscodeAsync(id));
+        if (lieferAuftrag is not null)
+        {
+            using var daten = QRCodeGenerator.GenerateQrCode(lieferAuftrag.QrInhalt, QRCodeGenerator.ECCLevel.M);
+            lieferQrBild = "data:image/png;base64," + Convert.ToBase64String(new PngByteQRCode(daten).GetGraphic(6));
+        }
+    }
+
+
+    private async Task Ausgeben()
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteMassenDienst>().AusgebenAsync(scanGeraet, scanPerson!.Id)) is { } text)
+        {
+            ausgegeben.Add(text);
+            (scanGeraet, scanPerson) = ("", null);
+            await Geaendert.InvokeAsync();
+        }
+    }
+}

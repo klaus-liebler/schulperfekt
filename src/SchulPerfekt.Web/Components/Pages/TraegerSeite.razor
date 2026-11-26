@@ -1,0 +1,83 @@
+@page "/traeger"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Traeger
+@using SchulPerfekt.Domain.Organisation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Schulträger – SchulPerfekt</PageTitle>
+<h1>Schulträger</h1>
+<p class="sc-unter">Zahlen ohne Personenbezug und Gebäudedaten der betreuten Schulen (FA-1802): Schülerzahlen je Jahrgang, Ganztag, offene Mängel,
+    fällige Prüfungen und eine einfache Prognose. Namen von Kindern sieht der Träger hier nie.</p>
+
+@foreach (var k in kennzahlen)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile"><h2>@k.Schule</h2>
+            <span class="sc-pille">@k.Schueler Kinder · @k.Klassen Klassen · @k.Ganztag im Ganztag</span>
+            @if (k.DringendeMaengel > 0) { <span class="sc-pille krit">@k.DringendeMaengel Mängel „sofort“</span> }
+            @if (k.FaelligePruefungen > 0) { <span class="sc-pille warn">@k.FaelligePruefungen Prüfungen überfällig</span> }
+            <RadzenButton Text="Prognose" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Prognose(k.SchuleId))" />
+        </div>
+        <table class="sc-tabelle">
+            <thead><tr><th>Jahrgang</th><th>Kinder</th><th>weiblich</th><th>männlich</th><th>Ganztag</th></tr></thead>
+            @foreach (var z in k.Jahrgaenge)
+            {
+                <tr><td>@z.Jahrgang</td><td>@z.Gesamt</td><td>@z.Weiblich</td><td>@z.Maennlich</td><td>@z.Ganztag</td></tr>
+            }
+        </table>
+        @if (prognoseFuer == k.SchuleId)
+        {
+            <h3>Prognose (Aufrücken, Einschulung aus den Anmeldungen ⚑ Übergangsquote 1)</h3>
+            <table class="sc-tabelle">
+                <thead><tr><th>Schuljahr</th>@foreach (var j in prognose.FirstOrDefault()?.Jahrgaenge ?? []) { <th>Jg. @j.Jahrgang</th> }<th>gesamt</th><th>Züge (Richtwert @TraegerDienst.Richtwert)</th></tr></thead>
+                @foreach (var p in prognose)
+                {
+                    <tr><td>@p.Schuljahr/@((p.Schuljahr + 1) % 100)</td>@foreach (var j in p.Jahrgaenge) { <td>@j.Kinder</td> }<td>@p.Gesamt</td><td>@p.Zuege</td></tr>
+                }
+            </table>
+        }
+    </section>
+}
+
+<section class="sc-karte">
+    <h2>Gebäudemängel aller Schulen</h2>
+    <table class="sc-tabelle">
+        <thead><tr><th>Schule</th><th>Mangel</th><th>Ort</th><th>Dringlichkeit</th><th>Status</th><th></th></tr></thead>
+        @foreach (var m in maengel)
+        {
+            <tr><td>@m.Schule</td><td>@m.Titel</td><td>@m.Ort</td>
+                <td><span class="sc-pille @(m.Dringlichkeit == Dringlichkeit.Sofort ? "krit" : m.Dringlichkeit == Dringlichkeit.Hoch ? "warn" : "")">@m.Dringlichkeit.Anzeigetext()</span></td>
+                <td>@m.Status.Anzeigetext() <span class="sc-leise">@m.Bemerkung</span></td>
+                <td><RadzenButton Text="Auftrag vergeben" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Status(m, Mangelstatus.InArbeit))" />
+                    <RadzenButton Text="erledigt" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Status(m, Mangelstatus.Erledigt))" /></td></tr>
+        }
+    </table>
+    @if (maengel.Count == 0) { <p class="sc-leise">Keine offenen Mängel.</p> }
+</section>
+
+@code {
+    private IReadOnlyList<Schulkennzahlen> kennzahlen = [];
+    private IReadOnlyList<Traegermangel> maengel = [];
+    private IReadOnlyList<Prognosezeile> prognose = [];
+    private Guid prognoseFuer;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        kennzahlen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<TraegerDienst>().KennzahlenAsync()) ?? [];
+        maengel = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<TraegerDienst>().MaengelAsync()) ?? [];
+    }
+
+    private async Task Prognose(Guid schule)
+    {
+        prognose = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<TraegerDienst>().PrognoseAsync(schule)) ?? [];
+        prognoseFuer = schule;
+    }
+
+    private async Task Status(Traegermangel m, Mangelstatus status)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<TraegerDienst>().MangelStatusAsync(m.SchuleId, m.MangelId, status, "durch den Schulträger"); return true; });
+        await Laden();
+    }
+}

@@ -1,0 +1,67 @@
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+@inject IJSRuntime JS
+
+@* Web-Push (Fahrplan I6): nur anbieten, wenn der Server Push anbietet und der Browser es kann; Einwilligung über die Browserabfrage *@
+@if (stand is { Verfuegbar: true } && unterstuetzt)
+{
+    <div class="karte">
+        <b>Benachrichtigungen auf diesem Gerät</b>
+        <span class="leise">@(aktiv ? "Eingeschaltet: Sie erfahren sofort, wenn die Schule etwas schickt. Inhalte sehen Sie erst in der App." : "Ausgeschaltet: neue Mitteilungen sehen Sie beim nächsten Öffnen der App.")</span>
+        @if (aktiv)
+        {
+            <button class="knopf" @onclick="Ausschalten">Ausschalten</button>
+        }
+        else
+        {
+            <button class="knopf" @onclick="Einschalten">Einschalten</button>
+        }
+        @if (hinweis is not null) { <span class="hinweis">@hinweis</span> }
+    </div>
+}
+
+@code {
+    private Pushstand? stand;
+    private bool unterstuetzt;
+    private bool aktiv;
+    private string? hinweis;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            stand = await Api.HolenAsync<Pushstand>("push");
+            unterstuetzt = await JS.InvokeAsync<bool>("scPush.unterstuetzt");
+            aktiv = unterstuetzt && await JS.InvokeAsync<string?>("scPush.endpunkt") is not null && stand.Abos > 0;
+        }
+        catch (Exception e) when (e is HttpRequestException or JSException or Ablehnung)
+        {
+            stand = null; // offline oder ohne Push: Karte bleibt weg
+        }
+    }
+
+    private async Task Einschalten()
+    {
+        hinweis = null;
+        var abo = await JS.InvokeAsync<Pushanfrage?>("scPush.abonnieren", stand!.Schluessel);
+        if (abo is null)
+        {
+            hinweis = "Der Browser hat Benachrichtigungen nicht erlaubt. Sie lassen sich in den Einstellungen der Website wieder freigeben.";
+            return;
+        }
+
+        await Api.SendenAsync("push", abo);
+        aktiv = true;
+    }
+
+    private async Task Ausschalten()
+    {
+        var endpunkt = await JS.InvokeAsync<string?>("scPush.abmelden");
+        if (endpunkt is not null)
+        {
+            await Api.SendenAsync("push/abmelden", new Pushanfrage(endpunkt, "", ""));
+        }
+
+        aktiv = false;
+    }
+}

@@ -1,0 +1,166 @@
+@page "/werkzeuge"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Lernen
+@using SchulPerfekt.Application.Podium
+@using SchulPerfekt.Domain.Lernen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Werkzeuge im Unterricht – SchulPerfekt</PageTitle>
+<p class="sc-leise"><a href="unterrichts-apps">Unterrichts-Apps</a> ›</p>
+<h1>Werkzeuge im Unterricht</h1>
+<p class="sc-unter">GeoGebra, H5P und Excalidraw laufen in SchulPerfekt selbst – es geht nichts an Dritte. Externe Apps starten über LTI 1.3 und erhalten nur ein Pseudonym.
+    Die Kinder öffnen den Auftrag auf Tablet oder Rechner (Schüler-App „Werkzeuge“); ihr Stand liegt in ihrem persönlichen Ordner „Werkzeuge“, Sie sehen die Abgaben
+    Ihrer Lerngruppe. Welche Werkzeuge es gibt, legt die Schule im <a href="lernapps">App-Katalog</a> fest.</p>
+
+<section class="sc-karte">
+    <h2>Werkzeug einsetzen</h2>
+    @if (werkzeuge.Count == 0)
+    {
+        <p class="sc-leise">Noch kein Werkzeug freigegeben – im „App-Katalog“ der Unterrichts-Apps die Einbindung wählen (GeoGebra, H5P, Excalidraw oder LTI) und freigeben.</p>
+    }
+    else
+    {
+        <Anlegen Objekt="Einsatz" Titel="Werkzeug in der Lerngruppe einsetzen" OkText="Einsetzen" Ok="Einsetzen" Breite="680px"
+                 Grund="@(string.IsNullOrWhiteSpace(titel) ? "Bitte einen Titel eintragen." : null)"
+                 Hinweis="Vorlage: GeoGebra-Datei (.ggb), H5P-Paket (.h5p, Pflicht für H5P) oder Zeichnung (.excalidraw).">
+        <div class="sc-zeile">
+            <label>Werkzeug
+                <select @bind="wahl" aria-label="Werkzeug">
+                    @foreach (var w in werkzeuge) { <option value="@w.Id">@w.Name (@w.Einbindung.Anzeigetext())</option> }
+                </select>
+            </label>
+            <label>Lerngruppe
+                <select @bind="gruppe" aria-label="Lerngruppe">
+                    @foreach (var g in gruppen) { <option value="@g.Id">@g.Name</option> }
+                </select>
+            </label>
+            <RadzenTextBox @bind-Value="titel" Placeholder="Titel, z. B. Dreiecke konstruieren" aria-label="Titel" />
+        </div>
+        <div class="sc-zeile">
+            <RadzenTextBox @bind-Value="auftrag" Placeholder="Auftrag an die Kinder" Style="flex:1" aria-label="Auftrag" />
+            <label>Vorlage <InputFile OnChange="Vorlage" accept=".ggb,.h5p,.excalidraw,.json" aria-label="Vorlage" /></label>
+        </div>
+        @if (vorlage is { } v) { <p class="sc-leise">Gewählt: @v.Name</p> }
+        </Anlegen>
+    }
+</section>
+
+<section class="sc-karte">
+    <h2>Meine Einsätze</h2>
+    @if (einsaetze.Count == 0)
+    {
+        <p class="sc-leise">Noch keine.</p>
+    }
+    else
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Wann</th><th>Titel</th><th>Werkzeug</th><th>Lerngruppe</th><th>Abgaben</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var e in einsaetze)
+                {
+                    <tr>
+                        <td>@Schulzeit.Lokal(e.Beginn).ToString("dd.MM. HH:mm")</td>
+                        <td><b>@e.Titel</b> @if (!e.Offen) { <span class="sc-pille">beendet</span> }</td>
+                        <td>@e.App</td><td>@e.Lerngruppe</td><td>@e.Abgaben von @e.Mitglieder</td>
+                        <td>
+                            <a href="werkzeuge/oeffnen.html?id=@e.Id" target="_blank">Öffnen</a>
+                            <RadzenButton Text="Abgaben" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Abgaben(e.Id))" />
+                            @if (e.Offen) { <RadzenButton Text="Beenden …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Beenden(e.Id))" /> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@if (abgaben is not null)
+{
+    <section class="sc-karte">
+        <h2>Abgaben</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Kind</th><th>gespeichert</th><th>Punkte</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var a in abgaben)
+                {
+                    <tr>
+                        <td>@a.Name</td>
+                        <td>@(a.Zeitpunkt is { } z ? Schulzeit.Lokal(z).ToString("dd.MM. HH:mm") : "noch nichts")</td>
+                        <td>@(a.Punkte is { } p ? $"{p:0.#} von {a.Hoechstpunkte:0.#}" : "")</td>
+                        <td>@if (a.DateiversionId is { } v) { <a href="api/werkzeug/@abgabenFuer/abgabe/@v" download>Herunterladen</a> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<(Guid Id, string Name, Einbindung Einbindung)> werkzeuge = [];
+    private IReadOnlyList<(Guid Id, string Name)> gruppen = [];
+    private IReadOnlyList<Werkzeugzeile> einsaetze = [];
+    private IReadOnlyList<Abgabezeile>? abgaben;
+    private Guid abgabenFuer;
+    private string wahl = "", gruppe = "", titel = "", auftrag = "";
+    private (string Name, byte[] Daten)? vorlage;
+
+    [SupplyParameterFromQuery(Name = "lerngruppe")] public Guid? Lerngruppe { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Laden();
+        gruppe = Lerngruppe is { } lg && gruppen.Any(g => g.Id == lg) ? lg.ToString() : gruppen.FirstOrDefault().Id.ToString();
+        wahl = werkzeuge.FirstOrDefault().Id.ToString();
+    }
+
+    private async Task Laden()
+    {
+        werkzeuge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WerkzeugDienst>().VerfuegbarAsync()) ?? [];
+        gruppen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().LerngruppenAsync()) ?? [];
+        einsaetze = (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WerkzeugDienst>().EinsaetzeAsync()) ?? []).Where(e => e.Mitglieder > 0).ToList();
+    }
+
+    private async Task Vorlage(InputFileChangeEventArgs e)
+    {
+        using var ms = new MemoryStream();
+        await e.File.OpenReadStream(WerkzeugDienst.HoechstGroesse).CopyToAsync(ms);
+        vorlage = (e.File.Name, ms.ToArray());
+    }
+
+    private async Task<bool> Einsetzen()
+    {
+        if (!Guid.TryParse(wahl, out var app) || !Guid.TryParse(gruppe, out var lg))
+        {
+            Arbeit.Fehler("Bitte Werkzeug und Lerngruppe wählen.");
+            return false;
+        }
+
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<WerkzeugDienst>().EinsetzenAsync(app, lg, titel, auftrag, vorlage)) is not null)
+        {
+            Arbeit.Erfolg("Werkzeug eingesetzt – die Kinder finden es in der Schüler-App unter „Werkzeuge“");
+            (titel, auftrag, vorlage) = ("", "", null);
+            await Laden();
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task Abgaben(Guid id)
+    {
+        abgabenFuer = id;
+        abgaben = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WerkzeugDienst>().AbgabenAsync(id));
+    }
+
+    private async Task Beenden(Guid id)
+    {
+        if (!await Dialoge.BestaetigenAsync("Die Kinder können das Werkzeug danach nicht mehr öffnen und nichts mehr abgeben; Gespeichertes bleibt erhalten.", "Einsatz beenden?", "Beenden"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WerkzeugDienst>().BeendenAsync(id); return true; });
+        await Laden();
+    }
+}

@@ -1,0 +1,340 @@
+@page "/personen/{Id:guid}"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Application.Identitaet
+@using SchulPerfekt.Domain.Personen
+@using SchulPerfekt.Domain.Stundenplan
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>@(akte?.Person.Anzeigename ?? "Person") – SchulPerfekt</PageTitle>
+@if (akte is null)
+{
+    <p class="sc-leise">Wird geladen …</p>
+    return;
+}
+<div class="sc-kopf">
+    <div>
+        <h1>@akte.Person.Anzeigename</h1>
+        <p class="sc-unter">@(akte.Person.Klasse is { } k ? $"Klasse {k} · " : "")@(akte.Person.Geburtsdatum?.ToString("dd.MM.yyyy")) · @string.Join(", ", akte.Zugehoerigkeiten)</p>
+    </div>
+    @if (akte.Besonderheit)
+    {
+        <span class="sc-pille krit" title="Details sehen Sekretariat und Schulleitung (FK-02 R2)">Besonderheit beim Sorgerecht – Sekretariat fragen</span>
+    }
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (einmalcode is not null)
+{
+    <p class="sc-info" role="status">Einmalcode: <b style="font-family:monospace;font-size:16px">@einmalcode</b> – nur jetzt sichtbar. Bitte im Zugangsbrief bzw. der Einladung weitergeben.</p>
+}
+<RadzenTabs @bind-SelectedIndex="tab">
+    <Tabs>
+        <RadzenTabsItem Text="Stammdaten">
+            <div class="sc-raster">
+                <section class="sc-karte">
+                    <h2>Name</h2>
+                    <div class="sc-raster">
+                        <div><label>Vorname</label><RadzenTextBox @bind-Value="vorname" Style="width:100%" Disabled="@(!akte.DarfStammdatenAendern)" /></div>
+                        <div><label>Nachname</label><RadzenTextBox @bind-Value="nachname" Style="width:100%" Disabled="@(!akte.DarfStammdatenAendern)" /></div>
+                        <div><label>Gilt ab</label><RadzenDatePicker @bind-Value="ab" DateFormat="dd.MM.yyyy" Style="width:100%" /></div>
+                    </div>
+                    <RadzenCheckBox @bind-Value="korrektur" Name="korr" /><RadzenLabel Text="Korrektur: war schon immer so (Grund Pflicht)" Component="korr" />
+                    <RadzenTextBox @bind-Value="grund" Placeholder="Grund" Style="width:100%" />
+                    <BegruendeterButton Text="Speichern" Click="NameSpeichern" Freigabe="@(akte.DarfStammdatenAendern ? (korrektur && string.IsNullOrWhiteSpace(grund) ? Freigabe.Nein("GRUND_FEHLT", "Eine Korrektur braucht einen Grund.") : null) : Freigabe.Nein("KEIN_RECHT", "Stammdaten ändern Sekretariat und Schulleitung.", "Sekretariat, Schulleitung"))" />
+                </section>
+                <section class="sc-karte">
+                    <h2>Kontakt</h2>
+                    @foreach (var (art, wert) in akte.Kontakt)
+                    {
+                        <div>@art: @wert</div>
+                    }
+                    @foreach (var a in akte.Anschriften)
+                    {
+                        <div>@a</div>
+                    }
+                    @if (akte.Kontakt.Count == 0 && akte.Anschriften.Count == 0)
+                    {
+                        <p class="sc-leise">Keine Kontaktdaten sichtbar.</p>
+                    }
+                </section>
+                <section class="sc-karte">
+                    <h2>Merkmale</h2>
+                    <table class="sc-tabelle">
+                        @foreach (var m in akte.Merkmale)
+                        {
+                            <tr>
+                                <td>@m.Name @(m.Pflicht ? "*" : "") @(m.Besonders ? "🔒" : "")</td>
+                                <td>
+                                    @if (akte.DarfStammdatenAendern)
+                                    {
+                                        @if (m.Werttyp == Werttyp.Auswahl)
+                                        {
+                                            <RadzenDropDown TValue="string" Value="@m.Wert" Data="@m.Auswahl" AllowClear="true" Change="@(v => MerkmalSetzen(m.MerkmalartId, v as string))" Style="width:160px" />
+                                        }
+                                        else if (m.Werttyp == Werttyp.JaNein)
+                                        {
+                                            <RadzenDropDown TValue="string" Value="@m.Wert" Data="@(new[] { "ja", "nein" })" AllowClear="true" Change="@(v => MerkmalSetzen(m.MerkmalartId, v as string))" Style="width:120px" />
+                                        }
+                                        else
+                                        {
+                                            <RadzenTextBox Value="@m.Wert" Change="@(v => MerkmalSetzen(m.MerkmalartId, v))" Style="width:160px" />
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @m.Wert
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </table>
+                    <p class="sc-leise">* Pflichtangabe des Landesprofils · 🔒 besondere Kategorie (Art. 9 DSGVO)</p>
+                </section>
+            </div>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Familie">
+            <div class="sc-raster">
+                <section class="sc-karte">
+                    <h2>Sorgebeziehungen</h2>
+                    @if (akte.Sorge.Count == 0)
+                    {
+                        <p class="sc-leise">Keine Sorgebeziehungen sichtbar.</p>
+                    }
+                    @foreach (var s in akte.Sorge)
+                    {
+                        <div class="sc-karte" style="padding:10px">
+                            <div class="sc-zeile"><b>@s.Name</b><span class="sc-pille">@s.Art</span>@if (s.Besonderheit) { <span class="sc-pille krit">Besonderheit</span> }</div>
+                            <div class="sc-leise">Befugnisse: @(s.Befugnisse.Count > 0 ? string.Join(", ", s.Befugnisse) : "keine")</div>
+                            @if (s.SperreDetails is { } d)
+                            {
+                                <div class="sc-hinweis">Sperre: @d</div>
+                            }
+                            @if (akte.DarfFamilieAendern)
+                            {
+                                <div class="sc-zeile">
+                                    @if (!s.HatKonto && s.PersonId is not null)
+                                    {
+                                        <RadzenButton Text="Einladungscode erzeugen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Einladen(s.SorgebeziehungId))" />
+                                    }
+                                    <RadzenButton Text="Sorgerecht ändern …" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => { sorgeAuswahl = s; wirkung = null; })" />
+                                </div>
+                            }
+                        </div>
+                    }
+                </section>
+                @if (sorgeAuswahl is { } sa)
+                {
+                    <section class="sc-karte">
+                        <h2>Sorgerecht ändern: @sa.Name</h2>
+                        <label>Neue Art (leer = Sorgebeziehung endet)</label>
+                        <RadzenDropDown TValue="Sorgeart?" @bind-Value="neueArt" Data="@(Anzeige.Liste<Sorgeart>())" TextProperty="Text" ValueProperty="Wert" AllowClear="true" Style="width:100%" />
+                        <label>Ab</label>
+                        <RadzenDatePicker @bind-Value="sorgeAb" DateFormat="dd.MM.yyyy" />
+                        <label>Nachweis</label>
+                        <RadzenTextBox @bind-Value="nachweis" Placeholder="z. B. Beschluss des Familiengerichts vom …" Style="width:100%" />
+                        <RadzenButton Text="Wirkung vorab zeigen" ButtonStyle="ButtonStyle.Light" Click="WirkungZeigen" />
+                        @if (wirkung is not null)
+                        {
+                            <ul>@foreach (var p in wirkung.Punkte) { <li>@p</li> }</ul>
+                            <BegruendeterButton Text="Änderung speichern" Click="SorgeSpeichern" Freigabe="@(string.IsNullOrWhiteSpace(nachweis) ? Freigabe.Nein("NACHWEIS_FEHLT", "Bitte den Nachweis angeben.") : null)" />
+                        }
+                    </section>
+                }
+                @if (akte.Wohnen.Count > 0)
+                {
+                    <section class="sc-karte">
+                        <div class="sc-zeile"><h2>Wohnen</h2>@if (akte.Wohnen.Count > 1) { <span class="sc-pille warn">Wechselmodell</span> }</div>
+                        @if (akte.Wechselrhythmus is { } rh) { <p class="sc-unter" style="margin:0">Rhythmus: @rh</p> }
+                        @foreach (var w in akte.Wohnen)
+                        {
+                            <div class="sc-karte" style="padding:10px">
+                                <div class="sc-zeile"><b>@(w.Erwachsene.Count > 0 ? "bei " + string.Join(" und ", w.Erwachsene) : w.Haushalt)</b>
+                                    <span class="sc-pille @(w.Hauptwohnung ? "gut" : "")">@(w.Hauptwohnung ? "Hauptwohnung" : "zweite Wohnung")</span>
+                                    @if (w.HeuteZustaendig) { <span class="sc-pille warn">heute hier</span> }</div>
+                                @if (w.Anschrift is { } an) { <div class="sc-leise">@an</div> }
+                            </div>
+                        }
+                        @if (akte.Wohnen.Count > 1)
+                        {
+                            <p class="sc-unter">Post und Elternbriefe gehen an alle Sorgeberechtigten mit Befugnis „Zustellung“, unabhängig vom Wohnort.</p>
+                        }
+                    </section>
+                }
+                @if (akte.Notfall.Count > 0)
+                {
+                    <section class="sc-karte">
+                        <h2>Notfallkontakte</h2>
+                        <p class="sc-unter" style="margin:0">Immer alle Kontakte. @(akte.HeuteZustaendig is { } hz ? $"Hervorgehoben: heute zuständig – {hz}." : "")</p>
+                        @foreach (var n in akte.Notfall)
+                        {
+                            <div class="sc-karte" style="padding:10px;@(n.HeuteZustaendig ? "border-color:var(--sc-sonne);background:var(--sc-sonne-hell)" : "")">
+                                <div class="sc-zeile"><b>@n.Name</b><span class="sc-pille">@n.Funktion</span>
+                                    @if (n.HeuteZustaendig) { <span class="sc-pille warn">heute zuständig</span> }</div>
+                                @foreach (var t in n.Telefon) { <a href="@($"tel:{t.Replace(" ", "")}")">@t</a> }
+                                @if (n.Warnung is { } nw) { <div class="sc-hinweis">@nw</div> }
+                            </div>
+                        }
+                    </section>
+                }
+                @if (akte.Person.Klasse is not null)
+                {
+                    <Notfallkarte PersonId="@Id" />
+                    <Foerderkarte PersonId="@Id" />
+                }
+                <section class="sc-karte">
+                    <h2>Geschwister</h2>
+                    @foreach (var g in akte.Geschwister)
+                    {
+                        <div><a href="@($"personen/{g.Id}")">@g.Name</a> <span class="sc-leise">– @g.Begruendung</span></div>
+                    }
+                    @foreach (var v in akte.Geschwistervorschlaege)
+                    {
+                        <div class="sc-zeile">
+                            <span>Vorschlag: <a href="@($"personen/{v.Id}")">@v.Name</a> (@v.Grund)</span>
+                            <RadzenButton Text="als leibliche Geschwister bestätigen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => GeschwisterBestaetigen(v.Id, Geschwisterart.Leiblich))" />
+                            <RadzenButton Text="Halbgeschwister" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => GeschwisterBestaetigen(v.Id, Geschwisterart.Halb))" />
+                        </div>
+                    }
+                    @if (akte.Geschwister.Count == 0 && akte.Geschwistervorschlaege.Count == 0)
+                    {
+                        <p class="sc-leise">Keine Geschwister bekannt.</p>
+                    }
+                    <h2>Bezugspersonen</h2>
+                    @foreach (var b in akte.Bezugspersonen)
+                    {
+                        <div>@b.Name – @b.Funktion</div>
+                    }
+                </section>
+            </div>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Laufbahn">
+            <section class="sc-karte" style="max-width:720px">
+                <h2>Klasse zuordnen / wechseln (UC-204)</h2>
+                <div class="sc-raster">
+                    <div><label>Klasse</label><RadzenDropDown @bind-Value="klasseId" Data="@klassen" TextProperty="Name" ValueProperty="Id" Style="width:100%" /></div>
+                    <div><label>Ab</label><RadzenDatePicker @bind-Value="klasseAb" DateFormat="dd.MM.yyyy" /></div>
+                    <div><label>Anlass</label><RadzenDropDown @bind-Value="anlass" Data="@(Anzeige.Liste(Enum.GetValues<Mitgliedschaftsanlass>()))" TextProperty="Text" ValueProperty="Wert" Style="width:100%" /></div>
+                </div>
+                <BegruendeterButton Text="Zuordnen" Click="KlasseZuordnen" Freigabe="@(akte.DarfStammdatenAendern ? null : Freigabe.Nein("KEIN_RECHT", "Laufbahn ändern Sekretariat und Schulleitung.", "Sekretariat, Schulleitung"))" />
+                <h2>Abgang (UC-106)</h2>
+                <div class="sc-raster">
+                    <div><label>Letzter Schultag</label><RadzenDatePicker @bind-Value="abgangAm" DateFormat="dd.MM.yyyy" /></div>
+                    <div><label>Abgangsgrund</label><RadzenTextBox @bind-Value="abgangsgrund" Style="width:100%" /></div>
+                </div>
+                <BegruendeterButton Text="Abgang speichern" ButtonStyle="ButtonStyle.Danger" Click="Abgang"
+                                    Freigabe="@(!akte.DarfStammdatenAendern ? Freigabe.Nein("KEIN_RECHT", "Nur Sekretariat und Schulleitung.") : string.IsNullOrWhiteSpace(abgangsgrund) ? Freigabe.Nein("GRUND_FEHLT", "Bitte Abgangsgrund angeben.") : null)" />
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Historie">
+            <section class="sc-karte">
+                <p class="sc-unter">Alle Versionen mit beiden Zeitachsen: gültig von/bis (fachlich) und erfasst/ersetzt (Wissen). Ersetzte Versionen sind durchgestrichen.</p>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Art</th><th>Wert</th><th>gültig</th><th>erfasst</th><th>Erfassung</th><th>Grund</th></tr></thead>
+                    <tbody>
+                        @foreach (var h in historie)
+                        {
+                            <tr style="@(h.Version.IstAktuell ? "" : "text-decoration:line-through;color:#888")">
+                                <td>@h.Art</td>
+                                <td>@h.Wert</td>
+                                <td>@h.Version.GueltigVon.ToString("dd.MM.yyyy") – @(h.Version.GueltigBis?.AddDays(-1).ToString("dd.MM.yyyy") ?? "offen")</td>
+                                <td>@Schulzeit.Lokal(h.Version.ErfasstDurch.Zeitpunkt).ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@h.Version.Erfassungsart</td>
+                                <td>@h.Version.ErfasstDurch.Grund</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Konto">
+            <section class="sc-karte" style="max-width:560px">
+                @if (akte.Konto is { } k)
+                {
+                    <div>Benutzername: <b>@k.Benutzername</b></div>
+                    <div>Status: <span class="sc-pille">@k.Status</span></div>
+                    <RadzenButton Text="Neuen Zugangscode erzeugen" ButtonStyle="ButtonStyle.Light" Click="Zugangscode" />
+                    <p class="sc-leise">Für jüngere Kinder dürfen Klassenleitung und unterrichtende Lehrkräfte einen neuen Code erzeugen (UC-105, Altersgrenze Schulregel).</p>
+                }
+                else
+                {
+                    <p class="sc-leise">Kein Konto. Konten entstehen automatisch mit der Zugehörigkeit (UC-101) bzw. per Einladung für Eltern (UC-102).</p>
+                }
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    private Akte? akte;
+    private int tab;
+    private NaechsteSchritte? folge;
+    private string? einmalcode;
+    private string vorname = "", nachname = "", grund = "", nachweis = "", abgangsgrund = "";
+    private DateTime ab = Spieluhr.Heute, sorgeAb = Spieluhr.Heute, klasseAb = Spieluhr.Heute, abgangAm = Spieluhr.Heute;
+    private bool korrektur;
+    private Sorgezeile? sorgeAuswahl;
+    private Sorgeart? neueArt;
+    private Sorgerechtswirkung? wirkung;
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Guid klasseId;
+    private Mitgliedschaftsanlass anlass = Mitgliedschaftsanlass.Wechsel;
+    private IReadOnlyList<(string Art, string Wert, BitemporaleVersion Version)> historie = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        tab = Tab switch { "familie" => 1, "laufbahn" => 2, "historie" => 3, "konto" => 4, _ => 0 };
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        akte = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().AkteAsync(Id));
+        if (akte is null)
+        {
+            return;
+        }
+
+        vorname = akte.Person.Vorname;
+        nachname = akte.Person.Nachname;
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        historie = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonenDienst>().HistorieAsync(Id)) ?? [];
+    }
+
+    private static DateOnly D(DateTime d) => DateOnly.FromDateTime(d);
+
+    private async Task Nach(Func<IServiceProvider, Task<NaechsteSchritte>> aktion)
+    {
+        var e = await Arbeit.VersuchenAsync(aktion);
+        if (e is not null)
+        {
+            folge = e;
+            await Laden();
+        }
+    }
+
+    private Task NameSpeichern() => Nach(sp => sp.GetRequiredService<PersonenDienst>().NameAendernAsync(Id, vorname, null, nachname, D(ab), korrektur, grund));
+
+    private Task MerkmalSetzen(Guid art, string? wert) => Nach(sp => sp.GetRequiredService<PersonenDienst>().MerkmalSetzenAsync(Id, art, wert, null, D(Spieluhr.Heute)));
+
+    private async Task WirkungZeigen() =>
+        wirkung = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonenDienst>().SorgerechtWirkungAsync(sorgeAuswahl!.SorgebeziehungId, neueArt, D(sorgeAb)));
+
+    private async Task SorgeSpeichern()
+    {
+        await Nach(sp => sp.GetRequiredService<PersonenDienst>().SorgerechtAendernAsync(sorgeAuswahl!.SorgebeziehungId, neueArt, D(sorgeAb), nachweis));
+        sorgeAuswahl = null;
+    }
+
+    private Task GeschwisterBestaetigen(Guid anderes, Geschwisterart art) => Nach(sp => sp.GetRequiredService<PersonenDienst>().GeschwisterBestaetigenAsync(Id, anderes, art));
+
+    private Task KlasseZuordnen() => Nach(sp => sp.GetRequiredService<PersonenDienst>().KlasseZuordnenAsync(Id, klasseId, D(klasseAb), anlass, null));
+
+    private Task Abgang() => Nach(sp => sp.GetRequiredService<PersonenDienst>().AbgangAsync(Id, D(abgangAm), abgangsgrund));
+
+    private async Task Einladen(Guid sorgebeziehung) => einmalcode = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KontoDienst>().ElterneinladungAsync(sorgebeziehung));
+
+    private async Task Zugangscode() => einmalcode = akte?.KontoId is { } k ? await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KontoDienst>().NeuerZugangscodeAsync(k)) : null;
+}

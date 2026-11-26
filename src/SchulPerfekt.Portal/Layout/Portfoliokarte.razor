@@ -1,0 +1,73 @@
+@inject HttpClient Http
+
+@* ePortfolio (Modul 26): eigene Arbeiten und Reflexionen, Zertifikate der Schule, Freigabe für Bewerbungen, Export *@
+<div class="karte">
+    <b>Mein Portfolio</b>
+    <span class="leise">Deine Arbeiten, Gedanken und Urkunden – es gehört dir. Mit ☆ gibst du einen Eintrag für Bewerbungen frei.</span>
+    @foreach (var e in eintraege.Take(alle ? 100 : 4))
+    {
+        <div class="zeile">
+            <span class="pille">@Arttext(e.Art)</span><span><b>@e.Titel</b> <span class="leise">@e.Datum.ToString("dd.MM.yyyy")@(e.VomKind ? "" : $" · {e.Von}")</span></span>
+            <button class="knopf leicht" title="Für Bewerbungen freigeben" @onclick="() => Freigeben(e)">@(e.Freigegeben ? "★" : "☆")</button>
+        </div>
+    }
+    @if (eintraege.Count > 4 && !alle) { <button class="knopf leicht" @onclick="() => alle = true">alle @eintraege.Count zeigen</button> }
+    @if (neu)
+    {
+        <select @bind="art" aria-label="Art"><option value="0">Arbeit</option><option value="1">Reflexion</option></select>
+        <input @bind="titel" placeholder="Titel, z. B. Mein Vortrag über Igel" aria-label="Titel" />
+        <textarea @bind="inhalt" rows="3" placeholder="Was hast du gemacht oder gelernt?" aria-label="Inhalt"></textarea>
+        <button class="knopf" @onclick="Speichern" disabled="@string.IsNullOrWhiteSpace(titel)">Speichern</button>
+    }
+    else
+    {
+        <div class="zeile">
+            <button class="knopf" @onclick="() => neu = true">+ Eintrag hinzufügen</button>
+            <a class="knopf leicht" href="api/portfolio/export" download>Alles herunterladen</a>
+        </div>
+    }
+    @if (fehler is { } f) { <span class="leise">@f</span> }
+</div>
+
+@code {
+    private sealed record Eintrag(Guid Id, int Art, string Titel, string? Inhalt, DateOnly Datum, string Von, bool Freigegeben, bool VomKind);
+
+    private List<Eintrag> eintraege = [];
+    private bool neu, alle;
+    private int art;
+    private string titel = "", inhalt = "";
+    private string? fehler;
+
+    private static string Arttext(int a) => a switch { 0 => "Arbeit", 1 => "Reflexion", 2 => "Zertifikat", 3 => "Bescheinigung", _ => "Wettbewerb" };
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        try
+        {
+            eintraege = await Http.GetFromJsonAsync<List<Eintrag>>("api/portfolio") ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            // offline
+        }
+    }
+
+    private async Task Speichern()
+    {
+        var r = await Http.PostAsJsonAsync("api/portfolio", new { art, titel, inhalt });
+        fehler = r.IsSuccessStatusCode ? null : "Das hat nicht geklappt.";
+        if (r.IsSuccessStatusCode)
+        {
+            (neu, titel, inhalt) = (false, "", "");
+            await Laden();
+        }
+    }
+
+    private async Task Freigeben(Eintrag e)
+    {
+        await Http.PostAsync($"api/portfolio/{e.Id}/freigabe?frei={(!e.Freigegeben).ToString().ToLowerInvariant()}", null);
+        await Laden();
+    }
+}

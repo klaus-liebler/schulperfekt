@@ -1,0 +1,22 @@
+{
+  "id": "erste-stunde-erfassen",
+  "titel": "Erste Stunde erfassen",
+  "rollen": [
+    "Lehrkraft"
+  ],
+  "minuten": 3,
+  "start": "klassenbuch",
+  "pfad": 2,
+  "schritte": [
+    {
+      "ziel": "Meine Stunden heute",
+      "text": "Hier stehen Ihre Stunden – auch Vertretungen. Ein Klick auf „Klassenbuch“ öffnet die Stunde.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Klassenbuch",
+      "text": "Öffnen Sie eine Stunde. Erfasst wird nur, wer fehlt; Krankmeldungen sind schon vorbelegt.",
+      "weiter": "weiter"
+    }
+  ]
+}

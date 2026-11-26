@@ -1,0 +1,32 @@
+@page "/registrieren"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout Layout.LeeresLayout
+
+<PageTitle>Zugang einrichten – SchulPerfekt</PageTitle>
+<div class="sc-anmeldung" style="grid-template-columns: 1fr; max-width: 520px">
+    <section class="sc-karte">
+        <h1>Zugang einrichten</h1>
+        <p class="sc-unter">Mit dem Code aus dem Zugangsbrief oder der Einladung des Sekretariats (UC-102). Der Code gilt einmal.</p>
+        @if (Fehler is { Length: > 0 })
+        {
+            <p class="sc-hinweis" role="alert">@Fehler</p>
+        }
+        <form method="post" action="registrieren">
+            <label for="c">Code (z. B. K7PM-4XQR)</label>
+            <input id="c" name="code" required autocomplete="off" />
+            <label for="p">Neues Passwort (mindestens 10 Zeichen)</label>
+            <input id="p" name="passwort" type="password" minlength="10" autocomplete="new-password" required />
+            <button class="sc-knopf" type="submit">Zugang einrichten</button>
+        </form>
+        @if (Benutzer is { Length: > 0 })
+        {
+            <p class="sc-info">Ihr Zugang ist eingerichtet. Ihr Benutzername lautet <b>@Benutzer</b>. <a href="anmelden">Jetzt anmelden</a></p>
+        }
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "fehler")] public string? Fehler { get; set; }
+    [SupplyParameterFromQuery(Name = "benutzer")] public string? Benutzer { get; set; }
+}

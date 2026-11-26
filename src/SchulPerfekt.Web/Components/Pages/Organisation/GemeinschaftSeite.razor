@@ -1,0 +1,224 @@
+@page "/fundbuero"
+@page "/foerderverein"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Gemeinschaft
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+@inject DialogService Dialoge
+
+@if (Nav.Uri.Contains("foerderverein"))
+{
+    <PageTitle>Förderverein – SchulPerfekt</PageTitle>
+    <h1>Förderverein</h1>
+    <p class="sc-unter">Mitglieder, Beiträge und Zuschüsse des Fördervereins (Modul 23). Der Verein ist ein eigener Bereich: Seine Daten sieht nur der Vorstand – nicht die
+        Schulleitung –, und der Vorstand sieht hier keine Schülerdaten.</p>
+    @if (verein is { } v)
+    {
+        <div class="sc-raster-2">
+            <section class="sc-karte"><h2>@v.Mitglieder Mitglieder</h2><p>Beiträge @Spieluhr.Heute.Year: <b>@v.BeitraegeIst.ToString("0.00") €</b> von @v.BeitraegeSoll.ToString("0.00") €</p></section>
+            <section class="sc-karte"><h2>@v.Zuschuesse.ToString("0.00") € Zuschüsse</h2><p class="sc-leise">im Jahr @Spieluhr.Heute.Year beschlossen</p></section>
+        </div>
+        <section class="sc-karte">
+            <h2>Mitglieder</h2>
+            <Anlegen Objekt="Mitglied" Ok="MitgliedAnlegen" Geoeffnet="@(() => { mName = mEmail = ""; mBeitrag = 24; })" Grund="@(string.IsNullOrWhiteSpace(mName) ? "Bitte den Namen eintragen." : null)"
+                     Hinweis="Auch Großeltern, Ehemalige oder Nachbarn können Mitglied sein. Die E-Mail-Adresse dient nur dem Verein.">
+                <input class="rz-textbox" @bind="mName" @bind:event="oninput" placeholder="Name" aria-label="Name" />
+                <input class="rz-textbox" @bind="mEmail" @bind:event="oninput" placeholder="E-Mail (optional)" aria-label="E-Mail" />
+                <div class="sc-zeile"><label>Jahresbeitrag (€)</label><RadzenNumeric TValue="decimal" @bind-Value="mBeitrag" Min="0" Style="width:110px" /></div>
+            </Anlegen>
+            <table class="sc-tabelle">
+                <thead><tr><th>Name</th><th>seit</th><th>Beitrag</th><th>bezahlt @Spieluhr.Heute.Year</th><th></th></tr></thead>
+                @foreach (var m in v.Liste)
+                {
+                    <tr class="@(m.Austritt is null ? "" : "sc-leise")">
+                        <td>@m.Name <span class="sc-leise">@m.Email</span></td><td>@m.Eintritt.ToString("dd.MM.yyyy")@(m.Austritt is { } a ? $" – {a:dd.MM.yyyy}" : "")</td>
+                        <td>@m.Jahresbeitrag.ToString("0.00") €</td>
+                        <td><span class="sc-pille @(m.BezahltImJahr >= m.Jahresbeitrag ? "gut" : "warn")">@m.BezahltImJahr.ToString("0.00") €</span></td>
+                        <td class="sc-zeilenaktionen">
+                            @if (m.Austritt is null)
+                            {
+                                <button type="button" class="sc-knopf leicht klein" @onclick="() => Beitrag(m)">Beitrag eingegangen</button>
+                                <button type="button" class="sc-knopf leicht klein" @onclick="() => Austritt(m)">Austritt …</button>
+                                @if (m.BezahltImJahr > 0)
+                                {
+                                    <Zurueckziehen Text="Beitrag zurückziehen" Was="@($"Letzter Beitrag von {m.Name}")"
+                                                   Aktion="@(g => Ziehen(sp => sp.GetRequiredService<GemeinschaftDienst>().BeitragZurueckziehenAsync(m.Id, g)))" />
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </table>
+        </section>
+        <section class="sc-karte">
+            <h2>Zuschüsse</h2>
+            <Anlegen Objekt="Zuschuss" Ok="ZuschussAnlegen" Geoeffnet="@(() => { zZweck = ""; zBetrag = 0; zKlasse = null; })"
+                     Grund="@(string.IsNullOrWhiteSpace(zZweck) ? "Bitte den Zweck eintragen." : zBetrag <= 0 ? "Bitte einen Betrag eintragen." : null)">
+                <input class="rz-textbox" @bind="zZweck" @bind:event="oninput" placeholder="Zweck, z. B. Zuschuss Klassenfahrt" aria-label="Zweck" />
+                <div class="sc-zeile"><label>Betrag (€)</label><RadzenNumeric TValue="decimal" @bind-Value="zBetrag" Min="0" Style="width:110px" />
+                    <RadzenDropDown TValue="Guid?" @bind-Value="zKlasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" AllowClear="true" Placeholder="für Klasse (optional)" /></div>
+            </Anlegen>
+            <table class="sc-tabelle">
+                @foreach (var z in v.Zuschussliste)
+                {
+                    <tr><td>@z.Beschlossen.ToString("dd.MM.yyyy")</td><td>@z.Zweck</td><td>@(z.Klasse is { } k ? $"Klasse {k}" : "")</td><td>@z.Betrag.ToString("0.00") €</td></tr>
+                }
+            </table>
+        </section>
+    }
+}
+else
+{
+    <PageTitle>Fundbüro – SchulPerfekt</PageTitle>
+    <h1>Fundbüro</h1>
+    <p class="sc-unter">Gefundenes mit Foto und Fundort; nach @GemeinschaftDienst.Aufbewahrungstage Tagen wird ausgesondert (gespendet). Bitte keine Namen von Kindern in die Beschreibung.</p>
+    <section class="sc-karte">
+        <Anlegen Objekt="Fundstück" Ok="FundAnlegen" Geoeffnet="@(() => { beschreibung = fundort = ""; foto = null; })"
+                 Grund="@(string.IsNullOrWhiteSpace(beschreibung) ? "Bitte beschreiben, was gefunden wurde." : null)">
+            <input class="rz-textbox" @bind="beschreibung" @bind:event="oninput" placeholder="Was? z. B. blaue Regenjacke, Größe 128" aria-label="Beschreibung" />
+            <input class="rz-textbox" @bind="fundort" @bind:event="oninput" placeholder="Wo gefunden? z. B. Turnhalle" aria-label="Fundort" />
+            <div class="sc-zeile"><label for="fundfoto">Foto (optional)</label><InputFile id="fundfoto" accept="image/*" OnChange="FotoGewaehlt" /></div>
+        </Anlegen>
+        <table class="sc-tabelle">
+            <thead><tr><th>Fundstück</th><th>Fundort</th><th>gefunden</th><th>Stand</th><th></th></tr></thead>
+            @foreach (var f in fundstuecke)
+            {
+                <tr>
+                    <td><b>@f.Beschreibung</b> @if (f.Foto) { <button type="button" class="sc-knopf leicht klein" @onclick="() => FotoZeigen(f)">📷 Foto</button> }</td>
+                    <td>@f.Fundort</td><td>@f.GefundenAm.ToString("dd.MM.")</td>
+                    <td><span class="sc-pille @(f.Stand.StartsWith("Frist") ? "warn" : f.Stand.StartsWith("abgeholt") ? "gut" : "")">@f.Stand</span></td>
+                    <td class="sc-zeilenaktionen">
+                        @if (!f.Stand.StartsWith("abgeholt"))
+                        {
+                            <button type="button" class="sc-knopf leicht klein" @onclick="() => Abgeholt(f)">Abgeholt …</button>
+                            <Zurueckziehen Was="@($"Fundstück „{f.Beschreibung}“")" Aktion="@(g => Ziehen(sp => sp.GetRequiredService<GemeinschaftDienst>().FundZurueckziehenAsync(f.Id, g)))" />
+                            @if (f.AussondernAb <= Spieluhr.HeuteDatum)
+                            {
+                                <button type="button" class="sc-knopf leicht klein" @onclick="() => Aussondern(f)">Aussondern …</button>
+                            }
+                            else
+                            {
+                                <span class="sc-warum" tabindex="0" data-warum="@($"Fundstücke bleiben {GemeinschaftDienst.Aufbewahrungstage} Tage, dieses bis {f.AussondernAb:dd.MM.yyyy}.")">
+                                    <button type="button" class="sc-knopf leicht klein" disabled tabindex="-1">Aussondern</button></span>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </table>
+        @if (fundstuecke.Count == 0) { <p class="sc-leise">Das Fundbüro ist leer.</p> }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Fundzeile> fundstuecke = [];
+    private Vereinsstand? verein;
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private string beschreibung = "", fundort = "", mName = "", mEmail = "", zZweck = "";
+    private decimal mBeitrag = 24, zBetrag;
+    private Guid? zKlasse;
+    private byte[]? foto;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task<bool> Ziehen(Func<IServiceProvider, Task> aktion)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await aktion(sp); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private async Task Laden()
+    {
+        if (Nav.Uri.Contains("foerderverein"))
+        {
+            verein = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GemeinschaftDienst>().VereinAsync());
+            klassen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<Personenakte>().KlassenAsync(); } catch (FachlicherFehler) { return []; } });
+        }
+        else
+        {
+            fundstuecke = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GemeinschaftDienst>().FundbueroAsync()) ?? [];
+        }
+    }
+
+    private async Task FotoGewaehlt(InputFileChangeEventArgs e)
+    {
+        using var ms = new MemoryStream();
+        await e.File.OpenReadStream(3_000_000).CopyToAsync(ms);
+        foto = ms.ToArray();
+    }
+
+    private async Task<bool> FundAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GemeinschaftDienst>().FundAsync(beschreibung, fundort, foto)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task FotoZeigen(Fundzeile f)
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GemeinschaftDienst>().FotoAsync(f.Id)) is { } bild)
+        {
+            var url = "data:image/jpeg;base64," + Convert.ToBase64String(bild);
+            await Dialoge.OpenAsync(f.Beschreibung, _ => @<img src="@url" alt="@f.Beschreibung" style="max-width:100%" />, new DialogOptions { Width = "640px" });
+        }
+    }
+
+    private async Task Abgeholt(Fundzeile f)
+    {
+        var res = await Dialoge.OpenAsync("Wer holt ab?", ds =>
+            @<div>
+                <p class="sc-unter">„@f.Beschreibung“ wird als abgeholt vermerkt.</p>
+                <input class="rz-textbox" style="width:100%" @bind="abholer" @bind:event="oninput" placeholder="z. B. Mutter von Ben, 1a" aria-label="Wer holt ab" />
+                <div class="sc-dialogfuss"><button type="button" class="sc-knopf leicht" @onclick="() => ds.Close(false)">Abbrechen</button>
+                    <button type="button" class="sc-knopf" @onclick="() => ds.Close(true)">Abgeholt</button></div>
+            </div>, new DialogOptions { Width = "480px" });
+        if (res is true)
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GemeinschaftDienst>().AbgeholtAsync(f.Id, abholer); return true; });
+            abholer = "";
+            await Laden();
+        }
+    }
+
+    private string abholer = "";
+
+    private async Task Aussondern(Fundzeile f)
+    {
+        if (await Dialoge.BestaetigenAsync($"„{f.Beschreibung}“ wird ausgesondert (gespendet bzw. entsorgt); das Foto wird gelöscht.", "Fundstück aussondern?", "Aussondern"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GemeinschaftDienst>().AussondernAsync(f.Id); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task<bool> MitgliedAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GemeinschaftDienst>().MitgliedAsync(mName, mEmail, mBeitrag)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Beitrag(Mitgliedszeile m)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GemeinschaftDienst>().BeitragAsync(m.Id, m.Jahresbeitrag > 0 ? m.Jahresbeitrag : 1); return true; });
+        await Laden();
+    }
+
+    private async Task Austritt(Mitgliedszeile m)
+    {
+        if (await Dialoge.BestaetigenAsync($"{m.Name} tritt heute aus dem Förderverein aus.", "Austritt vermerken?", "Austritt"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GemeinschaftDienst>().AustrittAsync(m.Id); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task<bool> ZuschussAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GemeinschaftDienst>().ZuschussAsync(zZweck, zBetrag, zKlasse)) is not null;
+        await Laden();
+        return ok;
+    }
+}

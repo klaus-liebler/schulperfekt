@@ -1,0 +1,144 @@
+@page "/raeume"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Organisation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Räume – SchulPerfekt</PageTitle>
+<h1>Räume</h1>
+<p class="sc-unter">Belegung aus Stundenplan, Vertretung und Buchungen; freie Räume nach Plätzen und Merkmal. Räume mit einem Mangel „sofort“ sind gesperrt.</p>
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <RadzenDatePicker TValue="DateTime" Value="@tag" ValueChanged="@(async (DateTime t) => { tag = t; await Laden(); })" DateFormat="dddd, dd.MM.yyyy" aria-label="Tag" />
+        <label for="von">Stunde von</label><RadzenNumeric TValue="int" @bind-Value="von" Name="von" Min="1" Max="8" Style="width:70px" />
+        <label for="bis">bis</label><RadzenNumeric TValue="int" @bind-Value="bis" Name="bis" Min="1" Max="8" Style="width:70px" />
+        <label for="plaetze">Plätze ab</label><RadzenNumeric TValue="int" @bind-Value="plaetze" Name="plaetze" Min="0" Style="width:80px" />
+        <RadzenTextBox @bind-Value="merkmal" Placeholder="Merkmal (z. B. Musik)" aria-label="Merkmal" />
+        <RadzenButton Text="Freie Räume" Icon="search" Click="Suchen" />
+    </div>
+    @if (frei is not null)
+    {
+        <div class="sc-zeile">
+            @foreach (var r in frei)
+            {
+                <RadzenButton Text="@($"{r.Name} ({r.Plaetze}) buchen")" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Buchen(r.RaumId))" />
+            }
+            @if (frei.Count == 0) { <span class="sc-leise">Kein Raum frei.</span> }
+            <RadzenTextBox @bind-Value="zweck" Placeholder="Zweck der Buchung" aria-label="Zweck der Buchung" />
+        </div>
+    }
+</section>
+
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        <thead><tr><th>Raum</th>@for (var i = 1; i <= 6; i++) { <th>@i.</th> }</tr></thead>
+        @foreach (var r in raeume)
+        {
+            <tr>
+                <td>@r.Name <span class="sc-leise">@r.Plaetze Plätze@(r.Merkmale.Count > 0 ? $", {string.Join(", ", r.Merkmale)}" : "")</span>
+                    @if (r.Gesperrt) { <span class="sc-pille krit">gesperrt</span> }
+                    @if (r.Nutzungszeiten is { } nz) { <div class="sc-leise">nutzbar: @nz</div> }</td>
+                @for (var i = 1; i <= 6; i++)
+                {
+                    var st = i;
+                    var b = r.Belegung.FirstOrDefault(x => x.Stunde == st);
+                    <td>@if (b is not null) { <span class="sc-pille @(b.Buchung ? "warn" : "")" title="@b.Text">@(b.Buchung ? "gebucht" : b.Text.Split(' ')[0])</span>
+                            @if (b.BuchungId is { } id) { <RadzenButton Icon="close" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Stornieren(id, r.Name, st))" title="Buchung stornieren" aria-label="Buchung stornieren" /> } }</td>
+                }
+            </tr>
+        }
+    </table>
+</section>
+
+<section class="sc-karte">
+    <h2>Merkmale und Nutzungszeiten</h2>
+    <p class="sc-leise">Raumgruppen für den Stundenplaner entstehen über Merkmale (z. B. alle Räume mit „Sporthalle“). Nutzungszeiten schränken einen Raum ein,
+        etwa eine städtische Halle laut Hallenbelegungsplan; der Stundenplaner hält sie als harte Bedingung ein.</p>
+    <div class="sc-zeile">
+        <RadzenDropDown @bind-Value="pflegeRaum" Data="@raeume" TextProperty="Name" ValueProperty="RaumId" Style="width:200px" aria-label="Raum" />
+        <RadzenTextBox @bind-Value="neuesMerkmal" Placeholder="Merkmal, z. B. Sporthalle" aria-label="Merkmal setzen" />
+        <RadzenButton Text="Merkmal setzen" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Merkmal(true))" />
+        <RadzenButton Text="entfernen …" Size="ButtonSize.Small" Variant="Variant.Text" Click="@(() => Merkmal(false))" />
+    </div>
+    <div class="sc-zeile">
+        <RadzenTextBox @bind-Value="zeitenText" Style="flex:1" Placeholder="Mo 08:00-16:00; Di 10:00-16:00; Fr 08:00-16:00 (leer = immer nutzbar)" aria-label="Nutzungszeiten" />
+        <RadzenTextBox @bind-Value="quelle" Placeholder="Quelle, z. B. Hallenbelegungsplan" aria-label="Quelle" />
+        <RadzenButton Text="Nutzungszeiten speichern" Size="ButtonSize.Small" Click="Zeiten" />
+    </div>
+</section>
+
+@code {
+    private Guid pflegeRaum;
+    private string neuesMerkmal = "Sporthalle", zeitenText = "", quelle = "Hallenbelegungsplan der Stadt";
+
+    private async Task Merkmal(bool an)
+    {
+        if (!an && !await Dialoge.BestaetigenAsync($"Das Merkmal „{neuesMerkmal}“ wird beim gewählten Raum entfernt; Raumgruppen des Stundenplaners mit diesem Merkmal enthalten ihn dann nicht mehr.",
+                "Merkmal entfernen?", "Entfernen"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<RaumDienst>().MerkmalSetzenAsync(pflegeRaum, neuesMerkmal, an, Tag); return true; });
+        await Laden();
+    }
+
+    /// <summary>„Mo 08:00-16:00; Di 10:00-16:00“ → Liste; Tage wie im Bausteinkatalog (Mo … Fr).</summary>
+    private async Task Zeiten()
+    {
+        var liste = new List<(DayOfWeek, TimeOnly, TimeOnly)>();
+        foreach (var teil in zeitenText.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var t = teil.Split([' ', '-', '–'], StringSplitOptions.RemoveEmptyEntries);
+            var tage = SchulPerfekt.Planung.Bausteinkatalog.Wochentage(t[0]);
+            if (t.Length != 3 || tage.Count != 1 || !TimeOnly.TryParse(t[1], out var von) || !TimeOnly.TryParse(t[2], out var bis))
+            {
+                Arbeit.Fehler($"„{teil}“ verstehe ich nicht – Beispiel: Di 10:00-16:00");
+                return;
+            }
+
+            liste.Add((tage[0], von, bis));
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<RaumDienst>().NutzungszeitenSetzenAsync(pflegeRaum, liste, quelle, Tag); return true; });
+        await Laden();
+    }
+
+    private DateTime tag = Spieluhr.Heute;
+    private int von = 1, bis = 1, plaetze;
+    private string merkmal = "", zweck = "";
+    private IReadOnlyList<Raumzeile> raeume = [];
+    private IReadOnlyList<Raumzeile>? frei;
+
+    private DateOnly Tag => DateOnly.FromDateTime(tag);
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden() => raeume = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<RaumDienst>().BelegungAsync(Tag)) ?? [];
+
+    private async Task Suchen() =>
+        frei = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<RaumDienst>().FreiAsync(Tag, von, bis, plaetze, merkmal.Length > 0 ? merkmal : null));
+
+    private async Task Buchen(Guid raum)
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<RaumDienst>().BuchenAsync(raum, null, Tag, von, bis, zweck)) is not null)
+        {
+            Arbeit.Erfolg("Gebucht");
+            frei = null;
+        }
+
+        await Laden();
+    }
+
+    private async Task Stornieren(Guid id, string raum, int stunde)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Die Buchung von {raum} in der {stunde}. Stunde wird storniert; der Raum ist danach wieder frei.", "Buchung stornieren?", "Stornieren"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<RaumDienst>().StornierenAsync(id); return true; });
+        await Laden();
+    }
+}

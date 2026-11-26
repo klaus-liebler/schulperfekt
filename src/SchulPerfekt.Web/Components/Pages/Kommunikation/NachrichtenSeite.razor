@@ -1,0 +1,241 @@
+@page "/nachrichten"
+@page "/nachrichten/{Id:guid}"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Kommunikation
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Kommunikation
+@using SchulPerfekt.Fachregeln
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+
+<PageTitle>Nachrichten – SchulPerfekt</PageTitle>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (Id is { } id)
+{
+    var n = gesendet.FirstOrDefault(x => x.Nachricht.Id == id)?.Nachricht;
+    <h1>@n?.Titel</h1>
+    <p class="sc-unter">Bestätigungsstand je Kind (berechnet, FK-08 R6). Widersprüchliche Antworten erscheinen als Konflikt, nichts wird überschrieben (R7).</p>
+    <section class="sc-karte">
+        <table class="sc-tabelle">
+            <thead><tr><th>Kind</th><th>Klasse</th><th>Stand</th><th>Antworten</th><th>Rücklauf erfassen</th></tr></thead>
+            @foreach (var s in stand)
+            {
+                <tr><td>@s.Kind</td><td>@s.Klasse</td>
+                    <td><span class="sc-pille @(s.Stand switch { Bestaetigungsstand.Erfuellt or Bestaetigungsstand.NichtErforderlich => "gut", Bestaetigungsstand.Konflikt => "krit", _ => "warn" })">@SchulPerfekt.Fachregeln.Bestaetigungsregel.Text(s.Stand)</span></td>
+                    <td class="sc-leise">@string.Join("; ", s.Antworten)</td>
+                    <td>@if (s.Stand is not (Bestaetigungsstand.Erfuellt or Bestaetigungsstand.NichtErforderlich)) { <RadzenButton Text="Papier zurück" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Papier(id, s.KindId))" /> }</td></tr>
+            }
+        </table>
+    </section>
+}
+else
+{
+    <div class="sc-kopf">
+        <div>
+            <h1>Nachrichten</h1>
+            <p class="sc-unter">Elternbriefe mit Rücklauf: je Kind zugestellt und bestätigt; Empfänger werden beim Versand aus dem Familienmodell bestimmt und eingefroren (F6). Nachrichten bleiben in SchulPerfekt (App und Portal).</p>
+        </div>
+    </div>
+    <section class="sc-karte">
+        <h2>@(vorlageVon is null ? "Neue Nachricht" : $"Neue Nachricht nach Vorlage „{vorlageVon}“")</h2>
+        <div class="sc-raster">
+            <div style="grid-column: 1 / -1">
+                <label class="sc-feldname">An</label>
+                <label><input type="checkbox" @bind="ganzeSchule" @bind:after="ZielGeaendert" /> ganze Schule</label>
+                @if (!ganzeSchule)
+                {
+                    <div class="sc-zeile" style="flex-wrap:wrap">
+                        <span class="sc-leise">Jahrgang</span>
+                        @foreach (var j in jahrgaenge)
+                        {
+                            <label><input type="checkbox" checked="@gewaehlteJahrgaenge.Contains(j)" @onchange="@(e => Umschalten(gewaehlteJahrgaenge, j, (bool)e.Value!))" /> @j</label>
+                        }
+                    </div>
+                    <div class="sc-zeile" style="flex-wrap:wrap">
+                        <span class="sc-leise">Klassen</span>
+                        @foreach (var k in ziele.Where(k => k.Jahrgang is null || !gewaehlteJahrgaenge.Contains(k.Jahrgang.Value)))
+                        {
+                            <label><input type="checkbox" checked="@gewaehlteKlassen.Contains(k.Id)" @onchange="@(e => Umschalten(gewaehlteKlassen, k.Id, (bool)e.Value!))" /> @k.Name</label>
+                        }
+                    </div>
+                }
+            </div>
+            <div><label class="sc-feldname">Bestätigung</label><RadzenDropDown @bind-Value="regel" Data="@(Anzeige.Liste(Enum.GetValues<SchulPerfekt.Domain.Kommunikation.Bestaetigungsregel>()))" TextProperty="Text" ValueProperty="Wert" Style="width:100%" /></div>
+            <div><label class="sc-feldname">Art</label><RadzenDropDown @bind-Value="art" Data="@(new[] { Bestaetigungsart.Gelesen, Bestaetigungsart.ZusageAbsage })" Style="width:100%" /></div>
+            <div><label class="sc-feldname">Frist</label><RadzenDatePicker TValue="DateTime?" @bind-Value="frist" DateFormat="dd.MM.yyyy" Style="width:100%" /></div>
+            <div><label class="sc-feldname">Gestaltung</label><RadzenDropDown TValue="Briefgestaltung" @bind-Value="gestaltung" Data="@(Anzeige.Liste<Briefgestaltung>())" TextProperty="Text" ValueProperty="Wert" Style="width:100%" /></div>
+        </div>
+        <RadzenTextBox @bind-Value="titel" Placeholder="Titel" Style="width:100%" aria-label="Titel" />
+        <RadzenHtmlEditor @ref="editor" @bind-Value="inhalt" Immediate="true" style="height:320px" aria-label="Text des Elternbriefs">
+            <RadzenHtmlEditorUndo /><RadzenHtmlEditorRedo /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorBold /><RadzenHtmlEditorItalic /><RadzenHtmlEditorUnderline /><RadzenHtmlEditorStrikeThrough /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorFormatBlock /><RadzenHtmlEditorColor /><RadzenHtmlEditorBackground /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorAlignLeft /><RadzenHtmlEditorAlignCenter /><RadzenHtmlEditorAlignRight /><RadzenHtmlEditorSeparator />
+            <RadzenHtmlEditorUnorderedList /><RadzenHtmlEditorOrderedList /><RadzenHtmlEditorLink /><RadzenHtmlEditorUnlink /><RadzenHtmlEditorRemoveFormat />
+        </RadzenHtmlEditor>
+        <div class="sc-zeile" style="flex-wrap:wrap">
+            <span class="sc-leise">Platzhalter einfügen:</span>
+            @foreach (var (ph, beschreibung) in SchulPerfekt.Fachregeln.Serienbrief.Platzhalter)
+            {
+                <button type="button" class="sc-knopf leicht klein" title="@beschreibung" @onclick="() => Einfuegen(ph)">@ph[2..^2]</button>
+            }
+        </div>
+        <div class="sc-zeile">
+            <RadzenButton Text="Vorschau" ButtonStyle="ButtonStyle.Light" Click="Vorschau" />
+            @if (vorschau is { } v)
+            {
+                <span>@v.Kinder Kinder · @v.Haushalte Haushalte · @v.Empfaenger Empfänger (Portal @v.Portal, Mail @v.Mail, Papier @v.Papier)</span>
+                <RadzenButton Text="Senden" Icon="send" Click="Senden" />
+            }
+        </div>
+        @if (unbekannt.Count > 0)
+        {
+            <p class="sc-hinweis">Unbekannte Platzhalter bleiben sichtbar stehen: @string.Join(", ", unbekannt.Select(u => "{{" + u + "}}"))</p>
+        }
+        @if (vorschau?.NichtZustellbar is { Count: > 0 } nz)
+        {
+            <p class="sc-hinweis">Ohne zustellbare Person: @string.Join(", ", nz)</p>
+        }
+        @if (briefVorschau is { } bv)
+        {
+            <p class="sc-leise">Vorschau @bvFuer:</p>
+            <div class="sc-brief">@((MarkupString)bv)</div>
+        }
+    </section>
+    <section class="sc-karte">
+        <h2>Gesendet</h2>
+        @if (gesendet.Count == 0)
+        {
+            <p class="sc-leer">Noch keine Nachrichten. So senden Sie einen Elternbrief mit Rücklauf: Zielgruppe wählen, Bestätigung „alle Sorgeberechtigten“, Vorschau, senden.</p>
+        }
+        <table class="sc-tabelle">
+            <thead><tr><th>Titel</th><th>an</th><th>versendet</th><th>Kinder</th><th>erfüllt</th><th>offen</th><th>Lesequote</th><th></th></tr></thead>
+            @foreach (var g in gesendet)
+            {
+                <tr><td><a href="@($"nachrichten/{g.Nachricht.Id}")">@g.Nachricht.Titel</a> @if (g.Nachricht.IstNachfrage) { <span class="sc-pille">Nachfrage</span> }</td>
+                    <td class="sc-leise">@g.An</td>
+                    <td>@(g.Nachricht.Versandzeitpunkt is { } z ? Schulzeit.Lokal(z).ToString("dd.MM. HH:mm") : "Entwurf")</td><td>@g.Kinder</td><td>@g.Erfuellt</td><td>@g.Offen</td><td>@g.Lesequote %</td>
+                    <td class="sc-zeilenaktionen"><button type="button" class="sc-knopf leicht klein" @onclick="() => Ansehen(g)">Ansehen</button>
+                        <button type="button" class="sc-knopf leicht klein" @onclick="() => AlsVorlage(g)">Als Vorlage</button></td></tr>
+            }
+        </table>
+        @if (archivAnsicht is { } aa)
+        {
+            <div class="sc-zeile"><b>@archivTitel</b> <span class="sc-leise">@archivFuer</span>
+                <button type="button" class="sc-knopf leicht klein" @onclick="() => archivAnsicht = null">Schließen</button></div>
+            <div class="sc-brief">@((MarkupString)aa)</div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    private IReadOnlyList<Nachrichtzeile> gesendet = [];
+    private IReadOnlyList<Standzeile> stand = [];
+    private IReadOnlyList<Klassenzeile> ziele = [];
+    private RadzenHtmlEditor? editor;
+    private bool ganzeSchule;
+    private readonly HashSet<int> gewaehlteJahrgaenge = [];
+    private readonly HashSet<Guid> gewaehlteKlassen = [];
+    private IReadOnlyList<int> jahrgaenge = [];
+    private Briefgestaltung gestaltung = Briefgestaltung.Schulbriefkopf;
+    private string? briefVorschau, bvFuer, archivAnsicht, archivTitel, archivFuer, vorlageVon;
+    private IReadOnlyList<string> unbekannt = [];
+    private SchulPerfekt.Domain.Kommunikation.Bestaetigungsregel regel = SchulPerfekt.Domain.Kommunikation.Bestaetigungsregel.AlleSorgeberechtigten;
+    private Bestaetigungsart art = Bestaetigungsart.Gelesen;
+    private DateTime? frist = Spieluhr.Heute.AddDays(7);
+    private string titel = "", inhalt = "";
+    private Versandvorschau? vorschau;
+    private Guid? entwurf;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        gesendet = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<Nachrichtzeile>>(d => d.GesendeteAsync());
+        ziele = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        jahrgaenge = ziele.Where(k => k.Jahrgang is not null).Select(k => k.Jahrgang!.Value).Distinct().Order().ToList();
+        if (Id is { } id)
+        {
+            stand = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<Standzeile>>(d => d.StandAsync(id));
+        }
+    }
+
+    private void Umschalten<T>(HashSet<T> menge, T wert, bool an)
+    {
+        if (an) { menge.Add(wert); } else { menge.Remove(wert); }
+        ZielGeaendert();
+    }
+
+    private void ZielGeaendert()
+    {
+        vorschau = null;
+        briefVorschau = null;
+    }
+
+    private List<Nachrichtenziel> Ziele() => ganzeSchule
+        ? [new Nachrichtenziel { Art = Zielart.Schule }]
+        : [.. gewaehlteJahrgaenge.Select(j => new Nachrichtenziel { Art = Zielart.Jahrgang, Jahrgang = j }),
+            .. gewaehlteKlassen.Where(k => ziele.FirstOrDefault(z => z.Id == k)?.Jahrgang is not { } jg || !gewaehlteJahrgaenge.Contains(jg))
+                .Select(k => new Nachrichtenziel { Art = Zielart.Lerngruppe, LerngruppeId = k })];
+
+    private async Task Einfuegen(string platzhalter)
+    {
+        if (editor is not null)
+        {
+            await editor.ExecuteCommandAsync(HtmlEditorCommands.InsertHtml, platzhalter);
+        }
+    }
+
+    private async Task Vorschau()
+    {
+        unbekannt = SchulPerfekt.Fachregeln.Serienbrief.Unbekannte(inhalt);
+        if (entwurf is { } alt)
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<KommunikationDienst>().EntwurfVerwerfenAsync(alt); return true; });
+            entwurf = null;
+        }
+
+        entwurf = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().EntwurfAsync(titel, inhalt,
+            Ziele(), Wichtigkeit.Wichtig, regel, art, frist is { } f ? DateOnly.FromDateTime(f) : null, 2, gestaltung: gestaltung));
+        if (entwurf is { } e)
+        {
+            vorschau = await Arbeit.MitAsync<KommunikationDienst, Versandvorschau>(d => d.VorschauAsync(e));
+            var (html, fuer) = await Arbeit.MitAsync<KommunikationDienst, (string, string)>(d => d.BriefAsync(e, true));
+            (briefVorschau, bvFuer) = (html, fuer);
+        }
+    }
+
+    private async Task Ansehen(Nachrichtzeile g)
+    {
+        var (html, fuer) = await Arbeit.MitAsync<KommunikationDienst, (string, string)>(d => d.BriefAsync(g.Nachricht.Id, false));
+        (archivAnsicht, archivTitel, archivFuer) = (html, g.Nachricht.Titel, fuer);
+    }
+
+    private void AlsVorlage(Nachrichtzeile g)
+    {
+        titel = g.Nachricht.Titel;
+        inhalt = SchulPerfekt.Fachregeln.HtmlBereinigung.IstHtml(g.Nachricht.Inhalt) ? g.Nachricht.Inhalt : SchulPerfekt.Fachregeln.HtmlBereinigung.AusText(g.Nachricht.Inhalt);
+        gestaltung = g.Nachricht.Gestaltung;
+        regel = g.Nachricht.Bestaetigungsregel;
+        art = g.Nachricht.Bestaetigungsart;
+        vorlageVon = g.Nachricht.Titel;
+        entwurf = null;
+        ZielGeaendert();
+        Arbeit.Erfolg("Als Vorlage übernommen – Zielgruppe und Frist bitte neu wählen.");
+    }
+
+    private async Task Senden()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().VersendenAsync(entwurf!.Value));
+        vorschau = null;
+        gesendet = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<Nachrichtzeile>>(d => d.GesendeteAsync());
+    }
+
+    private async Task Papier(Guid nachricht, Guid kind)
+    {
+        var zuordnung = await Arbeit.MitAsync(async sp => await sp.GetRequiredService<SchulPerfekt.Application.Daten.Datenbank>().Q<Empfaengerzuordnung>()
+            .Where(e => e.NachrichtId == nachricht && e.KindId == kind && e.Pflichtig && e.PersonId != null).Select(e => e.PersonId!.Value).FirstOrDefaultAsync());
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().BestaetigenAsync(nachricht, kind, "gelesen", zuordnung, Rueckkanal.Papier));
+        stand = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<Standzeile>>(d => d.StandAsync(nachricht));
+    }
+}

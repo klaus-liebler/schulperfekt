@@ -1,0 +1,196 @@
+@page "/spielzeit"
+@attribute [Authorize]
+@implements IDisposable
+@using SchulPerfekt.Web.Schulung
+@using SchulPerfekt.Application.Daten
+@inject Schulungsoptionen Optionen
+@inject IServiceProvider Dienste
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+@inject NotificationService Meldungen
+
+<PageTitle>Spielzeit – SchulPerfekt</PageTitle>
+<h1>Spielzeit</h1>
+
+@if (betrieb is null || stand is null)
+{
+    <p class="sc-unter">Die Spielzeit gibt es nur im Schulungsbetrieb (FK-14). Diese Instanz läuft mit der echten Uhr.</p>
+}
+else
+{
+    <p class="sc-unter">Instanz <b>@stand.Instanz</b> lebt in ihrer eigenen Zeit: anhalten, verlangsamen, vorspulen oder zu einem Zeitpunkt der turbulenten Woche springen.
+        Countdowns von Podium-Runden, Anmeldung und Videoräume laufen immer in echter Zeit.</p>
+
+    <section class="sc-karte sc-spielzeit-karte">
+        <div class="sc-spielzeit-gross">@Schulzeit.Lokal(stand.Spielzeit).ToString("dddd, dd.MM.yyyy · HH:mm:ss")</div>
+        <div class="sc-unter">@Spielzeitleiste.Tempotext(stand)@(stand.Marke is { } m && Drehbuch.Marke(m) is { } mk ? $" · zuletzt gesprungen: {mk.Titel}" : "")</div>
+        @if (sperre is { } s)
+        {
+            <p class="sc-hinweis" role="note">@s.Erklaerung</p>
+        }
+        <div class="sc-zeile sc-luft">
+            @if (stand.Tempo == 0)
+            {
+                <button class="sc-knopf" disabled="@gesperrt" title="@sperre?.Erklaerung" @onclick="() => Steuern(b => b.Uhr.Weiter())">▶ Weiter (×@stand.LetztesTempo.ToString("0.##"))</button>
+            }
+            else
+            {
+                <button class="sc-knopf" disabled="@gesperrt" title="@sperre?.Erklaerung" @onclick="() => Steuern(b => b.Uhr.Anhalten())">⏸ Anhalten</button>
+            }
+            @foreach (var t in Tempi)
+            {
+                <button class="sc-knopf leicht @(stand.Tempo == t ? "aktiv" : "")" disabled="@gesperrt" title="@(sperre?.Erklaerung ?? Tempoerklaerung(t))"
+                        @onclick="() => Steuern(b => b.Uhr.TempoSetzen(t))">×@t.ToString("0.##")</button>
+            }
+        </div>
+        <div class="sc-zeile sc-luft">
+            <button class="sc-knopf leicht" disabled="@gesperrt" title="@sperre?.Erklaerung" @onclick="() => Steuern(b => b.Uhr.Vorstellen(b.Uhr.GetUtcNow().AddMinutes(15)))">+15 Minuten</button>
+            <button class="sc-knopf leicht" disabled="@gesperrt" title="@sperre?.Erklaerung" @onclick="() => Steuern(b => b.Uhr.Vorstellen(b.Uhr.GetUtcNow().AddHours(1)))">+1 Stunde</button>
+            @if (NaechsteSzene() is { } n)
+            {
+                <button class="sc-knopf leicht" disabled="@gesperrt" title="@(sperre?.Erklaerung ?? n.Titel)" @onclick="() => Steuern(b => b.Uhr.Vorstellen(n.Zeitpunkt))">
+                    Zur nächsten Szene (@Schulzeit.Lokal(n.Zeitpunkt).ToString("ddd HH:mm"))</button>
+            }
+            <label class="sc-zeile"><input type="checkbox" checked="@stand.Drehbuch" disabled="@gesperrt" @onchange="e => Steuern(b => b.DrehbuchSetzen(e.Value is true))" />
+                Drehbuch läuft mit (Szenen und Alltag entstehen, sobald ihre Zeit erreicht ist)</label>
+        </div>
+    </section>
+
+    <h2>Sprungmarken</h2>
+    <p class="sc-unter">Ein Sprung ersetzt den ganzen Datenstand dieser Instanz durch den Stand der Marke und hält die Zeit an. Rückwärts wie vorwärts.</p>
+    <section class="sc-karte">
+        <table class="sc-tabelle">
+            <thead><tr><th>Zeitpunkt</th><th>Zustand</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var marke in Drehbuch.Marken)
+                {
+                    <tr class="@(stand.Marke == marke.Id ? "sc-aktiv" : "")">
+                        <td><b>@marke.Titel</b></td>
+                        <td>@marke.Zustand</td>
+                        <td><button class="sc-knopf leicht" disabled="@(gesperrt || springt)" title="@sperre?.Erklaerung" @onclick="() => Springen(marke)">Hierhin springen</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <h2>Drehbuch der Woche</h2>
+    <section class="sc-karte">
+        <table class="sc-tabelle">
+            <thead><tr><th>Spielzeit</th><th>Szene</th><th>Stand</th></tr></thead>
+            <tbody>
+                @foreach (var szene in Drehbuch.Szenen)
+                {
+                    var erledigt = gelaufen.Contains(szene.IstAlltag ? Startdaten.Alltag.Marke(DateOnly.FromDateTime(Schulzeit.Lokal(szene.Zeitpunkt))) : "Schulwoche: " + szene.Tag);
+                    <tr>
+                        <td>@Schulzeit.Lokal(szene.Zeitpunkt).ToString("ddd HH:mm")</td>
+                        <td>@szene.Titel</td>
+                        <td>@if (erledigt) { <span class="sc-pille gut">geschehen</span> } else if (szene.Zeitpunkt <= stand.Spielzeit) { <span class="sc-pille">übersprungen</span> } else { <span class="sc-pille warn">kommt noch</span> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+
+@code {
+    private static readonly double[] Tempi = [0.1, 0.5, 1, 10, 60];
+
+    private Schulungsbetrieb? betrieb;
+    private Spielzeitstand? stand;
+    private Freigabe? sperre;
+    private bool gesperrt, springt;
+    private HashSet<string> gelaufen = [];
+    private Timer? takt;
+
+    private static string Tempoerklaerung(double t) => t switch
+    {
+        < 1 => $"Zeitlupe: eine Spielminute dauert {1 / t:0.#} echte Minuten",
+        1 => "normale Geschwindigkeit",
+        _ => $"Zeitraffer: eine echte Minute sind {t:0.#} Spielminuten",
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Optionen.Aktiv)
+        {
+            return;
+        }
+
+        betrieb = Dienste.GetRequiredService<Schulungsbetrieb>();
+        await LadenAsync();
+    }
+
+    protected override void OnAfterRender(bool erstesMal)
+    {
+        if (erstesMal && betrieb is not null && RendererInfo.IsInteractive)
+        {
+            takt = new Timer(_ => InvokeAsync(async () => { await LadenAsync(); StateHasChanged(); }), null, 1000, 1000);
+        }
+    }
+
+    private async Task LadenAsync()
+    {
+        stand = betrieb!.Stand;
+        var s = betrieb.Steuern(kursleitung: false);
+        sperre = s.Erlaubt ? null : s;
+        gesperrt = !s.Erlaubt || stand.Wartung;
+        if (stand.Wartung)
+        {
+            return;
+        }
+
+        try
+        {
+            gelaufen = (await Arbeit.MitAsync(sp => sp.GetRequiredService<Datenbank>().Q<Vorgang>()
+                .Where(v => v.Art.StartsWith("Schulwoche: ") || v.Art.StartsWith("Alltag: ")).Select(v => v.Art).Distinct().ToListAsync())).ToHashSet();
+        }
+        catch (Exception)
+        {
+            // während eines Sprungs einer anderen Sitzung kann die Datenbank kurz fehlen
+        }
+    }
+
+    private Szene? NaechsteSzene() => Drehbuch.Szenen.FirstOrDefault(s => s.Zeitpunkt > stand!.Spielzeit);
+
+    private void Steuern(Action<Schulungsbetrieb> aktion)
+    {
+        try
+        {
+            betrieb!.Steuern(kursleitung: false).Sicherstellen();
+            aktion(betrieb);
+            stand = betrieb.Stand;
+        }
+        catch (FachlicherFehler e)
+        {
+            Meldungen.Notify(NotificationSeverity.Warning, "Nicht möglich", e.Message);
+        }
+    }
+
+    private async Task Springen(Sprungmarke marke)
+    {
+        var ja = await Dialoge.Confirm($"Der ganze Datenstand dieser Instanz wird durch den Stand „{marke.Titel}“ ersetzt. Was seitdem eingegeben wurde, geht verloren.",
+            "Zur Sprungmarke springen?", new ConfirmOptions { OkButtonText = "Springen", CancelButtonText = "Abbrechen" });
+        if (ja != true)
+        {
+            return;
+        }
+
+        springt = true;
+        try
+        {
+            betrieb!.Steuern(kursleitung: false).Sicherstellen();
+            await betrieb.SpringenAsync(marke.Id);
+        }
+        catch (FachlicherFehler e)
+        {
+            Meldungen.Notify(NotificationSeverity.Warning, "Sprung nicht möglich", e.Message);
+        }
+        finally
+        {
+            springt = false;
+        }
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

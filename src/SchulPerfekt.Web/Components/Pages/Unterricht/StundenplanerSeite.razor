@@ -1,0 +1,167 @@
+@page "/stundenplaner"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Stundenplan
+@using SchulPerfekt.Planung
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Stundenplaner – SchulPerfekt</PageTitle>
+<h1>Stundenplaner</h1>
+<p class="sc-unter">Der Optimierer (CP-SAT) rechnet aus Unterrichtsverteilung, Zeitraster und den angenommenen Regeln Planvarianten. Wünsche formulieren Lehrkräfte in eigenen Worten,
+    die KI übersetzt sie in Regeln, Menschen prüfen sie (Seite <a href="planung">„Regeln und Wünsche“</a>) – nur angenommene Regeln zählen. Jede Variante ist ein Entwurf;
+    freigegeben wird erst nach Ihrer Prüfung.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <label>Gültig ab</label><RadzenDatePicker TValue="DateTime" @bind-Value="ab" DateFormat="dd.MM.yyyy" aria-label="Gültig ab" />
+        <label for="varianten">Varianten</label><RadzenNumeric TValue="int" @bind-Value="anzahl" Min="1" Max="3" Name="varianten" Style="width:70px" />
+        <RadzenButton Text="@(rechnet ? "rechnet …" : "Varianten rechnen")" Icon="calculate" Disabled="@rechnet" Click="Rechnen" />
+    </div>
+</section>
+
+@if (rahmen is not null)
+{
+    <section class="sc-karte">
+        <h2>Rahmen</h2>
+        <div class="sc-raster-2">
+            <div>
+                <h3>Räume mit Merkmal oder Nutzungszeiten</h3>
+                @if (rahmen.Raeume.Count == 0) { <p class="sc-leise">Keine – Räume pflegen unter <a href="raeume">Räume und Buchung</a>.</p> }
+                <table class="sc-tabelle">
+                    @foreach (var r in rahmen.Raeume)
+                    {
+                        <tr><td><b>@r.Name</b></td><td>@string.Join(", ", r.Merkmale)</td><td>@(r.Zeiten ?? "immer nutzbar")</td></tr>
+                    }
+                </table>
+            </div>
+            <div>
+                <h3>Fächergruppen</h3>
+                <table class="sc-tabelle">
+                    @foreach (var (name, faecher) in rahmen.Faechergruppen)
+                    {
+                        <tr><td><b>@name</b></td><td>@string.Join(", ", faecher)</td></tr>
+                    }
+                </table>
+                <div class="sc-zeile">
+                    <RadzenTextBox @bind-Value="gruppenName" Placeholder="Name, z. B. Hauptfächer" aria-label="Name der Fächergruppe" Style="width:160px" />
+                    <RadzenTextBox @bind-Value="gruppenFaecher" Placeholder="Fächer, z. B. D, M" aria-label="Fächer der Gruppe" Style="width:120px" />
+                    <RadzenButton Text="Speichern" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="GruppeSpeichern" />
+                </div>
+            </div>
+        </div>
+        <p class="sc-leise">Regeln wie „Sport nur in Sporthallen“, „Sport immer als Doppelstunde“, „Hauptfächer täglich“ und „nicht direkt nacheinander“ legt die Schulleitung unter
+            <a href="planung">Planung und Wünsche</a> an.</p>
+    </section>
+}
+
+@foreach (var v in varianten)
+{
+    <section class="sc-karte">
+        @if (!v.Loesbar)
+        {
+            <h2>Nicht lösbar</h2>
+            <p>Diese Bedingungen widersprechen sich:</p>
+            <ul>@foreach (var w in v.Widerspruch) { <li>@w</li> }</ul>
+            @if (v.Lockerungen.Count > 0)
+            {
+                <p>Mögliche Lockerungen:</p>
+                <ul>@foreach (var l in v.Lockerungen) { <li>@l</li> }</ul>
+            }
+            continue;
+        }
+
+        <div class="sc-zeile"><h2>Variante (Startwert @v.Startwert)</h2>
+            <span class="sc-pille @(v.Optimal ? "gut" : "")">@(v.Optimal ? "optimal" : "gut, Zeitgrenze erreicht")</span>
+            <span class="sc-leise">@v.Dauer.TotalSeconds.ToString("0.0") s · @v.Unterschiede Unterschiede zum geltenden Plan</span>
+            <a href="stundenplan">ansehen</a>
+            <RadzenButton Text="Freigeben" Icon="check" Size="ButtonSize.Small" Click="@(() => Freigeben(v.PlanstandId!.Value))" />
+        </div>
+        @if (v.Verletzungen.Count > 0)
+        {
+            <p class="sc-hinweis">Nicht erfüllt: @string.Join("; ", v.Verletzungen)</p>
+        }
+        @if (v.Regeln.Count > 0)
+        {
+            <h3>Regeln der Schule</h3>
+            <table class="sc-tabelle">
+                <thead><tr><th>Regel</th><th></th><th>Stand</th></tr></thead>
+                @foreach (var r in v.Regeln)
+                {
+                    <tr><td>@r.Text</td><td>@(r.Hart ? "hart" : "weich")</td>
+                        <td>@if (r.Verletzungen == 0) { <span class="sc-pille gut">erfüllt</span> } else { <span class="sc-pille warn">@r.Verletzungen × nicht erfüllt</span> }</td></tr>
+                }
+            </table>
+        }
+        @if (v.Raeume.Count > 0)
+        {
+            <h3>Räume</h3>
+            <table class="sc-tabelle">
+                <thead><tr><th>Raum</th><th>Stunden im Plan</th><th>nutzbare Stunden</th></tr></thead>
+                @foreach (var r in v.Raeume)
+                {
+                    <tr><td>@r.Name</td><td>@r.Stunden</td><td>@(r.Nutzbar?.ToString() ?? "immer")</td></tr>
+                }
+            </table>
+        }
+        <h3>Fairness je Lehrkraft</h3>
+        <table class="sc-tabelle">
+            <thead><tr><th>Lehrkraft</th><th>Stunden</th><th>Springstunden</th><th>Randstunden</th><th>Tage</th><th>Wünsche erfüllt</th></tr></thead>
+            @foreach (var l in v.Lehrkraefte.OrderByDescending(x => x.Springstunden))
+            {
+                <tr><td>@l.Kuerzel</td><td>@l.Stunden</td><td>@l.Springstunden</td><td>@l.Randstunden</td><td>@l.Unterrichtstage</td>
+                    <td>@(l.Wuensche == 0 ? "–" : $"{l.WuenscheErfuellt} von {l.Wuensche}")</td></tr>
+            }
+        </table>
+        <h3>Klassen</h3>
+        <table class="sc-tabelle">
+            <thead><tr><th>Klasse</th><th>Stunden</th><th>Lücken</th><th>nach der 4. Stunde</th></tr></thead>
+            @foreach (var k in v.Klassen.OrderBy(x => x.Name))
+            {
+                <tr><td>@k.Name</td><td>@k.Stunden</td><td>@k.Luecken</td><td>@k.SpaeteStunden</td></tr>
+            }
+        </table>
+    </section>
+}
+
+@code {
+    private Planrahmen? rahmen;
+    private string gruppenName = "", gruppenFaecher = "";
+    private DateTime ab = Spieluhr.Heute.AddDays(7);
+
+    protected override async Task OnInitializedAsync() =>
+        rahmen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanerDienst>().RahmenAsync(DateOnly.FromDateTime(ab)));
+
+    private async Task GruppeSpeichern()
+    {
+        var faecher = SchulPerfekt.Planung.Bausteinkatalog.Liste(gruppenFaecher).ToList();
+        await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanerDienst>().FaechergruppeSetzenAsync(gruppenName, faecher, Spieluhr.HeuteDatum));
+        await OnInitializedAsync();
+    }
+    private int anzahl = 2;
+    private bool rechnet;
+    private IReadOnlyList<Planvariante> varianten = [];
+    private NaechsteSchritte? folge;
+
+    private async Task Rechnen()
+    {
+        rechnet = true;
+        await Task.Yield(); // Knopf zeigt „rechnet …“, bevor der Löser beginnt
+        try
+        {
+            varianten = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanerDienst>().PlanenAsync(DateOnly.FromDateTime(ab), anzahl)) ?? [];
+        }
+        finally
+        {
+            rechnet = false;
+        }
+    }
+
+    private async Task Freigeben(Guid planstand)
+    {
+        folge = await Arbeit.VersuchenAsync(async sp =>
+        {
+            var befunde = (await sp.GetRequiredService<StundenplanerDienst>().KennzahlenAsync(planstand)).Befunde;
+            return await sp.GetRequiredService<StundenplanDienst>().FreigebenAsync(planstand, befunde.Select(b => new Importbefund(true, b)).ToList());
+        });
+    }
+}

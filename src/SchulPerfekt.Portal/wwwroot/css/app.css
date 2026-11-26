@@ -1,0 +1,46 @@
+/* SchulPerfekt-App: mobil zuerst (390 px), große Daumenflächen, ruhige Farben (FK-07 „Bedienung“, FK-08). */
+:root {
+    /* Aliase auf das Designschema (/design/schulperfekt.css) – hier keine eigenen Farbwerte */
+    --bg: var(--sc-nebel); --fg: var(--sc-tinte); --leise: var(--sc-schiefer); --akzent: var(--sc-tanne); --akzent-hell: var(--sc-minze);
+    --linie: var(--sc-linie); --warn: var(--sc-warn); --warn-hell: var(--sc-warn-hell); --krit: var(--sc-krit); --krit-hell: var(--sc-krit-hell);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sc-schrift); font-size: var(--sc-text-app); line-height: 1.45; }
+.pt-app { max-width: 560px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.pt-kopf { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--akzent); color: #fff; position: sticky; top: 0; z-index: 5; }
+.pt-kopf a { color: #fff; text-decoration: none; font-weight: 600; display: flex; gap: 8px; align-items: center; font-size: 18px; letter-spacing: -0.01em; }
+.pt-kopf a em { font-style: normal; font-weight: 800; color: var(--sc-sonne); }
+.pt-kopf img { border-radius: 7px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.pt-uebung { background: var(--sc-uebung); color: #fff; text-align: center; padding: 6px; font-weight: 600; }
+.pt-inhalt { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-size: 22px; margin: 0; }
+h1:focus { outline: none; }
+h2 { font-size: 17px; margin: 0; }
+.karte { background: var(--sc-weiss); box-shadow: var(--sc-schatten); border: 1px solid var(--linie); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.gross { display: block; width: 100%; padding: 18px; font-size: 19px; font-weight: 700; border-radius: 14px; border: 0; background: var(--akzent); color: #fff; text-align: center; text-decoration: none; cursor: pointer; }
+.knopf { padding: 11px 14px; font-size: 16px; border-radius: 10px; border: 1px solid var(--akzent); background: var(--akzent); color: #fff; cursor: pointer; font-weight: 600; }
+.knopf.leicht { background: #fff; color: var(--akzent); }
+.knopf:disabled { opacity: .5; cursor: not-allowed; }
+.zeile { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.leise { color: var(--leise); font-size: 14px; }
+.pille { display: inline-block; border-radius: 12px; padding: 1px 9px; font-size: 13px; font-weight: 600; background: var(--akzent-hell); color: var(--akzent); }
+.pille.warn { background: var(--warn-hell); color: var(--warn); }
+.pille.krit { background: var(--krit-hell); color: var(--krit); }
+.hinweis { background: var(--warn-hell); color: var(--warn); border-radius: 10px; padding: 10px 12px; }
+.ok { background: var(--akzent-hell); color: var(--akzent); border-radius: 10px; padding: 10px 12px; font-weight: 600; }
+input, select, textarea { font: inherit; padding: 10px; border: 1px solid var(--linie); border-radius: 8px; width: 100%; }
+.wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wahl button { padding: 14px 8px; border-radius: 10px; border: 2px solid var(--linie); background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.wahl button.an { border-color: var(--akzent); background: var(--akzent-hell); }
+.schueler { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.schueler button { padding: 12px 6px; border-radius: 10px; border: 2px solid var(--linie); background: #fff; font: inherit; font-size: 14px; cursor: pointer; min-height: 64px; }
+.schueler button.fehlt { border-color: var(--krit); background: var(--krit-hell); }
+.schueler button.spaet { border-color: var(--warn); background: var(--warn-hell); }
+.netz { font-size: 13px; background: var(--warn-hell); color: var(--warn); padding: 4px 10px; border-radius: 10px; }
+.pt-laden { padding: 40px; text-align: center; color: var(--leise); }
+nav.pt-unten { display: flex; justify-content: space-around; border-top: 1px solid var(--linie); background: #fff; position: sticky; bottom: 0; margin-top: auto; }
+nav.pt-unten a { padding: 10px; color: var(--akzent); text-decoration: none; font-size: 14px; font-weight: 600; }
+
+/* Notfall (Modul 12): Ernstfall rot, Übung im Übungsfarbton */
+.karte.notfall { border: 3px solid var(--sc-krit); background: var(--sc-krit-hell); }
+.karte.notfall.uebung { border-color: var(--sc-uebung); background: var(--sc-uebung-hell); }

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reine Regeln, die Server und PWA teilen (Fehlzeitbewertung, Bestätigungsstand, Validierung). Keine Abhängigkeiten. -->
+  <PropertyGroup>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+</Project>

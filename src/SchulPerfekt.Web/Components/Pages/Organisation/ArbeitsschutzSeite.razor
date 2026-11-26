@@ -1,0 +1,183 @@
+@page "/arbeitsschutz"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personal
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Personal
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Arbeitsschutz und Ausbildung – SchulPerfekt</PageTitle>
+<h1>Arbeitsschutz und Ausbildung</h1>
+<p class="sc-unter">Gefährdungsbeurteilungen mit Frist und Maßnahmen (als Aufgabe für die Haustechnik), Unterweisungen mit Teilnahme und Wiederholung,
+    Ausbildung im Vorbereitungsdienst, Praxissemester und Praktikum mit Unterrichtsbesuchen (Modul 28).</p>
+
+<RadzenTabs>
+    <Tabs>
+        <RadzenTabsItem Text="Gefährdungsbeurteilungen">
+            <section class="sc-karte">
+                <Anlegen Objekt="Gefährdungsbeurteilung" Ok="BeurteilungAnlegen" Breite="680px" Geoeffnet="@(() => { gegenstand = ergebnis = massnahme = ""; monate = 12; })"
+                         Grund="@(string.IsNullOrWhiteSpace(gegenstand) ? "Bitte angeben, was beurteilt wurde." : null)">
+                    <input class="rz-textbox" @bind="gegenstand" @bind:event="oninput" placeholder="Raum oder Tätigkeit, z. B. Werkraum" aria-label="Gegenstand" />
+                    <RadzenTextArea @bind-Value="ergebnis" Rows="2" Placeholder="Ergebnis in Kürze" aria-label="Ergebnis" />
+                    <div class="sc-zeile"><label>Wiederholung nach</label><RadzenNumeric TValue="int" @bind-Value="monate" Min="1" Max="60" Style="width:80px" /><span>Monaten</span></div>
+                    <input class="rz-textbox" @bind="massnahme" @bind:event="oninput" placeholder="Maßnahme (optional), z. B. Absaugung warten lassen" aria-label="Maßnahme" />
+                    <div class="sc-zeile"><label>Maßnahme bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="massnahmeBis" DateFormat="dd.MM.yyyy" /></div>
+                </Anlegen>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Raum / Tätigkeit</th><th>zuletzt</th><th>nächste bis</th><th>Maßnahmen</th></tr></thead>
+                    @foreach (var b in beurteilungen)
+                    {
+                        <tr><td><b>@b.Gegenstand</b> @if (b.Ergebnis is { } e) { <div class="sc-leise">@e</div> }
+                                <Zurueckziehen Was="@($"Gefährdungsbeurteilung „{b.Gegenstand}“ (offene Maßnahmen entfallen)")"
+                                               Aktion="@(g => Ziehen(sp => sp.GetRequiredService<ArbeitsschutzDienst>().BeurteilungZurueckziehenAsync(b.Id, g)))" /></td><td>@b.Durchgefuehrt.ToString("dd.MM.yyyy")</td>
+                            <td><span class="sc-pille @(b.Faellig ? "warn" : "")">@b.NaechsteBis.ToString("dd.MM.yyyy")</span></td>
+                            <td>@foreach (var m in b.Massnahmen)
+                                {
+                                    <div>@(m.Erledigt is { } er ? $"✓ {m.Text} ({er:dd.MM.})" : $"{m.Text} bis {m.Frist:dd.MM.}")
+                                        @if (m.Erledigt is null) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Erledigt(m.Id, m.Text)">erledigt …</button> }</div>
+                                }</td></tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Unterweisungen">
+            <section class="sc-karte">
+                <Anlegen Objekt="Unterweisung" Ok="UnterweisungAnlegen" Breite="640px" Geoeffnet="@(() => { thema = ""; teilnehmende.Clear(); })"
+                         Grund="@(string.IsNullOrWhiteSpace(thema) ? "Bitte das Thema eintragen." : teilnehmende.Count == 0 ? "Bitte Teilnehmende hinzufügen." : null)">
+                    <input class="rz-textbox" @bind="thema" @bind:event="oninput" placeholder="Thema, z. B. Brandschutz und Räumung" aria-label="Thema" />
+                    <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="uDatum" DateFormat="dd.MM.yyyy" /></div>
+                    <label class="sc-feldname">Teilnehmende</label>
+                    <Personenauswahl Value="null" ValueChanged="@((Personenkurz? p) => { if (p is not null && teilnehmende.All(t => t.Id != p.Id)) teilnehmende.Add(p); })"
+                                     Suche="@((sp, t) => sp.GetRequiredService<ArbeitsschutzDienst>().BeschaeftigteSuchenAsync(t))" Platzhalter="Name eintippen und wählen …" />
+                    <div>@string.Join(", ", teilnehmende.Select(t => t.Anzeigename))</div>
+                </Anlegen>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Thema</th><th>zuletzt</th><th>Wiederholung</th><th>dabei</th><th>fehlen</th></tr></thead>
+                    @foreach (var u in unterweisungen)
+                    {
+                        <tr><td><b>@u.Thema</b></td><td>@u.Datum.ToString("dd.MM.yyyy")</td><td>@u.Wiederholung.ToString("MM/yyyy")</td><td>@u.Teilnehmende
+                            <Anlegen Objekt="Korrektur" Titel="@($"Teilnahme an „{u.Thema}“ zurückziehen")" OkText="Zurückziehen" Ok="@(() => TeilnahmeZiehen(u.Id))"
+                                     Geoeffnet="@(() => { korrPerson = null; korrGrund = ""; })" Grund="@(korrPerson is null ? "Bitte die Person wählen." : null)"
+                                     Hinweis="Falsch angehakt? Kurz nach dem Erfassen ohne Begründung, sonst bitte begründen.">
+                                <Personenauswahl @bind-Value="korrPerson" Suche="@(async (sp, t) => (await sp.GetRequiredService<ArbeitsschutzDienst>().TeilnehmendeAsync(u.Id))
+                                    .Where(p => SchulPerfekt.Fachregeln.Unscharf.Passt(t, p.Anzeigename)).ToList())" Platzhalter="Teilnehmende Person …" />
+                                <input class="rz-textbox" @bind="korrGrund" @bind:event="oninput" placeholder="Begründung" aria-label="Begründung" />
+                            </Anlegen></td>
+                            <td class="sc-leise">@(u.Fehlende.Count == 0 ? "–" : $"{u.Fehlende.Count}: {string.Join(", ", u.Fehlende.Take(8))}{(u.Fehlende.Count > 8 ? " …" : "")}")</td></tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Ausbildung">
+            <section class="sc-karte">
+                <Anlegen Objekt="Ausbildung" Ok="AusbildungAnlegen" Breite="640px" Geoeffnet="@(() => { azubi = ausbilder = null; seminar = ""; })"
+                         Grund="@(azubi is null ? "Bitte die Person in Ausbildung wählen." : ausbilder is null ? "Bitte die Ausbildungslehrkraft wählen." : null)">
+                    <RadzenDropDown TValue="Ausbildungsart" @bind-Value="aArt" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+                    <label class="sc-feldname">In Ausbildung</label>
+                    <Personenauswahl @bind-Value="azubi" Suche="@((sp, t) => sp.GetRequiredService<ArbeitsschutzDienst>().BeschaeftigteSuchenAsync(t))" />
+                    <label class="sc-feldname">Ausbildungslehrkraft</label>
+                    <Personenauswahl @bind-Value="ausbilder" Suche="@((sp, t) => sp.GetRequiredService<ArbeitsschutzDienst>().BeschaeftigteSuchenAsync(t))" />
+                    <input class="rz-textbox" @bind="seminar" @bind:event="oninput" placeholder="Seminar bzw. Hochschule" aria-label="Seminar" />
+                    <div class="sc-zeile"><label>von</label><RadzenDatePicker TValue="DateTime" @bind-Value="aVon" DateFormat="dd.MM.yyyy" />
+                        <label>bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="aBis" DateFormat="dd.MM.yyyy" /></div>
+                </Anlegen>
+                @foreach (var a in ausbildungen)
+                {
+                    <h3>@a.Person <span class="sc-pille">@a.Art.Anzeigetext()</span></h3>
+                    <p class="sc-leise">Ausbildungslehrkraft @a.Ausbildungslehrkraft · @a.Seminar · @a.Von.ToString("dd.MM.yyyy") – @a.Bis.ToString("dd.MM.yyyy")</p>
+                    <ul>@foreach (var b in a.Besuche) { <li>Unterrichtsbesuch @b.Datum.ToString("ddd dd.MM.yyyy"), @b.Stunde. Stunde, @b.Fach @(b.Besuchende is { } x ? $"({x})" : "")
+                        <Zurueckziehen Text="Absagen" Titel="Unterrichtsbesuch zurückziehen?" Was="@($"Unterrichtsbesuch am {b.Datum:dd.MM.}")"
+                                       Aktion="@(g => Ziehen(sp => sp.GetRequiredService<ArbeitsschutzDienst>().BesuchZurueckziehenAsync(b.Id, g ?? "")))" /></li> }</ul>
+                    <button type="button" class="sc-knopf leicht klein" @onclick="() => Besuch(a)">+ Unterrichtsbesuch hinzufügen</button>
+                }
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Ausbildungsart>> Arten = Anzeige.Liste<Ausbildungsart>();
+    private IReadOnlyList<Beurteilungszeile> beurteilungen = [];
+    private IReadOnlyList<Unterweisungszeile> unterweisungen = [];
+    private IReadOnlyList<Ausbildungszeile> ausbildungen = [];
+    private string gegenstand = "", ergebnis = "", massnahme = "", thema = "", seminar = "", bFach = "", bBesuchende = "";
+    private int monate = 12, bStunde = 3;
+    private DateTime massnahmeBis = Spieluhr.Heute.AddDays(30), uDatum = Spieluhr.Heute, aVon = Spieluhr.Heute, aBis = Spieluhr.Heute.AddMonths(18), bDatum = Spieluhr.Heute.AddDays(7);
+    private readonly List<Personenkurz> teilnehmende = [];
+    private Personenkurz? azubi, ausbilder;
+    private Ausbildungsart aArt;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private Personenkurz? korrPerson;
+    private string korrGrund = "";
+
+    private async Task<bool> Ziehen(Func<IServiceProvider, Task> aktion)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await aktion(sp); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private Task<bool> TeilnahmeZiehen(Guid unterweisung) =>
+        Ziehen(sp => sp.GetRequiredService<ArbeitsschutzDienst>().TeilnahmeZurueckziehenAsync(unterweisung, korrPerson!.Id, korrGrund));
+
+    private async Task Laden()
+    {
+        beurteilungen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ArbeitsschutzDienst>().BeurteilungenAsync()) ?? [];
+        unterweisungen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<ArbeitsschutzDienst>().UnterweisungenAsync(); } catch (FachlicherFehler) { return []; } });
+        ausbildungen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<ArbeitsschutzDienst>().AusbildungenAsync()) ?? [];
+    }
+
+    private async Task<bool> BeurteilungAnlegen()
+    {
+        IReadOnlyList<(string, DateOnly)> m = string.IsNullOrWhiteSpace(massnahme) ? [] : [(massnahme, DateOnly.FromDateTime(massnahmeBis))];
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<ArbeitsschutzDienst>().BeurteilungAsync(gegenstand, ergebnis, monate, m)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Erledigt(Guid id, string text)
+    {
+        if (await Dialoge.BestaetigenAsync($"Maßnahme „{text}“ als erledigt vermerken? Die Aufgabe der Haustechnik schließt sich.", "Maßnahme erledigt?", "Erledigt"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<ArbeitsschutzDienst>().MassnahmeErledigtAsync(id); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task<bool> UnterweisungAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<ArbeitsschutzDienst>().UnterweisungAsync(thema, DateOnly.FromDateTime(uDatum), 12,
+            teilnehmende.Select(t => t.Id).ToList())) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> AusbildungAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<ArbeitsschutzDienst>().AusbildungAsync(azubi!.Id, aArt, ausbilder!.Id, seminar,
+            DateOnly.FromDateTime(aVon), DateOnly.FromDateTime(aBis))) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Besuch(Ausbildungszeile a)
+    {
+        bFach = bBesuchende = "";
+        var res = await Dialoge.OpenAsync($"Unterrichtsbesuch für {a.Person}", ds =>
+            @<div>
+                <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="bDatum" DateFormat="dd.MM.yyyy" />
+                    <label>Stunde</label><RadzenNumeric TValue="int" @bind-Value="bStunde" Min="1" Max="10" Style="width:70px" /></div>
+                <input class="rz-textbox" style="width:100%" @bind="bFach" @bind:event="oninput" placeholder="Fach und Klasse, z. B. Mathematik 3b" aria-label="Fach" />
+                <input class="rz-textbox" style="width:100%" @bind="bBesuchende" @bind:event="oninput" placeholder="Besuchende, z. B. Fachleiterin Mathematik (ZfsL)" aria-label="Besuchende" />
+                <div class="sc-dialogfuss"><button type="button" class="sc-knopf leicht" @onclick="() => ds.Close(false)">Abbrechen</button>
+                    <button type="button" class="sc-knopf" @onclick="() => ds.Close(true)">Hinzufügen</button></div>
+            </div>, new DialogOptions { Width = "520px" });
+        if (res is true)
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<ArbeitsschutzDienst>().BesuchAsync(a.Id, DateOnly.FromDateTime(bDatum), bStunde, bFach, bBesuchende); return true; });
+            await Laden();
+        }
+    }
+}

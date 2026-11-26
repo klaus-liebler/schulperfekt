@@ -1,0 +1,49 @@
+@page "/einstellungen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Landesprofile
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Einstellungen – SchulPerfekt</PageTitle>
+<h1>Schulregeln</h1>
+<p class="sc-unter">Werte innerhalb des Rahmens, den das Landesprofil lässt (FK-00 R16). Rechtlich ungeprüfte Vorgaben tragen ⚑ prüfen. Jede Änderung gilt ab einem Datum und bleibt nachvollziehbar.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        <thead><tr><th>Regel</th><th>aktuell</th><th>Rahmen</th><th>Quelle</th><th>neu ab heute</th></tr></thead>
+        @foreach (var r in liste)
+        {
+            <tr>
+                <td>@r.Rahmen.Name @if (r.Rahmen.Pruefen) { <span class="sc-pille warn">⚑ prüfen</span> }</td>
+                <td><b>@r.Wert.Wert</b></td>
+                <td class="sc-leise">@(r.Rahmen.Minimum ?? "–") bis @(r.Rahmen.Maximum ?? "–")</td>
+                <td class="sc-leise">@r.Wert.Quelle · @r.Rahmen.Quelle</td>
+                <td class="sc-zeile">
+                    <RadzenTextBox Value="@(neu.GetValueOrDefault(r.Rahmen.Schluessel))" Change="@(v => neu[r.Rahmen.Schluessel] = v)" Style="width:90px" />
+                    <RadzenButton Text="Setzen" Size="ButtonSize.ExtraSmall" Click="@(() => Setzen(r.Rahmen.Schluessel))" />
+                </td>
+            </tr>
+        }
+    </table>
+</section>
+<section class="sc-karte" style="max-width:640px">
+    <h2>KI-Funktionen (FK-10 R7)</h2>
+    <p class="sc-leise">Je Funktion abschaltbar; ohne KI läuft die Planung über das Formular weiter (FA-413).</p>
+    <div class="sc-zeile">„Restriktion übersetzen“: <RadzenButton Text="an" Size="ButtonSize.Small" Click="@(() => Ki("ja"))" /><RadzenButton Text="aus" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Ki("nein"))" /></div>
+</section>
+
+@code {
+    private IReadOnlyList<Schulregelzeile> liste = [];
+    private readonly Dictionary<string, string> neu = [];
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync() => liste = await Arbeit.MitAsync<SchulregelDienst, IReadOnlyList<Schulregelzeile>>(d => d.ListeAsync());
+
+    private async Task Setzen(string schluessel)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulregelDienst>().SetzenAsync(schluessel, neu.GetValueOrDefault(schluessel) ?? "", Spieluhr.HeuteDatum));
+        await OnInitializedAsync();
+    }
+
+    private async Task Ki(string wert) =>
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulregelDienst>().SetzenAsync("Ki.RestriktionUebersetzen", wert, Spieluhr.HeuteDatum));
+}

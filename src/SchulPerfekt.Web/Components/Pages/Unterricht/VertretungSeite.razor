@@ -1,0 +1,197 @@
+@page "/vertretung"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Vertretung
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Vertretung
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+
+<PageTitle>Vertretung – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Vertretung @tag.ToString("dddd, dd.MM.yyyy")</h1>
+        <p class="sc-unter">Offene Fälle oben, Vorschlag mit Begründungen, ändern mit sofortigen Prüferfolgen, freigeben (FK-06). Die KI formuliert nur Wünsche; entschieden wird deterministisch.</p>
+    </div>
+    <div class="sc-zeile">
+        <RadzenButton Icon="chevron_left" ButtonStyle="ButtonStyle.Light" Click="@(() => Nav.NavigateTo($"vertretung?tag={tag.AddDays(-1):yyyy-MM-dd}"))" aria-label="Vortag" />
+        <RadzenButton Icon="chevron_right" ButtonStyle="ButtonStyle.Light" Click="@(() => Nav.NavigateTo($"vertretung?tag={tag.AddDays(1):yyyy-MM-dd}"))" aria-label="Folgetag" />
+    </div>
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Offene Fälle <span class="sc-zaehler">@faelle.Count</span></h2>
+        @if (faelle.Count == 0)
+        {
+            <p class="sc-leer">Keine offenen Fälle. Neue Abwesenheiten erscheinen hier sofort.</p>
+        }
+        else
+        {
+            <table class="sc-tabelle">
+                @foreach (var f in faelle)
+                {
+                    <tr><td>@f.Stunde.Stunde. Std.</td><td>@f.Stunde.Lerngruppentext</td><td>@f.Stunde.Fach</td><td>@f.Stunde.LehrkraftKuerzel</td>
+                        <td>@if (f.WurdeUngueltig) { <span class="sc-pille krit">@f.Ursache</span> } else { <span class="sc-leise">abwesend</span> }</td></tr>
+                }
+            </table>
+            <RadzenButton Text="Vorschlag erzeugen" Icon="auto_fix_high" Click="Vorschlag" IsBusy="@laeuft" BusyText="Löser rechnet …" />
+        }
+    </section>
+    <section class="sc-karte">
+        <h2>Abwesenheiten</h2>
+        <table class="sc-tabelle">
+            @foreach (var a in abwesenheiten)
+            {
+                <tr><td>@a.Wer</td><td>@a.Zeitraum</td><td>@(a.Art ?? "abwesend")</td><td><span class="sc-pille">@a.Status</span></td>
+                    <td>@if (a.Status == Abwesenheitsstatus.Gemeldet) { <RadzenButton Text="Genehmigen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Genehmigen(a.Id))" /> }</td></tr>
+            }
+        </table>
+        <Anlegen Objekt="Abwesenheit" Titel="Abwesenheit einer Lehrkraft erfassen" OkText="Erfassen" Ok="Erfassen" Breite="640px"
+                 Grund="@(person == Guid.Empty ? "Bitte die Lehrkraft wählen." : null)"
+                 Hinweis="Zum Beispiel nach einem Anruf (Kanal Telefon). Danach schlägt SchulPerfekt die Vertretung vor.">
+            <div class="sc-zeile">
+                <RadzenDropDown @bind-Value="person" Data="@kollegium" TextProperty="Value" ValueProperty="Key" Placeholder="Lehrkraft" Style="width:180px" AllowFiltering="true" />
+                <RadzenDropDown @bind-Value="art" Data="@(Anzeige.Liste(Enum.GetValues<Abwesenheitsart>().Take(7)))" TextProperty="Text" ValueProperty="Wert" Style="width:150px" />
+                <RadzenDatePicker @bind-Value="bis" DateFormat="dd.MM.yyyy" />
+                <RadzenNumeric @bind-Value="abStunde" Placeholder="ab Std." Style="width:90px" Min="1" Max="8" />
+            </div>
+        </Anlegen>
+    </section>
+</div>
+
+@if (vorschlag is not null)
+{
+    <section class="sc-karte">
+        <div class="sc-kopf">
+            <h2>Vorschlag (Entwurf)</h2>
+            <BegruendeterButton Text="Freigeben" Icon="check" Click="Freigeben" Freigabe="@darfFreigeben" />
+        </div>
+        <table class="sc-tabelle">
+            <thead><tr><th>Std.</th><th>Lerngruppe</th><th>Fach</th><th>Maßnahme</th><th>Begründung</th><th>Ändern</th></tr></thead>
+            @foreach (var z in vorschlag)
+            {
+                <tr>
+                    <td>@z.Stunde.Stunde</td><td>@z.Stunde.Lerngruppentext</td><td>@z.Stunde.Fach</td>
+                    <td><b>@(z.Art == Massnahmenart.Vertretung || z.Art == Massnahmenart.Betreuung ? $"{z.Art} {z.Kuerzel}" : z.Art.ToString())</b> @if (z.Geaendert) { <span class="sc-pille warn">geändert</span> }</td>
+                    <td class="sc-leise">@z.Begruendung</td>
+                    <td><RadzenButton Text="…" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Oeffnen(z.StundeninstanzId))" /></td>
+                </tr>
+                @if (offen == z.StundeninstanzId)
+                {
+                    <tr><td colspan="6">
+                        @foreach (var k in kandidaten)
+                        {
+                            <div class="sc-zeile" style="margin:2px 0">
+                                <BegruendeterButton Text="wählen" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Freigabe="@(k.Freigabe.Erlaubt ? null : k.Freigabe)"
+                                                    Click="@(() => Aendern(z.StundeninstanzId, k.Art, k.PersonId))" />
+                                <span class="@(k.Freigabe.Erlaubt ? "" : "sc-leise")">@k.Text</span>
+                            </div>
+                        }
+                    </td></tr>
+                }
+            }
+        </table>
+    </section>
+}
+<section class="sc-karte">
+    <h2>Vertretungsplan (freigegeben)</h2>
+    <Wochenplan Stunden="@plan.Where(p => p.Massnahme is not null).ToList()" LeerText="Noch keine Vertretungen freigegeben." />
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "tag")] public string? TagText { get; set; }
+    [SupplyParameterFromQuery(Name = "lauf")] public Guid? Lauf { get; set; }
+
+    private DateOnly tag;
+    private IReadOnlyList<OffenerFall> faelle = [];
+    private IReadOnlyList<Abwesenheitszeile> abwesenheiten = [];
+    private IReadOnlyList<Vorschlagszeile>? vorschlag;
+    private IReadOnlyList<SchulPerfekt.Application.Stundenplan.Planstunde> plan = [];
+    private IReadOnlyList<(Guid? PersonId, string Text, Freigabe Freigabe, Massnahmenart Art)> kandidaten = [];
+    private Dictionary<Guid, string> kollegium = [];
+    private Freigabe? darfFreigeben;
+    private NaechsteSchritte? folge;
+    private Guid? offen;
+    private bool laeuft;
+    private Guid person;
+    private Abwesenheitsart art = Abwesenheitsart.Krank;
+    private DateTime bis = Spieluhr.Heute;
+    private int? abStunde;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        tag = DateOnly.TryParse(TagText, System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : Spieluhr.HeuteDatum;
+        bis = tag.ToDateTime(TimeOnly.MinValue);
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        (faelle, abwesenheiten, plan, kollegium) = await Arbeit.MitAsync(async sp =>
+        {
+            var d = sp.GetRequiredService<VertretungDienst>();
+            var a = sp.GetRequiredService<Ausfuehrung>();
+            var k = await sp.GetRequiredService<Personenverzeichnis>().KuerzelAsync(a.Schule, tag);
+            return (await d.OffeneFaelleAsync(tag), await d.AbwesenheitenAsync(tag),
+                await sp.GetRequiredService<SchulPerfekt.Application.Stundenplan.StundenplanDienst>().TagesplanAsync(a.Schule, tag), k.OrderBy(x => x.Value, StringComparer.Ordinal).ToDictionary());
+        });
+        if (Lauf is { } l)
+        {
+            vorschlag = await Arbeit.MitAsync<VertretungDienst, IReadOnlyList<Vorschlagszeile>>(d => d.VorschlagAsync(l));
+            darfFreigeben = await Arbeit.MitAsync<VertretungDienst, Freigabe>(d => d.DarfFreigebenAsync(l));
+            darfFreigeben = darfFreigeben.Erlaubt ? null : darfFreigeben;
+        }
+    }
+
+    private async Task Vorschlag()
+    {
+        laeuft = true;
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VertretungDienst>().VorschlagErzeugenAsync(tag));
+        laeuft = false;
+        if (e is not null)
+        {
+            Nav.NavigateTo($"vertretung?tag={tag:yyyy-MM-dd}&lauf={e.Wert}");
+        }
+    }
+
+    private async Task Oeffnen(Guid stunde)
+    {
+        offen = offen == stunde ? null : stunde;
+        if (offen is not null && Lauf is { } l)
+        {
+            kandidaten = await Arbeit.MitAsync(sp => sp.GetRequiredService<VertretungDienst>().KandidatenAsync(l, stunde));
+        }
+    }
+
+    private async Task Aendern(Guid stunde, Massnahmenart a, Guid? p)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<VertretungDienst>().AendernAsync(Lauf!.Value, stunde, a, p); return true; });
+        offen = null;
+        await Laden();
+    }
+
+    private async Task Freigeben()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VertretungDienst>().FreigebenAsync(Lauf!.Value));
+        if (folge is not null)
+        {
+            vorschlag = null;
+            Lauf = null;
+            await Laden();
+        }
+    }
+
+    private async Task Genehmigen(Guid id)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VertretungDienst>().EntscheidenAsync(id, true));
+        await Laden();
+    }
+
+    private async Task<bool> Erfassen()
+    {
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VertretungDienst>().MeldenAsync(person, art, tag, DateOnly.FromDateTime(bis), abStunde, null));
+        folge = e?.Folgeschritte;
+        await Laden();
+        return e is not null;
+    }
+}

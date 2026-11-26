@@ -1,0 +1,360 @@
+@page "/smartstatistik"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Statistik
+@using SchulPerfekt.Fachregeln
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>SmartStatistics – SchulPerfekt</PageTitle>
+<h1>SmartStatistics</h1>
+<p class="sc-unter">Statistiken aus einem Katalog von Kennzahlen und Dimensionen – per Formular oder über einen KI-Agenten. <b>Daten gehen nie durch ein KI-Modell:</b>
+    Die KI kennt nur den Katalog und beschreibt die Statistik; SchulPerfekt prüft (Ihre Rechte, mindestens @k5 Personen je Wert, bei Gesundheits- und
+    Förderdaten @k10, keine Einzelpersonen, kein Rückrechnen über mehrere Abfragen) und rechnet selbst. Das Ergebnis sehen nur Sie.</p>
+
+<section class="sc-karte">
+    <h2>Statistik beschreiben</h2>
+    @if (katalog.Count == 0)
+    {
+        <p class="sc-leise">Für Sie sind keine schulweiten Kennzahlen freigegeben.</p>
+    }
+    else
+    {
+        <div class="sc-zeile">
+            <label>Kennzahl
+                <select @bind="kennzahl" @bind:after="KennzahlGewaehlt" aria-label="Kennzahl">
+                    @foreach (var k in katalog) { <option value="@k.Schluessel">@k.Name</option> }
+                </select>
+            </label>
+            <label>von <input type="date" @bind="von" aria-label="Zeitraum von" /></label>
+            <label>bis <input type="date" @bind="bis" aria-label="Zeitraum bis" /></label>
+            <label>Darstellung
+                <select @bind="darstellung" aria-label="Darstellung">@foreach (var d in Statistikpruefer.Darstellungen) { <option value="@d">@d</option> }</select>
+            </label>
+        </div>
+        @if (Aktuell is { } kz)
+        {
+            <div class="sc-zeile">
+                <span>aufteilen nach:</span>
+                @foreach (var d in kz.Dimensionen)
+                {
+                    var dim = d;
+                    <label><input type="checkbox" checked="@dimensionen.Contains(dim)" @onchange="@(e => Umschalten(dim, (bool)e.Value!))" /> @Name(dim)</label>
+                }
+            </div>
+            <div class="sc-zeile">
+                <label>Filter
+                    <select @bind="filterDimension" aria-label="Filter-Dimension"><option value="">–</option>@foreach (var d in kz.Dimensionen) { <option value="@d">@Name(d)</option> }</select>
+                </label>
+                <RadzenTextBox @bind-Value="filterWerte" Placeholder="Werte, durch Komma getrennt (z. B. 3, 4)" aria-label="Filterwerte" />
+                <span class="sc-leise">Zweck: @kz.Zweck · Kategorie: @kz.Datenkategorie@(kz.Besonders ? " (besondere Daten)" : "")</span>
+            </div>
+        }
+        <div class="sc-zeile">
+            <RadzenButton Text="Prüfen und auswerten" Icon="query_stats" Click="Auswerten" />
+            <RadzenButton Text="Probelauf (Übungsschule)" Variant="Variant.Outlined" Click="Probelauf" />
+            <RadzenTextBox @bind-Value="titel" Placeholder="Titel zum Speichern" aria-label="Titel" />
+            <label><input type="checkbox" @bind="geteilt" /> für Kolleginnen und Kollegen mit Leserecht</label>
+            <label><input type="checkbox" @bind="kachel" /> als Kachel</label>
+            <RadzenButton Text="Speichern" Variant="Variant.Text" Click="Speichern" />
+        </div>
+    }
+</section>
+
+@if (antwort is not null)
+{
+    <section class="sc-karte">
+        <h2>@(probe ? "Probelauf mit erfundenen Daten (Übungsschule)" : "Ergebnis") – @antwort.Kennzahl?.Name</h2>
+        @if (!antwort.Gueltig)
+        {
+            @foreach (var f in antwort.Fehler) { <p class="sc-info">@f</p> }
+        }
+        else if (antwort.Ergebnis is { } e)
+        {
+            <p class="sc-leise">@e.Zellen.Count Zeilen · @e.Unterdrueckt unterdrückt (weniger als @antwort.Mindestzellgroesse Personen) · Summe: @(e.GesamtUnterdrueckt ? $"< {antwort.Mindestzellgroesse}" : e.Gesamt?.ToString("0.##")) @antwort.Kennzahl?.Einheit</p>
+            var max = e.Zellen.Where(z => z.Wert is not null).Select(z => z.Wert!.Value).DefaultIfEmpty(1).Max();
+            <table class="sc-tabelle">
+                <thead><tr>@foreach (var d in e.Dimensionen) { <th>@Name(d)</th> }<th>@antwort.Kennzahl?.Einheit</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var z in e.Zellen)
+                    {
+                        <tr>
+                            @foreach (var w in z.Schluessel) { <td>@w</td> }
+                            <td>@(z.Unterdrueckt ? $"< {antwort.Mindestzellgroesse}" : z.Wert?.ToString("0.##"))</td>
+                            <td style="width:40%">@if (!z.Unterdrueckt && z.Wert is { } v && max > 0) { <div class="sc-balken" style="width:@((int)(100 * v / max))%"></div> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (!probe)
+            {
+                <a href="@($"data:text/csv;charset=utf-8,{Uri.EscapeDataString(SmartStatistikDienst.Csv(antwort))}")" download="statistik.csv">CSV herunterladen</a>
+            }
+        }
+    </section>
+}
+
+<section class="sc-karte">
+    <h2>Gespeicherte Statistiken</h2>
+    @if (gespeichert.Count == 0)
+    {
+        <p class="sc-leise">Noch keine.</p>
+    }
+    else
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Titel</th><th>Kennzahl</th><th></th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in gespeichert)
+                {
+                    <tr>
+                        <td><b>@s.Titel</b> @if (s.Geteilt) { <span class="sc-pille">geteilt</span> } @if (s.Kachel) { <span class="sc-pille">Kachel</span> } @if (s.Abos > 0) { <span class="sc-pille gut">@s.Abos Live-Trigger</span> }</td>
+                        <td>@s.Kennzahl</td>
+                        <td><RadzenButton Text="Ausführen" Size="ButtonSize.ExtraSmall" Variant="Variant.Outlined" Click="@(() => Gespeichert(s.Id))" /></td>
+                        <td>@(s.Eigen ? "eigene" : "geteilt")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section class="sc-karte">
+    <h2>Live-Trigger</h2>
+    <p class="sc-leise">Bei einem Ereignis (z. B. Krankmeldung) eine gespeicherte Statistik neu rechnen oder ab einem Schwellwert eine Aufgabe anlegen. Vorschläge – auch von
+        KI-Agenten – laufen erst nach Freigabe durch die Schulleitung; jede Ausführung steht im Protokoll.</p>
+    @if (gespeichert.Any(g => g.Eigen))
+    {
+        <div class="sc-zeile">
+            <select @bind="aboStatistik" aria-label="Statistik für Live-Trigger">@foreach (var g in gespeichert.Where(g => g.Eigen)) { <option value="@g.Id">@g.Titel</option> }</select>
+            <select @bind="aboEreignis" aria-label="Ereignis">@foreach (var e in Statistikkatalog.Ereignisse) { <option value="@e.Art">@e.Bedeutung</option> }</select>
+            <select @bind="aboWirkung" aria-label="Wirkung"><option value="Nachfuehren">nachführen</option><option value="Aufgabe">Aufgabe ab Schwellwert</option></select>
+            <input type="number" @bind="aboSchwelle" style="width:90px" aria-label="Schwellwert" />
+            <select @bind="aboRolle" aria-label="Rolle"><option value="Schulleitung">Schulleitung</option><option value="Sekretariat">Sekretariat</option></select>
+            <RadzenButton Text="Vorschlagen" Variant="Variant.Outlined" Click="AboVorschlagen" />
+        </div>
+    }
+    <table class="sc-tabelle">
+        @foreach (var a in abos)
+        {
+            <tr>
+                <td>@a.Statistik</td><td>@a.Ereignis</td><td>@(a.Wirkung == SchulPerfekt.Domain.Statistik.Abowirkung.Aufgabe ? $"Aufgabe an {a.Rolle} ab {a.Schwellwert:0.##}" : "nachführen")</td>
+                <td>@if (a.Aktiv) { <span class="sc-pille gut">aktiv</span> } else if (!a.Freigegeben) { <span class="sc-pille warn">wartet auf Freigabe</span> } else { <span class="sc-pille">abgeschaltet</span> }</td>
+                <td class="sc-leise">vorgeschlagen von @a.Vorgeschlagen</td>
+                <td>
+                    @if (!a.Freigegeben && schulleitung) { <RadzenButton Text="Freigeben" Size="ButtonSize.ExtraSmall" Click="@(() => AboFreigeben(a.Id))" /> }
+                    @if (a.Aktiv || !a.Freigegeben) { <RadzenButton Text="Abschalten …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => AboAbschalten(a.Id))" /> }
+                </td>
+            </tr>
+        }
+    </table>
+</section>
+
+<section class="sc-karte">
+    <h2>KI-Agenten (MCP)</h2>
+    <p class="sc-leise">Agenten wie Claude verbinden sich über <code>@($"{Navigation.BaseUri}mcp")</code> und melden sich mit Ihrem Konto an; sie handeln mit Ihren Rechten und sehen
+        nur Katalog, Prüfergebnisse und Metadaten. Nur von der Systemverwaltung freigegebene Clients.</p>
+    <table class="sc-tabelle">
+        @foreach (var s in sitzungen)
+        {
+            <tr><td>@s.Client</td><td>seit @Schulzeit.Lokal(s.Beginn).ToString("dd.MM. HH:mm")</td><td>@(s.LetzteNutzung is { } l ? "zuletzt " + Schulzeit.Lokal(l).ToString("HH:mm") : "")</td>
+                <td>@if (s.Aktiv) { <RadzenButton Text="Trennen …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Trennen(s.Id))" /> } else { <span class="sc-leise">beendet</span> }</td></tr>
+        }
+    </table>
+    @if (clients is not null)
+    {
+        <h3>Freigegebene Clients (Systemverwaltung)</h3>
+        <table class="sc-tabelle">
+            @foreach (var c in clients)
+            {
+                <tr><td><b>@c.Name</b> <code>@c.ClientId</code></td><td>@string.Join(", ", c.Adressen)</td><td>@c.AktiveSitzungen aktiv</td>
+                    <td>@if (c.Gesperrt) { <span class="sc-pille warn">gesperrt</span> } else { <RadzenButton Text="Sperren …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Sperren(c.Id, c.Name))" /> }</td></tr>
+            }
+        </table>
+        <div class="sc-zeile">
+            <RadzenTextBox @bind-Value="clientName" Placeholder="Name, z. B. Claude Desktop" aria-label="Client-Name" />
+            <RadzenTextBox @bind-Value="clientAdresse" Placeholder="Rücksprungadresse" Style="flex:1" aria-label="Rücksprungadresse" />
+            <RadzenButton Text="Client freigeben" Variant="Variant.Outlined" Click="ClientAnlegen" />
+        </div>
+    }
+</section>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
+    private IReadOnlyList<Abozeile> abos = [];
+    private IReadOnlyList<Sitzungszeile> sitzungen = [];
+    private IReadOnlyList<Clientzeile>? clients;
+    private bool schulleitung;
+    private string aboStatistik = "", aboEreignis = Statistikkatalog.Ereignisse[0].Art, aboWirkung = "Nachfuehren", aboRolle = "Schulleitung", clientName = "", clientAdresse = "";
+    private decimal? aboSchwelle;
+
+    private async Task Zusatz()
+    {
+        abos = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StatistikaboDienst>().AbosAsync()) ?? [];
+        sitzungen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AgentenDienst>().MeineSitzungenAsync()) ?? [];
+        var (leitung, verwaltung) = await Arbeit.MitAsync(async sp =>
+        {
+            var r = sp.GetRequiredService<SchulPerfekt.Application.Rechte.Rechtepruefer>();
+            return (await r.HatRolleAsync(SchulPerfekt.Domain.Identitaet.Rolle.Schulleitung),
+                await r.HatRolleAsync(SchulPerfekt.Domain.Identitaet.Rolle.Systemverwaltung, SchulPerfekt.Domain.Identitaet.Rolle.Schulleitung));
+        });
+        schulleitung = leitung;
+        clients = verwaltung ? await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AgentenDienst>().ClientsAsync()) : null;
+        aboStatistik = aboStatistik == "" ? gespeichert.FirstOrDefault(g => g.Eigen)?.Id.ToString() ?? "" : aboStatistik;
+    }
+
+    private async Task AboVorschlagen()
+    {
+        if (Guid.TryParse(aboStatistik, out var id)
+            && await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<StatistikaboDienst>().VorschlagenAsync(id, aboEreignis,
+                Enum.Parse<SchulPerfekt.Domain.Statistik.Abowirkung>(aboWirkung), aboSchwelle, aboRolle)) is not null)
+        {
+            Arbeit.Erfolg("Vorgeschlagen – wartet auf Freigabe");
+        }
+
+        await Laden();
+        await Zusatz();
+    }
+
+    private async Task AboFreigeben(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<StatistikaboDienst>().FreigebenAsync(id); return true; });
+        await Zusatz();
+    }
+
+    private async Task AboAbschalten(Guid id)
+    {
+        if (!await Dialoge.BestaetigenAsync("Das Abonnement liefert danach keine Ergebnisse mehr; es lässt sich neu anlegen.", "Abonnement abschalten?", "Abschalten"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<StatistikaboDienst>().AbschaltenAsync(id); return true; });
+        await Zusatz();
+    }
+
+    private async Task Trennen(Guid id)
+    {
+        if (!await Dialoge.BestaetigenAsync("Die Sitzung des Agenten endet sofort; er muss sich neu anmelden und freigegeben werden.", "Sitzung trennen?", "Trennen"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<AgentenDienst>().WiderrufenAsync(id); return true; });
+        await Zusatz();
+    }
+
+    private async Task Sperren(Guid id, string name)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Der Client „{name}“ wird gesperrt; laufende Sitzungen enden sofort, neue Anmeldungen werden abgewiesen.", "Client sperren?", "Sperren"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<AgentenDienst>().SperrenAsync(id); return true; });
+        await Zusatz();
+    }
+
+    private async Task ClientAnlegen()
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AgentenDienst>().ClientAnlegenAsync(clientName, [clientAdresse])) is { } cid)
+        {
+            Arbeit.Erfolg($"Freigegeben: Client-ID {cid}");
+            (clientName, clientAdresse) = ("", "");
+        }
+
+        await Zusatz();
+    }
+
+    private IReadOnlyList<Kennzahlbeschreibung> katalog = [];
+    private IReadOnlyList<Smartstatistikzeile> gespeichert = [];
+    private string kennzahl = "", darstellung = "Tabelle", filterDimension = "", filterWerte = "", titel = "";
+    private DateTime von = Spieluhr.Heute.AddDays(-60), bis = Spieluhr.Heute;
+    private readonly List<string> dimensionen = [];
+    private bool geteilt, kachel, probe;
+    private Statistikantwort? antwort;
+    private int k5 = 5, k10 = 10;
+
+    private Kennzahlbeschreibung? Aktuell => katalog.FirstOrDefault(k => k.Schluessel == kennzahl);
+
+    private static string Name(string d) => Statistikkatalog.Dimensionen.FirstOrDefault(x => x.Schluessel == d)?.Name ?? d;
+
+    protected override async Task OnInitializedAsync()
+    {
+        katalog = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SmartStatistikDienst>().KatalogAsync()) ?? [];
+        var heute = await Arbeit.MitAsync(sp => Task.FromResult(sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Heute));
+        (von, bis) = (heute.AddDays(-60).ToDateTime(TimeOnly.MinValue), heute.ToDateTime(TimeOnly.MinValue));
+        kennzahl = katalog.FirstOrDefault()?.Schluessel ?? "";
+        KennzahlGewaehlt();
+        await Laden();
+        await Zusatz();
+        (k5, k10) = await Arbeit.MitAsync(async sp =>
+        {
+            var d = sp.GetRequiredService<SmartStatistikDienst>();
+            return (await d.SchwelleAsync(Statistikkatalog.Kennzahlen[0]), await d.SchwelleAsync(Statistikkatalog.Kennzahlen.First(k => k.Besonders)));
+        });
+    }
+
+    private async Task Laden() => gespeichert = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SmartStatistikDienst>().StatistikenAsync()) ?? [];
+
+    private void KennzahlGewaehlt()
+    {
+        dimensionen.Clear();
+        if (Aktuell is { } k)
+        {
+            dimensionen.Add(k.Dimensionen[0]);
+        }
+
+        filterDimension = "";
+        filterWerte = "";
+    }
+
+    private void Umschalten(string d, bool an)
+    {
+        if (an && !dimensionen.Contains(d))
+        {
+            dimensionen.Add(d);
+        }
+        else if (!an)
+        {
+            dimensionen.Remove(d);
+        }
+    }
+
+    private Statistikbeschreibung Beschreibung()
+    {
+        var filter = new Dictionary<string, IReadOnlyList<string>>();
+        if (filterDimension != "" && !string.IsNullOrWhiteSpace(filterWerte))
+        {
+            filter[filterDimension] = filterWerte.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        }
+
+        return new Statistikbeschreibung(kennzahl, dimensionen.ToList(), filter, DateOnly.FromDateTime(von), DateOnly.FromDateTime(bis), darstellung);
+    }
+
+    private async Task Auswerten()
+    {
+        probe = false;
+        antwort = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SmartStatistikDienst>().AusfuehrenAsync(Beschreibung()));
+    }
+
+    private async Task Probelauf()
+    {
+        probe = true;
+        antwort = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SmartStatistikDienst>().ProbelaufAsync(Beschreibung()));
+    }
+
+    private async Task Speichern()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SmartStatistikDienst>().SpeichernAsync(titel, Beschreibung(), geteilt, kachel)) is not null)
+        {
+            Arbeit.Erfolg("Statistik gespeichert");
+            await Laden();
+        }
+    }
+
+    private async Task Gespeichert(Guid id)
+    {
+        probe = false;
+        antwort = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SmartStatistikDienst>().AusfuehrenAsync(id));
+    }
+}

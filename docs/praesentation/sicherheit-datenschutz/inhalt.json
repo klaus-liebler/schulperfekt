@@ -1,0 +1,259 @@
+{
+ "titel": "SchulPerfekt: Sicherheit und Datenschutz",
+ "produkt": "SchulPerfekt",
+ "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+ "folien": [
+  {
+   "id": "titel",
+   "typ": "titel",
+   "dachzeile": "Für die IT-Leitung und den Datenschutzbeauftragten des Schulträgers",
+   "titel": "SchulPerfekt: Sicherheit und Datenschutz",
+   "unterzeile": "Wie SchulPerfekt im Endausbau geschützt ist – und was der Schulträger in der Hand hat.",
+   "fuss": "Landesprofil NRW · Pilot: Grundschule am Lindenhof, Lindenbrück (fiktiv)",
+   "fuss_rechts": "[Datum · Vortragende/r]",
+   "notiz": "Begrüßung. Dieser Foliensatz richtet sich an die IT-Leitung und den Datenschutzbeauftragten des Schulträgers. Gezeigt wird durchgehend der Endausbau von SchulPerfekt."
+  },
+  {
+   "id": "worum",
+   "typ": "inhalt",
+   "dachzeile": "Worum es geht",
+   "titel": "Sensible Daten, klare Maßstäbe",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "personen", "titel": "Wessen Daten", "text": "Schülerinnen und Schüler, Eltern und Beschäftigte – teils besonders schutzbedürftig."},
+     {"symbol": "schild", "titel": "Wie sie geschützt sind", "text": "Die Schutzmaßnahmen von SchulPerfekt im Endausbau – von der Anmeldung bis zur Sicherung."},
+     {"symbol": "schalter", "titel": "Was Sie in der Hand haben", "text": "Betrieb, Anmeldung, Schlüssel, Sicherungen und Prüfung liegen beim Schulträger."}
+    ]},
+    {"art": "begriffe", "marke": "Maßstäbe", "begriffe": ["DSGVO Art. 5, 25 und 32", "DSG NRW", "BSI IT-Grundschutz", "OWASP ASVS Stufe 2"]}
+   ],
+   "notiz": "SchulPerfekt verarbeitet Daten von Schülerinnen und Schülern, Eltern und Beschäftigten, teils besonders schutzbedürftige. Der Foliensatz zeigt, wie SchulPerfekt im Endausbau geschützt ist und was der Schulträger selbst in der Hand hat. Maßstäbe: DSGVO (Art. 5, 25, 32) und DSG NRW, BSI IT-Grundschutz, OWASP ASVS Stufe 2."
+  },
+  {
+   "id": "grundsaetze",
+   "typ": "inhalt",
+   "dachzeile": "Grundsätze",
+   "titel": "Sicher ab Werk – Lockerung nur mit Ansage",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "schild-haken", "titel": "Sicher ab Werk", "text": "Datenschutz durch Technik und Voreinstellung (Art. 25 DSGVO)."},
+     {"symbol": "anwendung-schild", "titel": "Schutz in der Anwendung", "text": "Rechte, Verschlüsselung und Protokoll im Programm selbst."},
+     {"symbol": "kein-schluessel", "titel": "Nichts Geheimes im Code", "text": "Kein Schlüssel, kein Passwort in Code, Paket oder Abbild."},
+     {"symbol": "code", "titel": "Offen und prüfbar", "text": "Offene Standards, quelloffen (EUPL 1.2), Code für Prüfende einsehbar."}
+    ]},
+    {"art": "schritte", "marke": "Jede Lockerung ist sichtbar", "schritte": [
+     {"symbol": "schalter", "titel": "Benannter Schalter"},
+     {"symbol": "dokument", "titel": "In der Doku gelistet"},
+     {"symbol": "protokoll", "titel": "Beim Start im Log gemeldet"},
+     {"symbol": "lupe", "titel": "Im Sicherheitsbericht sichtbar"},
+     {"symbol": "warnung", "titel": "Ausrollskript warnt oder bricht ab"}
+    ]}
+   ],
+   "notiz": "Datenschutz durch Technik und Voreinstellung nach Art. 25 DSGVO: SchulPerfekt ist ab Werk sicher eingestellt. Lockerungen gibt es nur bewusst und an dokumentierten Stellen: Jede Abweichung ist ein benannter Konfigurationsschalter, in der Dokumentation gelistet, beim Start im Log gemeldet und im Sicherheitsbericht sichtbar; das Ausrollskript warnt bzw. bricht bei unzulässigen Lockerungen ab. Der Schutz sitzt in der Anwendung selbst. Nichts Geheimes in Code, Paket oder Abbild. Offene Standards; quelloffen unter EUPL 1.2, der Code ist für Prüfende einsehbar."
+  },
+  {
+   "id": "basis",
+   "typ": "inhalt",
+   "dachzeile": "Technische Basis",
+   "titel": "Bewährte Standards statt Eigenbau",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "schichten", "titel": "ASP.NET Core 11", "text": "Von Microsoft, mit Langzeitpflege und monatlichen Sicherheitsupdates."},
+     {"symbol": "konto", "titel": "ASP.NET Core Identity", "text": "Für Konten, Passwörter, zweiten Faktor und Passkeys."},
+     {"symbol": "anmelden", "titel": "SAML 2.0 und OIDC", "text": "Über etablierte Bibliotheken. Keine eigene Kryptografie, keine Eigenbau-Anmeldung."},
+     {"symbol": "chip", "titel": "Speichersicher", "text": "Pufferüberläufe und ähnliche Speicherfehler ausgeschlossen – von BSI, CISA und NSA empfohlen."},
+     {"symbol": "code", "titel": "Gegen Einschleusung", "text": "EF Core und Blazor-Kodierung verhindern SQL- und Skript-Einschleusung."},
+     {"symbol": "server", "titel": "Standardbetrieb", "text": "PostgreSQL 17, Standard-Linux, Docker oder systemd; nginx-Vorlagen mitgeliefert."}
+    ]},
+    {"art": "grundsatz", "text": "Grundsatz: keine Spezialprodukte, keine Eigenexperimente."}
+   ],
+   "notiz": "ASP.NET Core 11 von Microsoft mit Langzeitpflege und monatlichen Sicherheitsupdates. ASP.NET Core Identity für Konten, Passwörter, zweiten Faktor und Passkeys. SAML 2.0 und OIDC über etablierte Bibliotheken; keine selbst erfundene Kryptografie, keine Eigenbau-Anmeldung. .NET ist speichersicher: Pufferüberläufe und ähnliche Speicherfehler sind ausgeschlossen – die von BSI, CISA und NSA empfohlene Sprachklasse. EF Core und die Blazor-Kodierung schützen gegen SQL- und Skript-Einschleusung. PostgreSQL 17, Standard-Linux, Docker oder systemd. nginx-Konfigurationsskripte und -empfehlungen werden mitgeliefert, andere Reverse Proxys nach Anleitung."
+  },
+  {
+   "id": "daten-ort",
+   "typ": "inhalt",
+   "dachzeile": "Wo die Daten liegen",
+   "titel": "Beim Schulträger – und nirgendwo sonst",
+   "elemente": [
+    {"art": "standort",
+     "ort": {"symbol": "gebaeude", "titel": "Beim Schulträger oder im kommunalen Rechenzentrum"},
+     "nutzer": {"symbol": "personen", "titel": "Schulen und Familien"},
+     "stationen": [
+      {"symbol": "weiche", "titel": "Reverse Proxy", "text": "TLS, nur 443 offen"},
+      {"symbol": "container", "titel": "SchulPerfekt", "text": "Docker oder nativ unter Linux"},
+      {"symbol": "datenbank", "titel": "PostgreSQL", "text": "nie aus dem Netz erreichbar"}
+     ],
+     "mandanten": {"symbol": "trennung", "titel": "Mehrere Schulen je Installation", "text": "streng getrennt durch Row-Level Security", "schulen": ["Schule A", "Schule B", "Schule C"]},
+     "nicht": {"marke": "Gibt es nicht", "punkte": [
+      {"symbol": "fabrik", "titel": "Übermittlung an den Hersteller"},
+      {"symbol": "antenne", "titel": "Telemetrie"},
+      {"symbol": "wolke-aus", "titel": "Cloud-Pflicht"},
+      {"symbol": "globus", "titel": "Drittland"}
+     ]}
+    }
+   ],
+   "notiz": "Betrieb beim Schulträger oder im kommunalen Rechenzentrum, wahlweise mit Docker oder nativ unter Linux. PostgreSQL ist nie aus dem Netz erreichbar. Keine Übermittlung an den Hersteller, keine Telemetrie, keine Cloud-Pflicht, kein Drittland. Mehrere Schulen je Installation, streng getrennt über Row-Level Security in der Datenbank."
+  },
+  {
+   "id": "anmeldung",
+   "typ": "inhalt",
+   "dachzeile": "Anmeldung",
+   "titel": "Wer sich wie anmeldet",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "anmelden", "titel": "Single Sign-on", "text": "Über den Identitätsdienst des Landes (z. B. LOGINEO NRW, soweit angebunden) oder des Schulträgers: SAML 2.0/OIDC, z. B. Entra ID, Keycloak."},
+     {"symbol": "fingerabdruck", "titel": "Passkey oder Passwort", "text": "Alternativ Passkey oder Passwort mit zweitem Faktor per Authenticator-App."},
+     {"symbol": "schild-haken", "titel": "Zweiter Faktor Pflicht", "text": "Für Schulleitung, Verwaltung und alle mit weitreichenden Rechten."},
+     {"symbol": "familie", "titel": "Eltern", "text": "Über das Elternportal und die Eltern-App."},
+     {"symbol": "zertifikat", "titel": "Schulgeräte", "text": "Melden sich per Gerätezertifikat an."},
+     {"symbol": "schloss", "titel": "Gegen Angriffe", "text": "Sperre nach Fehlversuchen; Sitzungsende bei Rechte- oder Passwortwechsel."}
+    ]}
+   ],
+   "notiz": "Anmeldung über den Identitätsdienst des Landes (z. B. LOGINEO NRW, soweit angebunden) oder des Schulträgers per SAML 2.0 oder OIDC, etwa Entra ID oder Keycloak. Alternativ Passkey oder Passwort mit zweitem Faktor (Authenticator-App). Der zweite Faktor ist Pflicht für Schulleitung, Verwaltung und alle mit weitreichenden Rechten. Eltern melden sich über Elternportal bzw. Eltern-App an, Schulgeräte per Zertifikat. Sperre nach Fehlversuchen; bei Rechte- oder Passwortwechsel enden alle Sitzungen."
+  },
+  {
+   "id": "rechte",
+   "typ": "inhalt",
+   "dachzeile": "Rechte",
+   "titel": "Wer was sehen darf",
+   "elemente": [
+    {"art": "grundsatz", "symbol": "schild-haken", "marke": "Grundsatz", "text": "Geringste Rechte – geprüft in jedem Dienst, nicht nur in der Oberfläche."},
+    {"art": "karten", "karten": [
+     {"symbol": "tafel", "titel": "Lehrkräfte", "text": "Sehen nur ihre eigenen Klassen und Kurse."},
+     {"symbol": "familie", "titel": "Eltern", "text": "Sehen nur ihre eigenen Kinder."},
+     {"symbol": "vier-augen", "titel": "Vier Augen", "text": "Löschen und Exporte brauchen eine zweite Person."},
+     {"symbol": "warnung", "titel": "Notfallkonto", "text": "Für den Ernstfall – mit eigenem zweiten Faktor."}
+    ]}
+   ],
+   "notiz": "Geringste Rechte, geprüft im Dienst und nicht nur in der Oberfläche. Lehrkräfte sehen nur ihre eigenen Klassen und Kurse, Eltern nur ihre eigenen Kinder. Vier-Augen-Prinzip für Löschen und Exporte. Notfallkonto mit eigenem zweiten Faktor."
+  },
+  {
+   "id": "besondere-daten",
+   "typ": "inhalt",
+   "dachzeile": "Besonders schutzbedürftige Daten",
+   "titel": "Feldweise verschlüsselt",
+   "elemente": [
+    {"art": "begriffe", "marke": "Betrifft", "begriffe": ["Gesundheits- und Notfallangaben", "Verbandbuch", "Krankmeldungen", "Förder- und Beratungstexte", "Sonderpädagogischer Förderbedarf"]},
+    {"art": "schritte", "schritte": [
+     {"symbol": "schild-haken", "titel": "Erst die Rechteprüfung", "text": "Der Dienst prüft, wer lesen darf."},
+     {"symbol": "schloss", "titel": "Dann AES-256-GCM", "text": "Feld für Feld ver- und entschlüsselt."},
+     {"symbol": "geheimtext", "titel": "Gespeichert als Geheimtext", "text": "Datenbank und Sicherungen enthalten nur Geheimtext."}
+    ]},
+    {"art": "grundsatz", "symbol": "schluesselbaum", "marke": "Je Schule", "text": "Ein eigener, abgeleiteter Schlüssel für jede Schule."}
+   ],
+   "notiz": "Besonders schutzbedürftig sind Gesundheits- und Notfallangaben, das Verbandbuch, Krankmeldungen, Förder- und Beratungstexte und sonderpädagogischer Förderbedarf. Diese Felder werden einzeln mit AES-256-GCM verschlüsselt, und zwar erst nach der Rechteprüfung. Datenbank und Sicherungen enthalten nur Geheimtext. Jede Schule hat einen eigenen, abgeleiteten Schlüssel."
+  },
+  {
+   "id": "schluessel",
+   "typ": "inhalt",
+   "dachzeile": "Schlüsselverwaltung",
+   "titel": "Der Schlüssel bleibt geheim",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "kein-schluessel", "titel": "Nie im System selbst", "text": "Nicht in Datenbank, Code oder Abbild."},
+     {"symbol": "chip", "titel": "Sicher abgelegt", "text": "Als verschlüsseltes systemd-Credential (TPM-gebunden, wo vorhanden) oder Docker Secret."},
+     {"symbol": "tresor", "titel": "Zweitablage", "text": "Im Passwortsafe des Schulträgers."},
+     {"symbol": "rotation", "titel": "Schlüsselwechsel", "text": "Im laufenden Betrieb – jeder Wert kennt seine Schlüsselversion."}
+    ]}
+   ],
+   "notiz": "Der Schlüssel liegt nicht in der Datenbank, nicht im Code und nicht im Abbild. Er wird als verschlüsseltes systemd-Credential abgelegt, TPM-gebunden, wo ein TPM vorhanden ist, oder als Docker Secret. Eine Zweitablage liegt im Passwortsafe des Schulträgers. Der Schlüsselwechsel geht im laufenden Betrieb, weil jeder verschlüsselte Wert seine Schlüsselversion kennt."
+  },
+  {
+   "id": "sicherung",
+   "typ": "inhalt",
+   "dachzeile": "Sicherung und Wiederherstellung",
+   "titel": "Gesichert, verschlüsselt, erprobt",
+   "elemente": [
+    {"art": "schritte", "schritte": [
+     {"symbol": "kalender", "titel": "Täglich", "text": "und vor jedem Update"},
+     {"symbol": "schloss", "titel": "Mit age verschlüsselt", "text": "öffentlicher Schlüssel auf dem Server, privater offline beim Schulträger"},
+     {"symbol": "ausser-haus", "titel": "Kopie außer Haus", "text": "mit Prüfsumme"},
+     {"symbol": "wiederherstellen", "titel": "Rücksicherungsprobe", "text": "läuft automatisch"}
+    ]},
+    {"art": "grundsatz", "symbol": "laufwerk", "marke": "Anforderung an den Server", "text": "Laufwerksverschlüsselung"}
+   ],
+   "notiz": "Sicherung täglich und vor jedem Update. Verschlüsselt mit age: Der öffentliche Schlüssel liegt auf dem Server, der private offline beim Schulträger – der Server selbst kann seine Sicherungen also nicht lesen. Kopie außer Haus mit Prüfsumme, automatische Rücksicherungsprobe. Anforderung an den Server: Laufwerksverschlüsselung."
+  },
+  {
+   "id": "betroffenenrechte",
+   "typ": "inhalt",
+   "dachzeile": "Betroffenenrechte und Löschung",
+   "titel": "Rechte der Betroffenen – eingebaut",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "export", "titel": "Auskunft", "text": "Auf Knopfdruck (Art. 15 DSGVO)."},
+     {"symbol": "loeschen", "titel": "Löschfristen", "text": "Je Datenart nach SchulG NRW und VO-DV I/II hinterlegt; Ausführung im Vier-Augen-Prinzip."},
+     {"symbol": "stift", "titel": "Berichtigung und Einschränkung", "text": "Direkt über die Oberfläche."},
+     {"symbol": "maske", "titel": "Pseudonyme in Logs", "text": "Statt Klarnamen."}
+    ]}
+   ],
+   "notiz": "Auskunft nach Art. 15 DSGVO auf Knopfdruck. Die Löschfristen sind je Datenart nach SchulG NRW und VO-DV I/II hinterlegt; ausgeführt wird im Vier-Augen-Prinzip. Berichtigung und Einschränkung der Verarbeitung über die Oberfläche. In den Logs stehen Pseudonyme statt Klarnamen."
+  },
+  {
+   "id": "betrieb",
+   "typ": "inhalt",
+   "dachzeile": "Betrieb",
+   "titel": "Sicher betrieben",
+   "elemente": [
+    {"art": "karten", "karten": [
+     {"symbol": "globus", "titel": "Geschützt im Netz", "text": "TLS nach Mozilla-Empfehlung, strenge Sicherheitsköpfe, Ratenbegrenzung."},
+     {"symbol": "netz", "titel": "Verwaltung abschottbar", "text": "Verwaltungsoberfläche auf Verwaltungsnetz oder VPN beschränkbar."},
+     {"symbol": "aktualisieren", "titel": "Updates", "text": "Sicherheitsupdates automatisch; Anwendungsupdates mit Prüfung vorab, Rückweg jederzeit."},
+     {"symbol": "liste", "titel": "Nachprüfbare Versionen", "text": "Prüfsumme und Stückliste (SBOM) je Version."}
+    ]}
+   ],
+   "notiz": "TLS nach Mozilla-Empfehlung, strenge Sicherheitsköpfe, Ratenbegrenzung. Die Verwaltungsoberfläche lässt sich auf das Verwaltungsnetz oder ein VPN beschränken. Sicherheitsupdates laufen automatisch; Anwendungsupdates mit Prüfung vorab und Rückweg jederzeit. Zu jeder Version gibt es Prüfsumme und Stückliste (SBOM)."
+  },
+  {
+   "id": "einbindung",
+   "typ": "inhalt",
+   "dachzeile": "Einbindung in die städtische IT",
+   "titel": "Passt zu dem, was schon läuft",
+   "elemente": [
+    {"art": "anbindung",
+     "mitte": {"symbol": "container", "titel": "SchulPerfekt", "text": "beim Schulträger"},
+     "arme": [
+      {"symbol": "protokoll", "titel": "Logs", "text": "per Syslog an Graylog, Loki oder SIEM"},
+      {"symbol": "diagramm", "titel": "Metriken", "text": "OpenTelemetry, Prometheus – nur aus dem Monitoring-Netz"},
+      {"symbol": "puls", "titel": "Gesundheitsprüfung", "text": "für Checkmk, Zabbix, Icinga"},
+      {"symbol": "weiche", "titel": "Reverse Proxy", "text": "jeder passt; nginx-Vorlagen mitgeliefert"}
+     ]}
+   ],
+   "notiz": "Logs gehen per Syslog an Graylog, Loki oder ein SIEM. Metriken über OpenTelemetry und Prometheus, abrufbar nur aus dem Monitoring-Netz. Eine Gesundheitsprüfung für Checkmk, Zabbix oder Icinga. Jeder Reverse Proxy passt; nginx-Vorlagen werden mitgeliefert."
+  },
+  {
+   "id": "pruefbarkeit",
+   "typ": "inhalt",
+   "dachzeile": "Prüfbarkeit",
+   "titel": "Nachvollziehbar und prüfbar",
+   "elemente": [
+    {"art": "protokollkette", "symbol": "kette", "titel": "Sicherheitsprotokoll",
+     "text": "Getrennt vom Betriebslog, nur anfügend, hash-verkettet.",
+     "glieder": ["Anmeldungen", "Rechteänderungen", "Exporte", "Zugriffe auf schutzbedürftige Daten"]},
+    {"art": "karten", "karten": [
+     {"symbol": "auge", "titel": "Rolle „Revision“", "text": "Nur lesend, ohne Inhalte."},
+     {"symbol": "export", "titel": "Sicherheitsbericht", "text": "Als Export."},
+     {"symbol": "konto-uhr", "titel": "Serverkonto", "text": "Befristet, für Prüfende."},
+     {"symbol": "test", "titel": "Testinstanz", "text": "Für Penetrationstests."}
+    ]},
+    {"art": "begriffe", "marke": "Unterlagen", "begriffe": ["TOM nach Art. 32", "Vorlage Verarbeitungsverzeichnis", "Vorlage DSFA", "Rollen-Rechte-Matrix", "Zuordnung zu BSI-Bausteinen"]}
+   ],
+   "notiz": "Das Sicherheitsprotokoll ist vom Betriebslog getrennt, nur anfügend und hash-verkettet; es erfasst Anmeldungen, Rechteänderungen, Exporte und Zugriffe auf besonders schutzbedürftige Daten. Die Rolle „Revision“ liest nur und sieht keine Inhalte. Dazu: Sicherheitsbericht als Export, ein befristetes Serverkonto für Prüfende und eine Testinstanz für Penetrationstests. Unterlagen: TOM nach Art. 32, Vorlagen für Verarbeitungsverzeichnis und DSFA, Rollen-Rechte-Matrix und Zuordnung zu den BSI-Bausteinen."
+  },
+  {
+   "id": "aufgabenteilung",
+   "typ": "inhalt",
+   "betonung": "dunkel",
+   "dachzeile": "Aufgabenteilung",
+   "titel": "Wer was beiträgt",
+   "elemente": [
+    {"art": "spalten", "spalten": [
+     {"symbol": "container", "titel": "SchulPerfekt liefert", "punkte": ["Schutzfunktionen", "Vorlagen und Unterlagen", "Updates"]},
+     {"symbol": "gebaeude", "titel": "Der Schulträger stellt", "punkte": ["Server", "Identitätsdienst", "Schlüsselablage", "Sicherungsziel", "Monitoring"]},
+     {"symbol": "personen", "titel": "Gemeinsam vor dem Echtbetrieb", "punkte": ["Datenschutz-Folgenabschätzung", "AV-Vertrag (falls Betrieb durch Dritte)", "Penetrationstest"]}
+    ]},
+    {"art": "grundsatz", "symbol": "megafon", "marke": "Meldeweg für Sicherheitslücken", "text": "security.txt"}
+   ],
+   "notiz": "SchulPerfekt liefert Schutzfunktionen, Vorlagen, Unterlagen und Updates. Der Schulträger stellt Server, Identitätsdienst, Schlüsselablage, Sicherungsziel und Monitoring. Gemeinsam vor dem Echtbetrieb: Datenschutz-Folgenabschätzung, AV-Vertrag (falls der Betrieb durch Dritte erfolgt) und Penetrationstest. Sicherheitslücken meldet man über den in security.txt genannten Meldeweg."
+  }
+ ]
+}

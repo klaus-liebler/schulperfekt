@@ -1,0 +1,197 @@
+@page "/beratung"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Wohlbefinden
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Wohlbefinden
+@using SchulPerfekt.Domain.Foerderung
+@using SchulPerfekt.Application.Rechte
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Beratung und Kinderschutz – SchulPerfekt</PageTitle>
+<h1>Beratung und Kinderschutz</h1>
+<p class="sc-unter">Anhaltspunkte für eine Kindeswohlgefährdung melden alle Beschäftigten hier; den Vorgang sehen und führen danach nur Schulleitung und Beratungsteam
+    (Modul 7, FA-704). Beratungsfälle sieht nur das Beratungsteam, auch nicht die Schulleitung (Modul 24, FA-2402). Alle Texte sind verschlüsselt, jeder Lesezugriff wird protokolliert.</p>
+
+<section class="sc-karte">
+    <h2>Kinderschutz: Anhaltspunkte melden</h2>
+    <p class="sc-leise">Sachlich beschreiben, was Sie wahrgenommen haben (was, wann, wer hat es gesehen oder gehört) – keine Vermutungen über Ursachen. Bei akuter Gefahr:
+        sofort Schulleitung informieren, im Notfall 110/112.</p>
+    <Anlegen Objekt="Meldung zum Kinderschutz" Titel="Anhaltspunkte melden" OkText="Melden" Ok="Melden" Breite="640px" Geoeffnet="@(() => { meldeKind = null; meldeText = ""; })"
+             Grund="@(meldeKind is null ? "Bitte das Kind auswählen." : string.IsNullOrWhiteSpace(meldeText) ? "Bitte die Anhaltspunkte beschreiben." : null)"
+             Hinweis="Die Meldung geht an Schulleitung und Beratungsteam. Sie selbst sehen den Vorgang danach nicht mehr.">
+        <Personenauswahl @bind-Value="meldeKind" Suche="@((sp, t) => sp.GetRequiredService<BeratungDienst>().KinderSuchenAsync(t))" Platzhalter="Name des Kindes eintippen …" />
+        <RadzenTextArea @bind-Value="meldeText" Rows="5" aria-label="Anhaltspunkte" />
+    </Anlegen>
+</section>
+
+@if (kinderschutz is not null)
+{
+    <section class="sc-karte">
+        <h2>Kinderschutzvorgänge</h2>
+        @if (kinderschutz.Count == 0)
+        {
+            <p class="sc-leise">Keine offenen Vorgänge.</p>
+        }
+        @foreach (var k in kinderschutz)
+        {
+            <div class="sc-karte">
+                <div class="sc-zeile"><b>@k.Kind</b> <span class="sc-leise">@k.Klasse · seit @k.AngelegtAm.ToString("dd.MM.yyyy")</span>
+                    <span class="sc-pille @(k.Einschaetzung is Gefaehrdungsstufe.Akut or Gefaehrdungsstufe.Gefaehrdung ? "krit" : "")">@k.Schritt.Anzeigetext()</span>
+                    @if (k.Einschaetzung is { } e) { <span class="sc-pille">@e.Anzeigetext()</span> }
+                    @if (k.Fachkraft is { } fk) { <span class="sc-leise">Fachkraft: @fk</span> }</div>
+                <ol class="sc-protokoll">@foreach (var p in k.Protokoll) { <li><span class="sc-leise">@Schulzeit.Lokal(p.Zeitpunkt).ToString("dd.MM. HH:mm") · @p.Art · @p.Autor</span><br />@p.Text</li> }</ol>
+                <Anlegen Objekt="Schritt" Titel="@($"Kinderschutz {k.Kind}: nächster Schritt")" OkText="Dokumentieren" Breite="640px" Ok="@(() => Schritt(k))"
+                         Geoeffnet="@(() => { schritt = Naechster(k.Schritt); schrittText = ""; stufe = k.Einschaetzung; fachkraft = k.Fachkraft ?? ""; })"
+                         Grund="@(string.IsNullOrWhiteSpace(schrittText) ? "Bitte festhalten, was geschehen ist." : null)"
+                         Hinweis="Die Reihenfolge ist fest. Wer einen Schritt überspringt, begründet das im Text.">
+                    <RadzenDropDown TValue="Kinderschutzschritt" @bind-Value="schritt" Data="@Schritte" TextProperty="Text" ValueProperty="Wert" aria-label="Schritt" />
+                    @if (schritt is Kinderschutzschritt.Gefaehrdungseinschaetzung or Kinderschutzschritt.Jugendamt)
+                    {
+                        <RadzenDropDown TValue="Gefaehrdungsstufe?" @bind-Value="stufe" Data="@Stufen" TextProperty="Text" ValueProperty="Wert" Placeholder="Einschätzung" aria-label="Einschätzung" />
+                        <input class="rz-textbox" @bind="fachkraft" @bind:event="oninput" placeholder="Insoweit erfahrene Fachkraft (Stelle), z. B. Beratungsstelle" aria-label="Fachkraft" />
+                    }
+                    <RadzenTextArea @bind-Value="schrittText" Rows="4" aria-label="Text" />
+                </Anlegen>
+            </div>
+        }
+    </section>
+}
+
+@if (faelle is not null)
+{
+    <section class="sc-karte">
+        <h2>Beratungsfälle</h2>
+        <div class="sc-zeile">
+            <Anlegen Objekt="Beratungsfall" Ok="FallAnlegen" Breite="640px" Geoeffnet="@(() => { bezeichnung = notiz = ""; fallKind = null; dringlichkeit = Dringlichkeit.Mittel; })"
+                     Grund="@(string.IsNullOrWhiteSpace(bezeichnung) ? "Bitte eine kurze Bezeichnung angeben." : null)">
+                <input class="rz-textbox" @bind="bezeichnung" @bind:event="oninput" placeholder="Kurzbezeichnung ohne Namen, z. B. Streit in der Pause 4b" aria-label="Bezeichnung" />
+                <Personenauswahl @bind-Value="fallKind" Suche="@((sp, t) => sp.GetRequiredService<BeratungDienst>().KinderSuchenAsync(t))" Platzhalter="Kind (optional) …" />
+                <RadzenDropDown TValue="Dringlichkeit" @bind-Value="dringlichkeit" Data="@Dringlichkeiten" TextProperty="Text" ValueProperty="Wert" aria-label="Dringlichkeit" />
+                <RadzenTextArea @bind-Value="notiz" Rows="3" Placeholder="Erste Einschätzung (optional)" aria-label="Erste Einschätzung" />
+            </Anlegen>
+            <label><input type="checkbox" @bind="abgeschlossene" @bind:after="Laden" /> auch abgeschlossene</label>
+        </div>
+        @foreach (var f in faelle)
+        {
+            <div class="sc-karte">
+                <div class="sc-zeile"><b>@f.Bezeichnung</b>
+                    @if (f.Kind is { } kn) { <span>@kn</span> }
+                    <span class="sc-pille @(f.Dringlichkeit == Dringlichkeit.Hoch ? "krit" : "")">@f.Dringlichkeit.Anzeigetext()</span>
+                    @if (f.AusMeldung) { <span class="sc-pille">aus Kummerkasten</span> }
+                    @if (f.KinderschutzvorgangId is not null) { <span class="sc-pille krit">Kinderschutz</span> }
+                    @if (f.AbgeschlossenAm is { } ab) { <span class="sc-leise">abgeschlossen @ab.ToString("dd.MM.yyyy")</span> }
+                    else if (f.Wiedervorlage is { } w) { <span class="sc-pille @(f.Faellig(Spieluhr.HeuteDatum) ? "warn" : "")">Wiedervorlage @w.ToString("dd.MM.")</span> }
+                    <span class="sc-leise">@f.Verantwortlich</span></div>
+                <ol class="sc-protokoll">@foreach (var p in f.Protokoll) { <li><span class="sc-leise">@Schulzeit.Lokal(p.Zeitpunkt).ToString("dd.MM. HH:mm") · @p.Art · @p.Autor</span><br />@p.Text</li> }</ol>
+                @if (f.AbgeschlossenAm is null)
+                {
+                    <div class="sc-zeile">
+                        <Anlegen Objekt="Eintrag" Ok="@(() => Eintrag(f))" Breite="600px" Geoeffnet="@(() => { art = Beratungseintragsart.Gespraech; eintrag = ""; wiedervorlage = null; })"
+                                 Grund="@(string.IsNullOrWhiteSpace(eintrag) ? "Bitte kurz festhalten, was war." : null)">
+                            <RadzenDropDown TValue="Beratungseintragsart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+                            <RadzenTextArea @bind-Value="eintrag" Rows="4" aria-label="Text" />
+                            @if (art != Beratungseintragsart.Abschluss)
+                            {
+                                <div class="sc-zeile"><label>Neue Wiedervorlage</label><RadzenDatePicker TValue="DateTime?" @bind-Value="wiedervorlage" DateFormat="dd.MM.yyyy" /></div>
+                            }
+                        </Anlegen>
+                        @if (f.KindId is not null && f.KinderschutzvorgangId is null)
+                        {
+                            <Anlegen Objekt="Kinderschutzvorgang" Titel="In Kinderschutzvorgang übergeben" OkText="Übergeben" Breite="600px" Ok="@(() => Uebergeben(f))"
+                                     Geoeffnet="@(() => meldeText = "")" Grund="@(string.IsNullOrWhiteSpace(meldeText) ? "Bitte die Anhaltspunkte beschreiben." : null)"
+                                     Hinweis="Der Vorgang folgt dem festen Kinderschutzablauf; die Schulleitung wird beteiligt.">
+                                <RadzenTextArea @bind-Value="meldeText" Rows="5" aria-label="Anhaltspunkte" />
+                            </Anlegen>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private sealed record Wahl<T>(T Wert, string Text);
+
+    private static readonly List<Wahl<Kinderschutzschritt>> Schritte = Enum.GetValues<Kinderschutzschritt>().Select(s => new Wahl<Kinderschutzschritt>(s, s.Anzeigetext())).ToList();
+    private static readonly List<Wahl<Gefaehrdungsstufe?>> Stufen = Enum.GetValues<Gefaehrdungsstufe>().Select(s => new Wahl<Gefaehrdungsstufe?>(s, s.Anzeigetext())).ToList();
+    private static readonly List<Wahl<Dringlichkeit>> Dringlichkeiten = Enum.GetValues<Dringlichkeit>().Select(s => new Wahl<Dringlichkeit>(s, s.Anzeigetext())).ToList();
+    private static readonly List<Wahl<Beratungseintragsart>> Arten = Enum.GetValues<Beratungseintragsart>().Select(s => new Wahl<Beratungseintragsart>(s, s.Anzeigetext())).ToList();
+
+    private IReadOnlyList<Kinderschutzzeile>? kinderschutz;
+    private IReadOnlyList<Beratungsfallzeile>? faelle;
+    private bool abgeschlossene;
+    private Personenkurz? meldeKind, fallKind;
+    private string meldeText = "", schrittText = "", fachkraft = "", bezeichnung = "", notiz = "", eintrag = "";
+    private Kinderschutzschritt schritt;
+    private Gefaehrdungsstufe? stufe;
+    private Dringlichkeit dringlichkeit = Dringlichkeit.Mittel;
+    private Beratungseintragsart art;
+    private DateTime? wiedervorlage;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private static Kinderschutzschritt Naechster(Kinderschutzschritt s) => s == Kinderschutzschritt.Abgeschlossen ? s : s + 1;
+
+    private async Task Laden()
+    {
+        (kinderschutz, faelle) = await Arbeit.MitAsync(async sp =>
+        {
+            var r = sp.GetRequiredService<SchulPerfekt.Application.Rechte.Rechtepruefer>();
+            var b = Gegenstandsbereich.Schule(sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Schule);
+            var d = sp.GetRequiredService<BeratungDienst>();
+            var ks = (await r.PruefenAsync(Taetigkeit.Lesen, Datenkategorie.Kinderschutz, b)).Erlaubt ? await d.KinderschutzAsync() : null;
+            var fl = (await r.PruefenAsync(Taetigkeit.Lesen, Datenkategorie.Beratung, b)).Erlaubt ? await d.FaelleAsync(abgeschlossene) : null;
+            return (ks, fl);
+        });
+    }
+
+    private async Task<bool> Melden()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<BeratungDienst>().KinderschutzMeldenAsync(meldeKind!.Id, meldeText)) is not null;
+        if (ok)
+        {
+            Arbeit.Erfolg("Gemeldet. Schulleitung und Beratungsteam sind informiert.");
+            await Laden();
+        }
+
+        return ok;
+    }
+
+    private async Task<bool> Schritt(Kinderschutzzeile k)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp =>
+        {
+            await sp.GetRequiredService<BeratungDienst>().KinderschutzSchrittAsync(k.Id, schritt, schrittText, stufe, fachkraft);
+            return true;
+        });
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> FallAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp =>
+            (Guid?)await sp.GetRequiredService<BeratungDienst>().FallAnlegenAsync(bezeichnung, dringlichkeit, fallKind?.Id, ersteNotiz: notiz)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Eintrag(Beratungsfallzeile f)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp =>
+        {
+            await sp.GetRequiredService<BeratungDienst>().EintragAsync(f.Id, art, eintrag, wiedervorlage is { } w ? DateOnly.FromDateTime(w) : null);
+            return true;
+        });
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Uebergeben(Beratungsfallzeile f)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<BeratungDienst>().InKinderschutzAsync(f.Id, meldeText)) is not null;
+        await Laden();
+        return ok;
+    }
+}

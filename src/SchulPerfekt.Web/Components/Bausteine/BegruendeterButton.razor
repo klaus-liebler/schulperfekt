@@ -1,0 +1,30 @@
+@*
+    Schaltfläche, die – wenn sie gesperrt ist – immer erklärt, warum (FK-11 R5, FA-3207).
+    Die Begründung erscheint als Tooltip bei Maus und Tastaturfokus und wird Bildschirmlesern vorgelesen.
+*@
+@if (Freigabe is { Erlaubt: false })
+{
+    <span class="sc-warum" tabindex="0" data-warum="@Freigabe.Erklaerung" aria-label="@($"{Text} – nicht möglich: {Freigabe.Erklaerung}")">
+        <RadzenButton Text="@Text" Icon="@Icon" ButtonStyle="@ButtonStyle" Variant="@Variant" Size="@Size" Disabled="true" tabindex="-1" />
+        @if (Freigabe.Abhilfe is { } abhilfe)
+        {
+            <a class="sc-abhilfe" href="@abhilfe.Adresse">@abhilfe.Text</a>
+        }
+    </span>
+}
+else
+{
+    <RadzenButton Text="@Text" Icon="@Icon" ButtonStyle="@ButtonStyle" Variant="@Variant" Size="@Size" Click="@Click" IsBusy="@IsBusy" BusyText="@Text" />
+}
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public ButtonStyle ButtonStyle { get; set; } = ButtonStyle.Primary;
+    [Parameter] public Variant Variant { get; set; } = Variant.Filled;
+    [Parameter] public ButtonSize Size { get; set; } = ButtonSize.Medium;
+    [Parameter] public EventCallback<MouseEventArgs> Click { get; set; }
+    /// <summary>Prüfergebnis des Dienstes; <c>null</c> = erlaubt.</summary>
+    [Parameter] public Freigabe? Freigabe { get; set; }
+    [Parameter] public bool IsBusy { get; set; }
+}

@@ -1,0 +1,111 @@
+@page "/sprechtag"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Termine
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Elternsprechtag – SchulPerfekt</PageTitle>
+<h1>Elternsprechtag</h1>
+<p class="sc-unter">Eltern wünschen in der App Termine bei den Lehrkräften ihres Kindes. Die Planung verteilt die Zeitfenster ohne Doppelbelegung, mit Geschwistern
+    hintereinander und möglichst ohne Leerlauf für die Lehrkräfte; dringende Wünsche zuerst. Veröffentlicht wird ein Planungslauf.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+@if (stand is null)
+{
+    <section class="sc-karte">
+        <p class="sc-leise">Noch kein Elternsprechtag geplant.</p>
+        <Anlegen Objekt="Elternsprechtag" OkText="Anlegen" Ok="Anlegen" Grund="@(ende <= beginn ? "Das Ende muss nach dem Beginn liegen." : null)"
+                 Hinweis="Eltern äußern bis zur Frist ihre Wünsche; danach verteilt SchulPerfekt die Termine lückenarm.">
+            <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="datum" DateFormat="dd.MM.yyyy" aria-label="Datum" /></div>
+            <div class="sc-zeile"><label>von</label><RadzenDatePicker TValue="DateTime" @bind-Value="beginn" TimeOnly="true" ShowTime="true" DateFormat="HH:mm" aria-label="Beginn" />
+                <label>bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="ende" TimeOnly="true" ShowTime="true" DateFormat="HH:mm" aria-label="Ende" /></div>
+            <div class="sc-zeile"><label for="minuten">Minuten je Termin</label><RadzenNumeric TValue="int" @bind-Value="minuten" Name="minuten" Min="5" Max="30" Style="width:80px" /></div>
+            <div class="sc-zeile"><label>Wünsche bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="frist" DateFormat="dd.MM.yyyy" aria-label="Wunschfrist" /></div>
+        </Anlegen>
+    </section>
+}
+else
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>@stand.Sprechtag.Datum.ToString("dddd, dd.MM.yyyy"), @stand.Sprechtag.Beginn.ToString("HH:mm")–@stand.Sprechtag.Ende.ToString("HH:mm")</h2>
+            <span class="sc-pille">@stand.Wuensche Wünsche</span><span class="sc-pille">@stand.Lehrkraefte Lehrkräfte</span>
+            <span class="sc-pille @(stand.Veroeffentlicht ? "gut" : "warn")">@(stand.Veroeffentlicht ? "veröffentlicht" : "nicht veröffentlicht")</span>
+            <RadzenButton Text="Planen" Icon="auto_fix_high" Variant="Variant.Outlined" Click="Planen" />
+            <BegruendeterButton Text="Veröffentlichen" Icon="publish" Click="Veroeffentlichen"
+                                Freigabe="@(stand.LetztePlanung is null ? Freigabe.Nein("NICHT_GEPLANT", "Bitte zuerst planen.") : null)" />
+        </div>
+        @if (stand.Termine.Count > 0)
+        {
+            <table class="sc-tabelle">
+                <thead><tr><th>Zeit</th><th>Lehrkraft</th><th>Raum</th><th>Kind</th><th>Eltern</th></tr></thead>
+                @foreach (var t in stand.Termine)
+                {
+                    <tr><td>@(t.Beginn?.ToString("HH:mm") ?? "–")</td><td>@t.Lehrkraft</td><td>@t.Raum</td><td>@t.Kind</td>
+                        <td>@t.Eltern @if (t.Grund is { } g) { <span class="sc-pille krit">@g</span> }</td></tr>
+                }
+            </table>
+        }
+    </section>
+}
+
+@if (meine.Count > 0)
+{
+    <section class="sc-karte">
+        <h2>Meine Termine</h2>
+        <table class="sc-tabelle">
+            @foreach (var t in meine) { <tr><td>@(t.Beginn?.ToString("HH:mm"))</td><td>@t.Kind</td><td>@t.Eltern</td><td>@t.Raum</td></tr> }
+        </table>
+    </section>
+}
+
+@code {
+    private Sprechtagsstand? stand;
+    private IReadOnlyList<Terminzeile> meine = [];
+    private DateTime datum = Spieluhr.Heute.AddDays(21), beginn = Spieluhr.Heute.AddHours(15), ende = Spieluhr.Heute.AddHours(18), frist = Spieluhr.Heute.AddDays(14);
+    private int minuten = 10;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        var tag = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SprechtagDienst>().NaechsterAsync());
+        if (tag is null)
+        {
+            stand = null;
+            return;
+        }
+
+        stand = await Arbeit.MitAsync(async sp =>
+        {
+            try
+            {
+                return await sp.GetRequiredService<SprechtagDienst>().StandAsync(tag.Id);
+            }
+            catch (FachlicherFehler)
+            {
+                return null;
+            }
+        });
+        meine = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SprechtagDienst>().MeineTermineAsync(tag.Id, null)) ?? [];
+    }
+
+    private async Task<bool> Anlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SprechtagDienst>().AnlegenAsync(DateOnly.FromDateTime(datum), TimeOnly.FromDateTime(beginn),
+            TimeOnly.FromDateTime(ende), minuten, DateOnly.FromDateTime(frist))) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Planen()
+    {
+        stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SprechtagDienst>().PlanenAsync(stand!.Sprechtag.Id)) ?? stand;
+    }
+
+    private async Task Veroeffentlichen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SprechtagDienst>().VeroeffentlichenAsync(stand!.Sprechtag.Id));
+        await Laden();
+    }
+}

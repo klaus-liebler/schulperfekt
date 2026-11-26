@@ -1,0 +1,87 @@
+@page "/feedback"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Wohlbefinden
+@using SchulPerfekt.Domain.Wohlbefinden
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Feedback – SchulPerfekt</PageTitle>
+<h1>Feedback von Schülerinnen und Schülern</h1>
+<p class="sc-unter">Holen Sie anonymes Feedback in Ihren Klassen ab Jahrgang @WohlbefindenDienst.AbJahrgang ein: vier kurze Aussagen und ein freiwilliger Wunsch (Modul 24, FA-2404).
+    Die Ergebnisse sehen nur Sie; die Schulleitung nur, wenn Sie das ausdrücklich freigeben. Werte gibt es erst ab der Mindestzahl an Antworten.</p>
+
+<section class="sc-karte">
+    <Anlegen Objekt="Feedbackrunde" OkText="Starten" Ok="Starten" Geoeffnet="@(() => { klasse = klassen.FirstOrDefault().Id; tage = 7; })"
+             Grund="@(klassen.Count == 0 ? "Sie unterrichten in keiner Klasse ab Jahrgang 3." : null)"
+             Hinweis="Die Kinder sehen die Runde in der App, bis sie endet.">
+        <RadzenDropDown TValue="Guid" @bind-Value="klasse" Data="@klassen.Select(k => new { k.Id, k.Name })" TextProperty="Name" ValueProperty="Id" aria-label="Klasse" />
+        <div class="sc-zeile"><RadzenNumeric TValue="int" @bind-Value="tage" Min="1" Max="14" Style="width:80px" aria-label="Tage offen" /><span>Tage offen</span></div>
+        <ul class="sc-leise">@foreach (var a in Enum.GetValues<Feedbackaspekt>()) { <li>@a.Anzeigetext()</li> }</ul>
+    </Anlegen>
+</section>
+
+@foreach (var e in ergebnisse)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile"><h2>@e.Klasse</h2><span class="sc-leise">@e.Beginn.ToString("dd.MM.") – @e.Ende.ToString("dd.MM.yyyy") · @e.Antworten Antworten</span>
+            @if (!e.Eigene) { <span class="sc-pille">@e.Lehrkraft (freigegeben)</span> }
+            else if (e.FuerSchulleitungFreigegeben) { <span class="sc-pille">für die Schulleitung freigegeben</span> }</div>
+        @if (!e.Auswertbar)
+        {
+            <p class="sc-leise">Noch keine Auswertung (unter @e.Mindestgroesse Antworten).</p>
+        }
+        else
+        {
+            <table class="sc-tabelle">
+                @foreach (var w in e.Werte)
+                {
+                    <tr><td>@w.Aspekt.Anzeigetext()</td><td style="width:50%"><div class="sc-balken"><span style="width:@(Prozent(w.Mittelwert))%"></span></div></td>
+                        <td>@(w.Mittelwert?.ToString("0.0") ?? "–") von 4</td></tr>
+                }
+            </table>
+            @if (e.Wuensche.Count > 0)
+            {
+                <h3>Wünsche</h3>
+                <ul>@foreach (var w in e.Wuensche) { <li>@w</li> }</ul>
+            }
+        }
+        @if (e.Eigene)
+        {
+            <button type="button" class="sc-knopf leicht klein" @onclick="() => Freigabe(e)">@(e.FuerSchulleitungFreigegeben ? "Freigabe zurücknehmen …" : "Für die Schulleitung freigeben …")</button>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<(Guid Id, string Name)> klassen = [];
+    private IReadOnlyList<Feedbackergebnis> ergebnisse = [];
+    private Guid klasse;
+    private int tage = 7;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private static int Prozent(double? m) => m is { } x ? (int)Math.Round((x - 1) / 3 * 100) : 0;
+
+    private async Task Laden() => (klassen, ergebnisse) = await Arbeit.MitAsync(async sp =>
+    {
+        var d = sp.GetRequiredService<FeedbackDienst>();
+        return (await d.EigeneKlassenAsync(), await d.ErgebnisseAsync());
+    });
+
+    private async Task<bool> Starten()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FeedbackDienst>().StartenAsync(klasse, tage)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Freigabe(Feedbackergebnis e)
+    {
+        var frage = e.FuerSchulleitungFreigegeben ? "Soll die Schulleitung dieses Feedback nicht mehr sehen?" : "Soll die Schulleitung dieses Feedback sehen können?";
+        if (await Dialoge.BestaetigenAsync(frage, "Freigabe", e.FuerSchulleitungFreigegeben ? "Zurücknehmen" : "Freigeben"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<FeedbackDienst>().FreigebenAsync(e.Id, !e.FuerSchulleitungFreigegeben); return true; });
+            await Laden();
+        }
+    }
+}

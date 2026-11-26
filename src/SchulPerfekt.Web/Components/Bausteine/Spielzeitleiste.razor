@@ -1,0 +1,69 @@
+@* Spielzeitleiste (FK-14 „Bedienung“): nur im Schulungsbetrieb; lädt die Seite neu, wenn die Instanz gesprungen ist (neuer Weltstand). *@
+@implements IDisposable
+@inject SchulPerfekt.Web.Schulung.Schulungsoptionen Optionen
+@inject IServiceProvider Dienste
+@inject NavigationManager Nav
+
+@if (betrieb is not null && stand is not null)
+{
+    <div class="sc-spielzeit @(stand.Wartung ? "wartung" : stand.Tempo == 0 ? "angehalten" : "")" role="status" aria-live="polite">
+        <span class="sc-spielzeit-instanz">Schulung · Instanz @stand.Instanz</span>
+        <b>@Schulzeit.Lokal(stand.Spielzeit).ToString("dddd, dd.MM.yyyy · HH:mm")</b>
+        <span>@Tempotext(stand)</span>
+        @if (!stand.Drehbuch)
+        {
+            <span title="Szenen der Woche laufen nicht automatisch weiter">Drehbuch aus</span>
+        }
+        @if (!stand.TeilnehmerSteuern)
+        {
+            <span title="Die Kursleitung steuert die Spielzeit">Kursleitung steuert</span>
+        }
+        <a href="spielzeit">Spielzeit</a>
+    </div>
+}
+
+@code {
+    private SchulPerfekt.Web.Schulung.Schulungsbetrieb? betrieb;
+    private SchulPerfekt.Web.Schulung.Spielzeitstand? stand;
+    private long weltstand;
+    private Timer? takt;
+
+    public static string Tempotext(SchulPerfekt.Web.Schulung.Spielzeitstand s) => s.Wartung ? "Zeitsprung läuft …"
+        : s.Tempo == 0 ? "⏸ angehalten"
+        : s.Tempo == 1 ? "▶ läuft"
+        : s.Tempo < 1 ? $"▶ Zeitlupe ×{s.Tempo:0.##}" : $"⏩ Zeitraffer ×{s.Tempo:0.##}";
+
+    protected override void OnInitialized()
+    {
+        if (!Optionen.Aktiv)
+        {
+            return;
+        }
+
+        betrieb = Dienste.GetRequiredService<SchulPerfekt.Web.Schulung.Schulungsbetrieb>();
+        stand = betrieb.Stand;
+        weltstand = stand.Weltstand;
+    }
+
+    protected override void OnAfterRender(bool erstesMal)
+    {
+        if (erstesMal && betrieb is not null && RendererInfo.IsInteractive)
+        {
+            takt = new Timer(_ => InvokeAsync(Aktualisieren), null, 1000, 1000);
+        }
+    }
+
+    private void Aktualisieren()
+    {
+        stand = betrieb!.Stand;
+        if (stand.Weltstand != weltstand && !stand.Wartung)
+        {
+            Nav.NavigateTo(Nav.Uri, forceLoad: true);
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

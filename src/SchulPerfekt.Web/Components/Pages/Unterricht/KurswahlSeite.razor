@@ -1,0 +1,227 @@
+@page "/kurswahl"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Oberstufe
+@using SchulPerfekt.Domain.Oberstufe
+@using SchulPerfekt.Domain.Stundenplan
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Kurswahl Oberstufe – SchulPerfekt</PageTitle>
+<h1>Kurswahl in der Oberstufe</h1>
+<p class="sc-unter">Schülerinnen und Schüler wählen Fächer als Grund- oder Leistungskurs; die Belegprüfung nach dem Landesprofil (Quelle je Regel, ⚑ prüfen) zeigt sofort,
+    was noch fehlt. Stufenleitung und Beratung sehen den Stand der Stufe, bilden die Kurse über Schienen und planen die Klausuren.</p>
+
+@if (verfahren.Count == 0)
+{
+    <section class="sc-karte"><p class="sc-leise">Kein Kurswahlverfahren für Sie sichtbar.</p></section>
+}
+else
+{
+    <section class="sc-karte">
+        <table class="sc-tabelle">
+            <thead><tr><th>Verfahren</th><th>Stufe</th><th>wählende Gruppe</th><th>Wahl bis</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var v in verfahren)
+                {
+                    <tr>
+                        <td><b>@v.Titel</b> @if (v.Uebernommen) { <span class="sc-pille gut">Kurse gebildet</span> } else if (!v.Offen) { <span class="sc-pille">Wahl geschlossen</span> }</td>
+                        <td>@v.Stufe</td><td>@v.Stufengruppe</td><td>@v.WahlBis.ToString("dd.MM.yyyy")</td>
+                        <td><RadzenButton Text="@(v.Leitung ? $"Stand {v.Stufengruppe}" : "Mein Wahlbogen")" Size="ButtonSize.ExtraSmall" Variant="Variant.Outlined" Click="@(() => Oeffnen(v))" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+
+@if (bogen is not null)
+{
+    <section class="sc-karte">
+        <h2>Wahlbogen @bogen.Name – @bogen.Titel</h2>
+        <p class="sc-leise">Wahl für die @bogen.Stufe bis @bogen.WahlBis.ToString("dd.MM.yyyy") · @bogen.Wochenstunden Wochenstunden · Regeln: @bogen.Quelle</p>
+        <table class="sc-tabelle">
+            <thead><tr><th>Fach</th><th>Aufgabenfeld</th><th>Wahl</th><th>schriftlich</th></tr></thead>
+            <tbody>
+                @foreach (var z in bogen.Faecher)
+                {
+                    <tr>
+                        <td>@z.Name (@z.Kuerzel)</td><td>@z.Aufgabenfeld</td>
+                        <td>
+                            <select value="@(wahl.TryGetValue(z.FachId, out var w) ? w.Art : "")" @onchange="@(e => Setzen(z.FachId, (string)e.Value!))" aria-label="Wahl @z.Name" disabled="@(!darfWaehlen)">
+                                <option value="">–</option>
+                                <option value="GK">Grundkurs</option>
+                                @if (z.LkMoeglich) { <option value="LK">Leistungskurs</option> }
+                            </select>
+                        </td>
+                        <td>
+                            @if (wahl.TryGetValue(z.FachId, out var w2))
+                            {
+                                <input type="checkbox" checked="@(w2.Schriftlich || w2.Art == "LK")" disabled="@(w2.Art == "LK" || !darfWaehlen)"
+                                       @onchange="@(e => wahl[z.FachId] = w2 with { Schriftlich = (bool)e.Value! })" aria-label="schriftlich @z.Name" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (darfWaehlen) { <RadzenButton Text="Wahl speichern und prüfen" Click="Speichern" /> }
+        <h3>Belegprüfung</h3>
+        <ul class="sc-start-liste">
+            @foreach (var b in bogen.Befunde)
+            {
+                <li><span class="sc-pille @(b.Erfuellt ? "gut" : "warn")">@(b.Erfuellt ? "erfüllt" : "offen")</span><div>@b.Text <span class="sc-leise">· @b.Quelle</span></div></li>
+            }
+        </ul>
+    </section>
+}
+
+@if (stand is not null && aktiv is not null)
+{
+    <section class="sc-karte">
+        <h2>Stand der Stufe – @aktiv.Titel</h2>
+        <p>@stand.Count(s => s.Faecher > 0) von @stand.Count haben gewählt, @stand.Count(s => s.OffeneRegeln > 0) mit offenen Belegregeln.</p>
+        <table class="sc-tabelle">
+            <thead><tr><th>Name</th><th>Fächer</th><th>LK</th><th>Wochenstunden</th><th>offen</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in stand)
+                {
+                    <tr>
+                        <td>@s.Name</td><td>@s.Faecher</td><td>@s.Lk</td><td>@s.Wochenstunden</td>
+                        <td>@if (s.OffeneRegeln > 0) { <span class="sc-pille warn">@string.Join("; ", s.Offene)</span> } else { <span class="sc-pille gut">vollständig</span> }</td>
+                        <td><RadzenButton Text="Wahlbogen" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Bogen(aktiv.Id, s.PersonId))" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!aktiv.Uebernommen)
+        {
+            <div class="sc-zeile">
+                <RadzenButton Text="Kursbildung rechnen" Icon="calculate" Click="Kursbildung" />
+                @if (vorschau is { Kollisionen.Count: 0 }) { <RadzenButton Text="Kurse übernehmen" Variant="Variant.Outlined" Click="Uebernehmen" /> }
+            </div>
+        }
+        else
+        {
+            <h3>Klausurplan</h3>
+            <div class="sc-zeile">
+                <label>von <input type="date" @bind="klausurVon" aria-label="Klausuren von" /></label>
+                <label>bis <input type="date" @bind="klausurBis" aria-label="Klausuren bis" /></label>
+                <RadzenTextBox @bind-Value="klausurTitel" aria-label="Titel der Klausuren" />
+                <RadzenButton Text="Vorschlag rechnen" Click="Klausurplan" />
+                @if (termine is { Count: > 0 }) { <RadzenButton Text="Als Klausuren übernehmen" Variant="Variant.Outlined" Click="KlausurenUebernehmen" /> }
+            </div>
+            @if (termine is not null)
+            {
+                <table class="sc-tabelle">
+                    <thead><tr><th>Datum</th><th>Kurs</th><th>schreiben mit</th></tr></thead>
+                    <tbody>@foreach (var t in termine) { <tr><td>@t.Datum.ToString("ddd dd.MM.yyyy")</td><td>@t.Kurs</td><td>@t.Teilnehmer</td></tr> }</tbody>
+                </table>
+            }
+        }
+        @if (vorschau is not null)
+        {
+            <h3>Kursbildung (Vorschau)</h3>
+            @foreach (var b in vorschau.Befunde) { <p class="sc-info">@b</p> }
+            <table class="sc-tabelle">
+                <thead><tr><th>Kurs</th><th>Schiene</th><th>Teilnehmende</th></tr></thead>
+                <tbody>@foreach (var k in vorschau.Kurse.OrderBy(k => k.Schiene).ThenBy(k => k.Name)) { <tr><td>@k.Name</td><td>@k.Schiene</td><td>@k.Mitglieder</td></tr> }</tbody>
+            </table>
+        }
+    </section>
+}
+
+@code {
+    private sealed record Feld(string Art, bool Schriftlich);
+
+    private IReadOnlyList<Verfahrenszeile> verfahren = [];
+    private Verfahrenszeile? aktiv;
+    private Kurswahlansicht? bogen;
+    private Guid? bogenPerson;
+    private bool darfWaehlen;
+    private Dictionary<Guid, Feld> wahl = [];
+    private IReadOnlyList<Wahlstand>? stand;
+    private Kursvorschau? vorschau;
+    private IReadOnlyList<Klausurtermin>? termine;
+    private DateTime klausurVon = new(2027, 1, 11), klausurBis = new(2027, 1, 29);
+    private string klausurTitel = "Klausur";
+
+    protected override async Task OnInitializedAsync() =>
+        verfahren = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().VerfahrenAsync()) ?? [];
+
+    private async Task Oeffnen(Verfahrenszeile v)
+    {
+        (aktiv, bogen, stand, vorschau, termine) = (v, null, null, null, null);
+        if (v.Leitung)
+        {
+            stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().StandAsync(v.Id));
+        }
+        else
+        {
+            await Bogen(v.Id, null);
+        }
+    }
+
+    private async Task Bogen(Guid verfahrenId, Guid? person)
+    {
+        bogenPerson = person;
+        bogen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().AnsichtAsync(verfahrenId, person));
+        darfWaehlen = bogen is not null && (bogen.Offen || person is not null) && aktiv?.Uebernommen != true;
+        wahl = bogen?.Faecher.Where(f => f.Gewaehlt is not null).ToDictionary(f => f.FachId, f => new Feld(f.Gewaehlt!.Value.ToString(), f.Schriftlich)) ?? [];
+    }
+
+    private void Setzen(Guid fach, string art)
+    {
+        if (art == "")
+        {
+            wahl.Remove(fach);
+        }
+        else
+        {
+            wahl[fach] = new Feld(art, art == "LK" || (wahl.TryGetValue(fach, out var w) && w.Schriftlich));
+        }
+    }
+
+    private async Task Speichern()
+    {
+        var liste = wahl.Select(w => (w.Key, Enum.Parse<Kursart>(w.Value.Art), w.Value.Schriftlich)).ToList();
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().WaehlenAsync(bogen!.VerfahrenId, liste, bogenPerson)) is { } befunde)
+        {
+            Arbeit.Erfolg(befunde.All(b => b.Erfuellt) ? "Gespeichert – alle Belegregeln erfüllt" : $"Gespeichert – {befunde.Count(b => !b.Erfuellt)} Regel(n) noch offen");
+            await Bogen(bogen!.VerfahrenId, bogenPerson);
+            if (aktiv?.Leitung == true)
+            {
+                stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().StandAsync(aktiv.Id));
+            }
+        }
+    }
+
+    private async Task Kursbildung() => vorschau = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().KursbildungAsync(aktiv!.Id));
+
+    private async Task Uebernehmen()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (int?)await sp.GetRequiredService<OberstufeDienst>().UebernehmenAsync(aktiv!.Id)) is { } n)
+        {
+            Arbeit.Erfolg($"{n} Kurse als Lerngruppen angelegt");
+            verfahren = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().VerfahrenAsync()) ?? [];
+            aktiv = verfahren.First(v => v.Id == aktiv!.Id);
+        }
+    }
+
+    private async Task Klausurplan()
+    {
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<OberstufeDienst>().KlausurplanAsync(aktiv!.Id, DateOnly.FromDateTime(klausurVon), DateOnly.FromDateTime(klausurBis)));
+        termine = e.Termine;
+        if (e.Befunde is { Count: > 0 } b)
+        {
+            Arbeit.Erfolg(b[0]);
+        }
+    }
+
+    private async Task KlausurenUebernehmen()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (int?)await sp.GetRequiredService<OberstufeDienst>().KlausurplanUebernehmenAsync(aktiv!.Id, DateOnly.FromDateTime(klausurVon),
+                DateOnly.FromDateTime(klausurBis), klausurTitel)) is { } n)
+        {
+            Arbeit.Erfolg($"{n} Klausuren eingetragen");
+        }
+    }
+}

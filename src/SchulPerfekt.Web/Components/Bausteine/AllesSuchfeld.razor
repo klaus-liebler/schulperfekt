@@ -1,0 +1,103 @@
+@*
+    Alles-Suche in der Kopfzeile (FA-3231, nach VibeVHS „GlobaleSuche“): Personen, Klassen, Räume, Schlüssel, Mängel und Funktionen über ein Feld,
+    fehlertolerant. Es erscheint nur, was die angemeldete Person lesen darf. Tastatur: Strg+K oder / springt hinein, Pfeile wählen, Eingabe öffnet.
+*@
+@using SchulPerfekt.Application.Bedienhilfen
+@implements IDisposable
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+
+<div class="sc-allessuche" @onfocusout="ZuklappenSpaeter" role="search">
+    <input id="alles-suche" type="search" @bind="text" @bind:event="oninput" @bind:after="SuchenVerzoegert" @onkeydown="Taste" autocomplete="off"
+           placeholder="Alles suchen: Person, Klasse, Raum, Schlüssel, Funktion …" aria-label="Alles suchen" role="combobox" aria-keyshortcuts="Control+K /"
+           aria-expanded="@(offen ? "true" : "false")" aria-controls="alles-suche-liste" />
+    <span class="sc-kuerzel" aria-hidden="true"><kbd>Strg</kbd>+<kbd>K</kbd></span>
+    @if (offen && !string.IsNullOrWhiteSpace(text))
+    {
+        <div class="sc-auswahl-liste" id="alles-suche-liste" role="listbox">
+            @if (liste.Count == 0)
+            {
+                <div class="sc-leise sc-auswahl-leer">@(fertig ? "Nichts gefunden, auf das Sie Zugriff haben." : "Suche …")</div>
+            }
+            @foreach (var gruppe in liste.Select((t, i) => (t, i)).GroupBy(x => x.t.Gruppe))
+            {
+                <div class="sc-gruppe-titel">@gruppe.Key@(anzahl.GetValueOrDefault(gruppe.Key) is var n && n > gruppe.Count() ? $" · {gruppe.Count()} von {n}" : "")</div>
+                @foreach (var (t, i) in gruppe)
+                {
+                    <a href="@t.Ziel" role="option" class="@(i == markiert ? "markiert" : "")" aria-selected="@(i == markiert ? "true" : "false")"
+                       @onmousedown="() => Oeffnen(t)" @onmousedown:preventDefault>
+                        <span>@t.Titel</span><small>@t.Zusatz</small>
+                    </a>
+                }
+            }
+            <div class="sc-hinweiszeile">Gezeigt wird nur, was Sie lesen dürfen. Tippfehler und Umlaute sind egal.</div>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Seiten aus der Navigation, die die Person öffnen darf (Titel, Ziel).</summary>
+    [Parameter] public IReadOnlyList<(string Titel, string Ziel)> Funktionen { get; set; } = [];
+
+    private string text = "";
+    private bool offen, fertig;
+    private int markiert;
+    private List<Suchtreffer> liste = [];
+    private IReadOnlyDictionary<string, int> anzahl = new Dictionary<string, int>();
+    private CancellationTokenSource? verzoegerung;
+
+    private async Task SuchenVerzoegert()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung = new CancellationTokenSource();
+        var token = verzoegerung.Token;
+        fertig = false;
+        offen = true;
+        try
+        {
+            await Task.Delay(250, token);
+            var eingabe = text;
+            var funktionen = SchulPerfekt.Fachregeln.Unscharf.Ordnen(eingabe, Funktionen, f => f.Titel, 5)
+                .Select(f => new Suchtreffer("Funktionen", f.Titel, null, f.Ziel, SchulPerfekt.Fachregeln.Unscharf.Bewertung(eingabe, f.Titel))).ToList();
+            var ergebnis = await Arbeit.MitAsync(sp => sp.GetRequiredService<Allessuche>().SuchenAsync(eingabe, abbruch: token));
+            liste = [.. funktionen, .. ergebnis.Treffer];
+            anzahl = ergebnis.Anzahl;
+            markiert = 0;
+            fertig = true;
+        }
+        catch (OperationCanceledException)
+        {
+            // es wird noch getippt
+        }
+    }
+
+    private void Taste(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown": markiert = Math.Min(markiert + 1, liste.Count - 1); offen = true; break;
+            case "ArrowUp": markiert = Math.Max(markiert - 1, 0); break;
+            case "Escape": offen = false; break;
+            case "Enter" when liste.Count > 0: Oeffnen(liste[Math.Clamp(markiert, 0, liste.Count - 1)]); break;
+        }
+    }
+
+    private void Oeffnen(Suchtreffer t)
+    {
+        offen = false;
+        text = "";
+        Nav.NavigateTo(t.Ziel);
+    }
+
+    private async Task ZuklappenSpaeter()
+    {
+        await Task.Delay(200);
+        offen = false;
+    }
+
+    public void Dispose()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung?.Dispose();
+    }
+}

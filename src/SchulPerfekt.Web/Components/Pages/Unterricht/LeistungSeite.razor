@@ -1,0 +1,227 @@
+@page "/leistung"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Leistung
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Leistung
+@using SchulPerfekt.Fachregeln
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Noten und Kompetenzen – SchulPerfekt</PageTitle>
+<h1>Noten und Kompetenzen</h1>
+<p class="sc-unter">Leistungsnachweise mit Regelprüfung, Notenbuch mit gewichtetem Schnitt und Vorschlag (die Lehrkraft entscheidet), Kompetenzraster nach den
+    Bereichen des Lehrplans – Grundlage für Berichts- und Notenzeugnisse.</p>
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <RadzenDropDown TValue="Guid" Value="@klasse" ValueChanged="@(async (Guid k) => { klasse = k; await FaecherLaden(); })" Data="@klassen" TextProperty="Name" ValueProperty="Id"
+                        Placeholder="Klasse" aria-label="Klasse" />
+        <RadzenDropDown TValue="Guid?" Value="@fach" ValueChanged="@(async (Guid? f) => { fach = f; await Laden(); })" Data="@faecherAuswahl" TextProperty="Text" ValueProperty="Wert"
+                        Placeholder="Fach" aria-label="Fach" AllowClear="false" />
+        <RadzenSelectBar TValue="int" @bind-Value="ansicht" Size="ButtonSize.Small">
+            <Items>
+                <RadzenSelectBarItem Text="Notenbuch" Value="0" Disabled="@(fach is null)" />
+                <RadzenSelectBarItem Text="Kompetenzraster" Value="1" />
+            </Items>
+        </RadzenSelectBar>
+    </div>
+</section>
+
+@if (ansicht == 0 && buch is not null)
+{
+    <section class="sc-karte">
+        <h2>Notenbuch @buch.Fach, @buch.Halbjahr. Halbjahr</h2>
+        <table class="sc-tabelle">
+            <thead>
+                <tr><th>Kind</th>
+                    @foreach (var n in buch.Nachweise)
+                    {
+                        <th title="@($"{n.Art.Anzeigetext()}, Gewicht {n.Gewicht}")"><a href="" @onclick="@(() => Waehlen(n))" @onclick:preventDefault>@n.Titel<br /><span class="sc-leise">@n.Datum.ToString("dd.MM.")</span></a></th>
+                    }
+                    <th>Schnitt</th><th>Vorschlag</th></tr>
+            </thead>
+            @foreach (var z in buch.Zeilen)
+            {
+                <tr>
+                    <td>@z.Name</td>
+                    @foreach (var n in buch.Nachweise)
+                    {
+                        <td>@(z.Noten.TryGetValue(n.Id, out var x) && x.Note is { } note ? (buch.Punkte ? $"{Notenpunkte.Punkte(note, x.Tendenz)} P." : Noten.Kurz(note, x.Tendenz)) : "–")</td>
+                    }
+                    <td>@z.Schnitt?.ToString("0.00")</td>
+                    <td>@if (z.Vorschlag is { } v) { <span class="sc-pille">@v</span> }</td>
+                </tr>
+            }
+        </table>
+    </section>
+
+    @if (gewaehlt is { } g)
+    {
+        <section class="sc-karte">
+            <h2>Noten eintragen: @g.Titel (@g.Datum.ToString("dd.MM.yyyy"))</h2>
+            <table class="sc-tabelle">
+                @foreach (var z in buch.Zeilen)
+                {
+                    <tr>
+                        <td>@z.Name</td>
+                        @if (buch.Punkte)
+                        {
+                            <td><RadzenNumeric TValue="int?" Value="@(eingabe[z.PersonId].Note is { } pn ? Notenpunkte.Punkte(pn, eingabe[z.PersonId].Tendenz) : null)"
+                                               ValueChanged="@(v => Punkte(z.PersonId, v))" Min="0" Max="15" Style="width:80px" aria-label="@($"Punkte {z.Name}")" /></td>
+                            <td class="sc-leise">@(eingabe[z.PersonId].Note is { } en ? $"entspricht {Noten.Kurz(en, eingabe[z.PersonId].Tendenz)}" : "")</td>
+                        }
+                        else
+                        {
+                        <td><RadzenNumeric TValue="int?" Value="@eingabe[z.PersonId].Note" ValueChanged="@(v => eingabe[z.PersonId] = eingabe[z.PersonId] with { Note = v })"
+                                           Min="1" Max="6" Style="width:80px" aria-label="@($"Note {z.Name}")" /></td>
+                        <td><RadzenSelectBar TValue="int" Value="@eingabe[z.PersonId].Tendenz" ValueChanged="@(v => eingabe[z.PersonId] = eingabe[z.PersonId] with { Tendenz = v })" Size="ButtonSize.ExtraSmall">
+                            <Items><RadzenSelectBarItem Text="+" Value="1" /><RadzenSelectBarItem Text="·" Value="0" /><RadzenSelectBarItem Text="−" Value="-1" /></Items>
+                        </RadzenSelectBar></td>
+                        }
+                    </tr>
+                }
+            </table>
+            <RadzenTextBox @bind-Value="grund" Placeholder="Grund (nur bei Korrektur nötig)" Style="width:100%" aria-label="Grund der Korrektur" />
+            <RadzenButton Text="Noten speichern" Icon="save" Click="Speichern" />
+        </section>
+    }
+
+    <Anlegen Objekt="Leistungsnachweis" Ok="Anlegen" Geoeffnet="Pruefen"
+             Grund="@(string.IsNullOrWhiteSpace(titel) ? "Bitte einen Titel eintragen." : pruefung is { Erlaubt: false } p ? p.Erklaerung : null)"
+             Hinweis="Grenzen je Tag und Woche (Landesprofil) prüft SchulPerfekt beim Wählen des Datums.">
+        <RadzenDropDown TValue="Leistungsnachweisart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+        <RadzenTextBox @bind-Value="titel" Placeholder="Titel, z. B. 3. Klassenarbeit" aria-label="Titel" />
+        <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="datum" DateFormat="dd.MM.yyyy" aria-label="Datum" Change="@(_ => Pruefen())" />
+            <label for="gewicht">Gewicht</label><RadzenNumeric TValue="int" @bind-Value="gewicht" Name="gewicht" Min="1" Max="10" Style="width:80px" /></div>
+        @if (pruefung is { Erlaubt: false } sperre) { <p class="sc-hinweis">@sperre.Erklaerung</p> }
+    </Anlegen>
+}
+
+@if (ansicht == 1 && raster is not null)
+{
+    <section class="sc-karte">
+        <h2>Kompetenzraster @raster.Fach, @raster.Halbjahr. Halbjahr</h2>
+        <p class="sc-leise">Einschätzung je Bereich; daraus schlägt das Zeugnis Textbausteine vor.</p>
+        <table class="sc-tabelle">
+            <thead><tr><th>Kind</th>@foreach (var b in raster.Bereiche) { <th>@b</th> }</tr></thead>
+            @foreach (var z in raster.Zeilen)
+            {
+                <tr>
+                    <td>@z.Name</td>
+                    @foreach (var b in raster.Bereiche)
+                    {
+                        var wert = z.Stufen.TryGetValue(b, out var s) ? s.Stufe : (Kompetenzstufe?)null;
+                        <td><RadzenDropDown TValue="Kompetenzstufe?" Value="@wert" Data="@Stufen" TextProperty="Text" ValueProperty="Wert" Placeholder="–"
+                                            ValueChanged="@(v => Setzen(z.PersonId, b, v))" aria-label="@($"{z.Name}, {b}")" Style="min-width:150px" /></td>
+                    }
+                </tr>
+            }
+        </table>
+    </section>
+}
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Leistungsnachweisart>> Arten = Anzeige.Liste<Leistungsnachweisart>();
+    private static readonly IReadOnlyList<Auswahl<Kompetenzstufe?>> Stufen = Anzeige.Liste<Kompetenzstufe>().Select(a => new Auswahl<Kompetenzstufe?>(a.Wert, a.Text)).ToList();
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private List<Auswahl<Guid?>> faecherAuswahl = [];
+    private Guid klasse;
+    private Guid? fach;
+    private int ansicht;
+    private Notenbuch? buch;
+    private Kompetenzraster? raster;
+    private Leistungsnachweis? gewaehlt;
+    private readonly Dictionary<Guid, Notenangabe> eingabe = [];
+    private Leistungsnachweisart art = Leistungsnachweisart.Klassenarbeit;
+    private string titel = "", grund = "";
+    private DateTime datum = Spieluhr.Heute.AddDays(7);
+    private int gewicht = 2;
+    private Freigabe? pruefung;
+
+    private DateOnly Heute => Spieluhr.HeuteDatum;
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+    }
+
+    private async Task FaecherLaden()
+    {
+        var f = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().FaecherAsync(klasse, Heute)) ?? [];
+        faecherAuswahl = [.. f.Select(x => new Auswahl<Guid?>(x.Id, x.Name)), new Auswahl<Guid?>(null, LeistungDienst.Verhalten)];
+        fach = f.FirstOrDefault().Id is var erstes && erstes != Guid.Empty ? erstes : null;
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        gewaehlt = null;
+        buch = fach is { } f ? await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().NotenbuchAsync(klasse, f, Heute)) : null;
+        raster = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().RasterAsync(klasse, fach, Heute));
+        if (fach is null)
+        {
+            ansicht = 1;
+        }
+
+        await Pruefen();
+    }
+
+    private async Task Pruefen() =>
+        pruefung = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().PruefenAsync(klasse, DateOnly.FromDateTime(datum), art)) is { Erlaubt: false } p ? p : null;
+
+    private void Waehlen(Leistungsnachweis n)
+    {
+        gewaehlt = n;
+        eingabe.Clear();
+        foreach (var z in buch!.Zeilen)
+        {
+            eingabe[z.PersonId] = z.Noten.TryGetValue(n.Id, out var x) ? new Notenangabe(z.PersonId, x.Note, x.Tendenz) : new Notenangabe(z.PersonId, null);
+        }
+    }
+
+    private async Task Speichern()
+    {
+        var n = await Arbeit.VersuchenAsync(async sp => (int?)await sp.GetRequiredService<LeistungDienst>().BewertenAsync(gewaehlt!.Id, eingabe.Values.Where(e => e.Note is not null).ToList(),
+            string.IsNullOrWhiteSpace(grund) ? null : grund));
+        if (n is not null)
+        {
+            Arbeit.Erfolg($"{n} Noten gespeichert");
+            grund = "";
+            await Laden();
+        }
+    }
+
+    private async Task<bool> Anlegen()
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().AnlegenAsync(klasse, fach!.Value, DateOnly.FromDateTime(datum), art, titel, gewicht)) is { } n)
+        {
+            Arbeit.Erfolg($"{n.Titel} angelegt");
+            titel = "";
+            await Laden();
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task Setzen(Guid person, string bereich, Kompetenzstufe? stufe)
+    {
+        if (stufe is { } s)
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<LeistungDienst>().SetzenAsync(klasse, person, fach, bereich, s, null, Heute); return true; });
+            raster = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().RasterAsync(klasse, fach, Heute));
+        }
+    }
+
+    /// <summary>Oberstufe: Punkte 0–15 eingeben, gespeichert wird Note mit Tendenz (eine Speicherung, zwei Darstellungen).</summary>
+    private void Punkte(Guid person, int? punkte)
+    {
+        if (punkte is not { } p)
+        {
+            eingabe[person] = eingabe[person] with { Note = null, Tendenz = 0 };
+            return;
+        }
+
+        var (note, tendenz) = Notenpunkte.AusPunkten(p);
+        eingabe[person] = eingabe[person] with { Note = note, Tendenz = tendenz };
+    }
+}

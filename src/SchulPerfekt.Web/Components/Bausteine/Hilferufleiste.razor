@@ -1,0 +1,70 @@
+@*
+    Offene Hilferufe (FK-16, FA-1224): rote Leiste oben für alle Gerufenen und für die auslösende Person – „Ich komme“ übernimmt, alle sehen wer.
+    Prüft alle fünf Sekunden (Realzeit); still, solange nichts offen ist.
+*@
+@using SchulPerfekt.Application.Notfall
+@using SchulPerfekt.Domain.Notfall
+@implements IDisposable
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+@foreach (var h in rufe)
+{
+    <div class="sc-hilferuf" role="alert">
+        <b>@(h.Art == Hilferufart.MedizinischerNotfall ? "🚑 Medizinischer Notfall" : "🆘 Unterstützung gebraucht") – @h.Ort</b>
+        @if (h.Anlass is { } a) { <span>@a</span> }
+        <span class="sc-hilferuf-wer">gerufen @Schulzeit.Lokal(h.AusgeloestUm).ToString("HH:mm") von @h.AusgeloestVon ·
+            @(h.UebernommenVon is { } u ? $"{u} kommt" : "noch niemand unterwegs")</span>
+        @if (h.IchBinEmpfaenger && h.UebernommenVon is null)
+        {
+            <button type="button" class="sc-knopf" @onclick="() => Uebernehmen(h.Id)">Ich komme</button>
+        }
+        <button type="button" class="sc-knopf leicht klein" @onclick="() => Erledigt(h)">Erledigt …</button>
+    </div>
+}
+
+@code {
+    [Inject] private DialogService Dialoge { get; set; } = default!;
+
+    private IReadOnlyList<Hilferufzeile> rufe = [];
+    private Timer? takt;
+
+    protected override async Task OnInitializedAsync() => await LadenAsync();
+
+    protected override void OnAfterRender(bool erstesMal)
+    {
+        if (erstesMal && RendererInfo.IsInteractive)
+        {
+            takt = new Timer(_ => InvokeAsync(async () => { await LadenAsync(); StateHasChanged(); }), null, 5000, 5000);
+        }
+    }
+
+    private async Task LadenAsync()
+    {
+        try
+        {
+            rufe = await Arbeit.MitAsync(sp => sp.GetRequiredService<HilferufDienst>().OffeneAsync());
+        }
+        catch (Exception)
+        {
+            // Leiste darf nie stören (z. B. während eines Zeitsprungs im Schulungsbetrieb)
+            rufe = [];
+        }
+    }
+
+    private async Task Uebernehmen(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<HilferufDienst>().UebernehmenAsync(id); return true; });
+        await LadenAsync();
+    }
+
+    private async Task Erledigt(Hilferufzeile h)
+    {
+        if (await Dialoge.BestaetigenAsync($"Ist die Lage „{h.Art.Anzeigetext()} – {h.Ort}“ erledigt? Die Leiste verschwindet dann bei allen.", "Hilferuf erledigt?", "Erledigt"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<HilferufDienst>().ErledigtAsync(h.Id); return true; });
+            await LadenAsync();
+        }
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

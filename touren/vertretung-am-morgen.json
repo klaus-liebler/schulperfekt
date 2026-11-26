@@ -1,0 +1,28 @@
+{
+  "id": "vertretung-am-morgen",
+  "titel": "Vertretung am Morgen",
+  "rollen": [
+    "Vertretungsplanung",
+    "Schulleitung"
+  ],
+  "minuten": 3,
+  "start": "vertretung",
+  "pfad": 5,
+  "schritte": [
+    {
+      "ziel": "Offene Fälle",
+      "text": "Sobald jemand krank gemeldet ist, erscheinen hier die offenen Stunden.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Abwesenheiten",
+      "text": "Die Art der Abwesenheit sehen nur Sie und die Schulleitung (F7).",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Vertretungsplan (freigegeben)",
+      "text": "Nach „Vorschlag erzeugen“ und „Freigeben“ steht hier der Plan; alle Anzeigen aktualisieren sich sofort.",
+      "weiter": "weiter"
+    }
+  ]
+}

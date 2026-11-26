@@ -1,0 +1,28 @@
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+@* Offene Zahlungen der eigenen Kinder (Modul 16); Beträge anderer Familien sieht hier niemand *@
+@foreach (var z in posten)
+{
+    <div class="karte">
+        <div class="zeile"><span class="pille @(z.Status is "bezahlt" or "befreit" ? "gut" : "warn")">@z.Status</span><b>@z.Zweck</b></div>
+        <span>@z.Kind: @z.Soll.ToString("0.00") € @(z.Bezahlt > 0 ? $"(bezahlt {z.Bezahlt:0.00} €)" : "")</span>
+        <span class="leise">@z.Begruendung · bis @z.Frist.ToString("dd.MM.yyyy")</span>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Zahlungsposten> posten = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            posten = await Api.HolenAsync<List<Zahlungsposten>>("zahlungen");
+        }
+        catch (Exception e) when (e is HttpRequestException or Ablehnung)
+        {
+            posten = [];
+        }
+    }
+}

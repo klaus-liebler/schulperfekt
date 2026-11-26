@@ -1,0 +1,133 @@
+@page "/signatur"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Dokumente
+@using SchulPerfekt.Domain.Dokumente
+@using SchulPerfekt.Web.Sicherheit
+@inject Arbeitsbereich Arbeit
+@inject IJSRuntime Js
+@inject DialogService Dialoge
+
+<PageTitle>Signatur – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Signaturzertifikat</h1>
+        <p class="sc-unter">Alles, was die Schule verlässt, wird signiert (FA-2107). Ihr Schlüssel entsteht in diesem Browser und verlässt ihn nie; SchulPerfekt speichert nur das Zertifikat.
+            Je Gerät und Browser gibt es ein eigenes Zertifikat. Keine qualifizierte elektronische Signatur und kein Ersatz der Schriftform (FA-2113).</p>
+    </div>
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte" style="max-width:760px">
+    <h2>Dieses Gerät</h2>
+    @if (aufDiesemGeraet is { } z)
+    {
+        <p class="sc-info">Auf diesem Gerät ist ein Signaturschlüssel eingerichtet (Zertifikat @Pseudonym.Kurz(z)).</p>
+        <RadzenButton Text="Probesignatur ausführen" Icon="draw" Click="Probe" IsBusy="@laeuft" />
+    }
+    else
+    {
+        <label>Bezeichnung des Geräts</label>
+        <RadzenTextBox @bind-Value="geraet" Style="width:320px" />
+        <BegruendeterButton Text="Zertifikat für dieses Gerät erzeugen" Click="Erzeugen" Freigabe="@darf" IsBusy="@laeuft" />
+    }
+</section>
+<section class="sc-karte" style="max-width:760px">
+    <h2>Meine Zertifikate</h2>
+    @if (eigene.Count == 0)
+    {
+        <p class="sc-leise">Noch keine Zertifikate.</p>
+    }
+    <table class="sc-tabelle">
+        @foreach (var e in eigene)
+        {
+            <tr>
+                <td>@e.Geraetebezeichnung</td>
+                <td>gültig bis @Schulzeit.Lokal(e.GueltigBis).ToString("dd.MM.yyyy")</td>
+                <td>@(e.Id == aufDiesemGeraet ? "dieses Gerät" : "")</td>
+                <td><RadzenButton Text="Sperren …" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Sperren(e.Id, e.Geraetebezeichnung))" /></td>
+            </tr>
+        }
+    </table>
+    <p class="sc-leise">Gerät verloren oder Browserdaten gelöscht? Zertifikat sperren und neu erzeugen. Bereits signierte Dokumente bleiben gültig (FK-09 R15).</p>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "probe")] public string? ProbeAnfrage { get; set; }
+    private Guid? aufDiesemGeraet;
+    private string geraet = "Schulrechner";
+    private Freigabe? darf;
+    private IReadOnlyList<Nutzerzertifikat> eigene = [];
+    private NaechsteSchritte? folge;
+    private bool laeuft;
+    private Guid personId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        personId = Anspruch.Wert(await Arbeit.NutzerAsync(), Anspruch.PersonId) ?? Guid.Empty;
+        darf = await Arbeit.MitAsync<Signaturdienst, Freigabe>(s => s.DarfBeantragenAsync());
+        darf = darf.Erlaubt ? null : darf;
+        eigene = await Arbeit.MitAsync<Signaturdienst, IReadOnlyList<Nutzerzertifikat>>(s => s.EigeneAsync());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erstes)
+    {
+        if (erstes)
+        {
+            var id = await Js.InvokeAsync<string?>("scSignatur.vorhanden", personId.ToString());
+            aufDiesemGeraet = Guid.TryParse(id, out var g) && eigene.Any(e => e.Id == g) ? g : null;
+            StateHasChanged();
+        }
+    }
+
+    private sealed record Antrag(string Spki, string Nachweis);
+
+    private sealed record Signiert(string ZertifikatId, string Signatur);
+
+    private async Task Erzeugen()
+    {
+        laeuft = true;
+        var herausforderung = Signaturdienst.Herausforderung(personId, DateOnly.FromDateTime(Schulzeit.Lokal(Spieluhr.JetztUtc)));
+        var antrag = await Js.InvokeAsync<Antrag>("scSignatur.erzeugen", personId.ToString(), herausforderung);
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Signaturdienst>().AusstellenAsync(Convert.FromBase64String(antrag.Spki), Convert.FromBase64String(antrag.Nachweis), geraet));
+        if (e is not null)
+        {
+            await Js.InvokeVoidAsync("scSignatur.zertifikatMerken", personId.ToString(), e.Wert.Id.ToString());
+            aufDiesemGeraet = e.Wert.Id;
+            folge = e.Folgeschritte;
+            eigene = await Arbeit.MitAsync<Signaturdienst, IReadOnlyList<Nutzerzertifikat>>(s => s.EigeneAsync());
+        }
+
+        laeuft = false;
+    }
+
+    private async Task Probe()
+    {
+        laeuft = true;
+        var (dok, pruefwert) = await Arbeit.MitAsync(sp => sp.GetRequiredService<Signaturdienst>().ProbeVorbereitenAsync(sp.GetRequiredService<Dokumentdienst>()));
+        var sig = await Js.InvokeAsync<Signiert?>("scSignatur.signieren", personId.ToString(), pruefwert);
+        if (sig is not null)
+        {
+            folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Signaturdienst>().DokumentSignierenAsync(dok, Guid.Parse(sig.ZertifikatId),
+                Convert.FromBase64String(sig.Signatur), "Probesignatur"));
+        }
+
+        laeuft = false;
+    }
+
+    private async Task Sperren(Guid id, string geraet)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Das Zertifikat auf „{geraet}“ wird gesperrt. Damit lässt sich dort nicht mehr signieren; bereits signierte Dokumente bleiben gültig. Das lässt sich nicht rückgängig machen.",
+                "Zertifikat sperren?", "Sperren"))
+        {
+            return;
+        }
+
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Signaturdienst>().SperrenAsync(id, "vom Nutzer gesperrt"));
+        if (id == aufDiesemGeraet)
+        {
+            await Js.InvokeVoidAsync("scSignatur.vergessen", personId.ToString());
+            aufDiesemGeraet = null;
+        }
+
+        eigene = await Arbeit.MitAsync<Signaturdienst, IReadOnlyList<Nutzerzertifikat>>(s => s.EigeneAsync());
+    }
+}

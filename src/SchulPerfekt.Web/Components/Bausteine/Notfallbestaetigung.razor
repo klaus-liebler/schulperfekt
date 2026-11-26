@@ -1,0 +1,45 @@
+@*
+    Letzte Sicherheitsabfrage vor Notfällen mit automatischen Folgen (FK-16 R5, FA-3234): ganzer Bildschirm, roter Hintergrund, große Schaltfläche
+    „Ja“, kleine „Nein“. Escape heißt Nein; nichts ist vorausgewählt, damit Eingabe nicht versehentlich auslöst.
+*@
+@if (Offen)
+{
+    <div class="sc-notfallfrage" role="alertdialog" aria-modal="true" aria-labelledby="notfallfrage-titel" @onkeydown="Taste" tabindex="-1" @ref="flaeche">
+        <div class="sc-notfallfrage-inhalt">
+            <h1 id="notfallfrage-titel">@Frage</h1>
+            <p>@Folgen</p>
+            <button type="button" class="sc-notfallfrage-ja" @onclick="() => Antwort.InvokeAsync(true)">@JaText</button>
+            <button type="button" class="sc-notfallfrage-nein" @onclick="() => Antwort.InvokeAsync(false)">Nein, abbrechen <kbd>Esc</kbd></button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Offen { get; set; }
+    [Parameter] public string Frage { get; set; } = "Wirklich auslösen?";
+    /// <summary>Was automatisch passiert, wenn „Ja“ gewählt wird.</summary>
+    [Parameter] public string Folgen { get; set; } = "";
+    [Parameter] public string JaText { get; set; } = "Ja, auslösen";
+    [Parameter] public EventCallback<bool> Antwort { get; set; }
+
+    private ElementReference flaeche;
+    private bool warOffen;
+
+    protected override async Task OnAfterRenderAsync(bool erstesMal)
+    {
+        if (Offen && !warOffen)
+        {
+            await flaeche.FocusAsync();
+        }
+
+        warOffen = Offen;
+    }
+
+    private async Task Taste(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            await Antwort.InvokeAsync(false);
+        }
+    }
+}

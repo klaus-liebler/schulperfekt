@@ -1,0 +1,91 @@
+@page "/klassenbuch"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Klassenbuch
+@using SchulPerfekt.Application.Stundenplan
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Klassenbuch – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Klassenbuch</h1>
+        <p class="sc-unter">Die Lehrkraft erfasst nur, ob jemand da ist; warum jemand fehlt, kommt aus Krankmeldung, Beurlaubung oder Fahrt (F2). Fehlzeiten werden zur Laufzeit berechnet.</p>
+    </div>
+    <div class="sc-zeile">
+        <a href="klassenbuch/entschuldigungen">Entschuldigungen</a>
+        <a href="app/">Lehrkräfte-App (offline)</a>
+    </div>
+</div>
+@if (jetzt is { } j)
+{
+    <section class="sc-karte">
+        <h2>Jetzt: @j.Stunde. Stunde @j.Lerngruppentext @j.Fach (@j.Beginn.ToString("HH:mm"))</h2>
+        <RadzenButton Text="Anwesenheit erfassen" Icon="how_to_reg" Click="@(() => Nav.NavigateTo($"klassenbuch/stunde/{j.StundeninstanzId}?tag={j.Datum:yyyy-MM-dd}"))" />
+    </section>
+}
+<section class="sc-karte">
+    <h2>Meine Stunden heute</h2>
+    <Wochenplan Stunden="heute" Verweis="true" LeerText="Heute keine eigenen Stunden." />
+</section>
+@if (ohne.Count > 0)
+{
+    <section class="sc-karte">
+        <h2>Stunden ohne Anwesenheit (letzte Tage) <span class="sc-zaehler">@ohne.Count</span></h2>
+        <Wochenplan Stunden="ohne" Verweis="true" />
+    </section>
+}
+@if (klassen.Count > 0)
+{
+    <section class="sc-karte">
+        <h2>Klassenbuchkontrolle (Woche ab @woche.ToString("dd.MM."))</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Klasse</th><th>Stunden</th><th>ohne Eintrag</th><th>ohne Anwesenheit</th><th></th></tr></thead>
+            @foreach (var k in kontrolle)
+            {
+                <tr><td>@k.Name</td><td>@k.Stunden</td><td>@k.OhneEintrag</td><td>@k.OhneAnwesenheit</td>
+                    <td>@if (k.Abgezeichnet) { <span class="sc-pille gut">abgezeichnet</span> } else { <RadzenButton Text="Abzeichnen" Size="ButtonSize.Small" Click="@(() => Abzeichnen(k.Id))" /> }</td></tr>
+            }
+        </table>
+    </section>
+}
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+    private Planstunde? jetzt;
+    private IReadOnlyList<Planstunde> heute = [], ohne = [];
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private List<(Guid Id, string Name, int Stunden, int OhneEintrag, int OhneAnwesenheit, bool Abgezeichnet)> kontrolle = [];
+    private DateOnly woche;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        await Arbeit.MitAsync(async sp =>
+        {
+            var a = sp.GetRequiredService<Ausfuehrung>();
+            var kb = sp.GetRequiredService<KlassenbuchDienst>();
+            jetzt = await kb.JetztAsync();
+            heute = await sp.GetRequiredService<StundenplanDienst>().PersoenlichAsync(a.Person, a.Heute);
+            ohne = await kb.OhneAnwesenheitAsync();
+            var rollen = await sp.GetRequiredService<SchulPerfekt.Application.Rechte.Rechtepruefer>().EigeneRollenAsync();
+            var eigene = rollen.Where(r => r.Rolle == SchulPerfekt.Domain.Identitaet.Rolle.Klassenleitung).SelectMany(r => r.Bereich).ToHashSet();
+            klassen = (await sp.GetRequiredService<Personenakte>().KlassenAsync()).Where(k => eigene.Contains(k.Id)).ToList();
+            woche = a.Heute.AddDays(-(((int)a.Heute.DayOfWeek + 6) % 7));
+            kontrolle = [];
+            foreach (var k in klassen)
+            {
+                var (st, oe, oa, ab) = await kb.KontrolleAsync(k.Id, woche);
+                kontrolle.Add((k.Id, k.Name, st, oe, oa, ab));
+            }
+
+            return true;
+        });
+    }
+
+    private async Task Abzeichnen(Guid klasse)
+    {
+        await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KlassenbuchDienst>().AbzeichnenAsync(klasse, woche));
+        await Laden();
+    }
+}

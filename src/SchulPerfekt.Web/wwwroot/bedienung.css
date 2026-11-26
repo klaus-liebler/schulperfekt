@@ -1,0 +1,85 @@
+/* Einheitliche Bedienung (FA-3227 ff.): Hinzufügen, Dialoge, Personenauswahl, Alles-Suche */
+.sc-hinzufuegen { margin: 4px 0 12px; align-self: flex-start; width: auto; }
+.sc-knopf.klein { padding: 4px 10px; font-size: 12px; }
+.sc-knopf.gefahr { background: var(--sc-krit); }
+.sc-dialogfuss { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.sc-feldname { display: block; font-weight: 600; margin: 10px 0 4px; }
+.sc-dialogfeld { display: block; width: 100%; margin-bottom: 6px; }
+.sc-zeilenaktionen { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.sc-auswahl { position: relative; }
+.sc-auswahl-eingabe { width: 100%; }
+.sc-auswahl-gewaehlt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--sc-linie); border-radius: 6px; background: var(--sc-flaeche-2); }
+.sc-auswahl-liste { position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 2px); background: var(--sc-flaeche); border: 1px solid var(--sc-linie); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 300px; overflow-y: auto; }
+.sc-auswahl-liste button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 7px 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--sc-fg); }
+.sc-auswahl-liste button small { color: var(--sc-leise); }
+.sc-auswahl-liste button:hover, .sc-auswahl-liste button.markiert { background: var(--sc-flaeche-2); }
+.sc-auswahl-leer { padding: 8px 12px; }
+
+.sc-allessuche { position: relative; flex: 1; max-width: 520px; }
+.sc-allessuche input { width: 100%; padding: 7px 12px; border: 1px solid var(--sc-linie); border-radius: 8px; font: inherit; background: var(--sc-flaeche); }
+.sc-allessuche .sc-auswahl-liste { max-height: 70vh; }
+.sc-allessuche .sc-gruppe-titel { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--sc-leise); padding: 8px 12px 2px; }
+.sc-allessuche a { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; color: var(--sc-fg); text-decoration: none; }
+.sc-allessuche a small { color: var(--sc-leise); }
+.sc-allessuche a:hover, .sc-allessuche a.markiert { background: var(--sc-flaeche-2); }
+.sc-allessuche .sc-hinweiszeile { padding: 6px 12px 10px; font-size: 12px; color: var(--sc-leise); border-top: 1px solid var(--sc-linie); }
+
+.sc-modal-hintergrund { position: fixed; inset: 0; z-index: 1000; background: rgba(23, 36, 30, .45); display: grid; place-items: center; padding: 20px; }
+.sc-modal { background: var(--sc-flaeche); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.25); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 20px 24px; }
+.sc-modal h2 { margin: 0 0 8px; }
+.sc-modal-inhalt { display: flex; flex-direction: column; gap: 8px; }
+.sc-modal-inhalt .sc-zeile { flex-wrap: wrap; }
+.sc-modal-inhalt .rz-textbox, .sc-modal-inhalt .rz-dropdown, .sc-modal-inhalt .rz-textarea, .sc-modal-inhalt .rz-numeric, .sc-modal-inhalt .rz-datepicker { max-width: 100%; }
+.sc-hochladen { position: relative; overflow: hidden; display: inline-block; }
+.sc-hochladen input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Unterrichts-Apps (FK-15) */
+.sc-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.sc-app-karte { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--sc-linie); border-radius: 10px; background: var(--sc-flaeche); color: var(--sc-fg); text-decoration: none; }
+.sc-app-karte:hover { border-color: var(--sc-akzent); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.sc-app-karte b { font-size: 15px; }
+.sc-app-karte .sc-pille { align-self: flex-start; margin-top: auto; }
+
+/* Schnellauswahl, Hilferuf und Notfall-Sicherheitsabfrage (FK-16) */
+.sc-schnell-knopf { background: var(--sc-sonne); color: var(--sc-tinte); white-space: nowrap; }
+/* Tastenkürzel überall als <kbd> (Klaus, 24.11.2026) */
+kbd { display: inline-block; font: inherit; font-size: .82em; line-height: 1.3; padding: 0 5px; min-width: 1.4em; text-align: center; border: 1px solid rgba(0,0,0,.25);
+      border-bottom-width: 2px; border-radius: 4px; background: rgba(255,255,255,.7); color: inherit; white-space: nowrap; }
+.sc-schnell-knopf kbd { margin-left: 4px; background: rgba(255,255,255,.5); }
+.sc-allessuche .sc-kuerzel { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .65; font-size: 12px; }
+.sc-allessuche input:focus + .sc-kuerzel, .sc-allessuche input:not(:placeholder-shown) + .sc-kuerzel { display: none; }
+.sc-tastenhinweis { font-size: 12px; opacity: .75; padding: 4px 10px; }
+.sc-dialogfuss .sc-tastenhinweis { margin-right: auto; padding: 0; }
+.sc-schnell { max-width: 640px; }
+.sc-schnell-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sc-schnell-liste button { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--sc-linie); border-radius: 8px; background: var(--sc-flaeche); font: inherit; cursor: pointer; color: var(--sc-fg); }
+.sc-schnell-liste button:hover, .sc-schnell-liste button:focus { border-color: var(--sc-akzent); background: var(--sc-flaeche-2); }
+.sc-schnell-liste button.notfall { border-left: 5px solid var(--sc-krit); }
+.sc-schnell-liste small { display: block; color: var(--sc-leise); }
+.sc-schnell-nr { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sc-tinte); color: var(--sc-weiss); font-weight: 700; flex: none; }
+.sc-hilferuf { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 10px 20px; background: var(--sc-krit); color: var(--sc-weiss); font-size: 15px; }
+.sc-hilferuf .sc-knopf { background: var(--sc-weiss); color: var(--sc-krit); }
+.sc-hilferuf .sc-knopf.leicht { background: rgba(255,255,255,.2); color: var(--sc-weiss); }
+.sc-hilferuf-wer { opacity: .9; font-size: 13px; }
+.sc-notfallfrage { position: fixed; inset: 0; z-index: 2000; background: #b3261e; color: #fff; display: grid; place-items: center; padding: 24px; outline: none; }
+.sc-notfallfrage-inhalt { max-width: 760px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.sc-notfallfrage h1 { font-size: 40px; line-height: 1.15; margin: 0; color: #fff; }
+.sc-notfallfrage p { font-size: 19px; margin: 0; }
+.sc-notfallfrage-ja { font: inherit; font-size: 30px; font-weight: 800; padding: 26px 64px; border: 4px solid #fff; border-radius: 14px; background: #fff; color: #b3261e; cursor: pointer; min-width: 380px; }
+.sc-notfallfrage-ja:hover, .sc-notfallfrage-ja:focus { outline: 4px solid #ffd54a; }
+.sc-notfallfrage-nein { font: inherit; font-size: 14px; padding: 6px 14px; border: 1px solid rgba(255,255,255,.7); border-radius: 6px; background: transparent; color: #fff; cursor: pointer; }
+.sc-schnell input.rz-textbox { width: 100%; margin-bottom: 6px; }
+.sc-fliesstext { white-space: pre-wrap; font: inherit; background: var(--sc-flaeche-2); padding: 10px 12px; border-radius: 6px; }
+.sc-gespraech { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; max-height: 380px; overflow-y: auto; }
+.sc-gespraech div { padding: 8px 12px; border-radius: 10px; max-width: 85%; }
+.sc-gespraech .agent { background: var(--sc-flaeche-2); align-self: flex-start; }
+.sc-gespraech .anrufer { background: var(--sc-sonne-hell); align-self: flex-end; }
+
+/* Protokoll eines Beratungsfalls oder Kinderschutzvorgangs (Modul 24, Modul 7) */
+.sc-protokoll { margin: .4rem 0; padding-left: 1.2rem; }
+.sc-protokoll li { margin-bottom: .35rem; }
+.sc-allessuche input { padding-right: 78px; }
+@media (max-width: 1000px) { .sc-allessuche .sc-kuerzel { display: none; } .sc-allessuche input { padding-right: 12px; } }
+/* Elternbrief-Vorschau (gleicher Rahmen wie in App und Mail) */
+.sc-brief { border: 1px solid var(--sc-linie); border-radius: 10px; padding: 16px; background: #fff; max-width: 760px; }

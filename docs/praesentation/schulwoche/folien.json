@@ -1,0 +1,1952 @@
+{
+ "titel": "Eine turbulente Schulwoche in der Lindenhofschule",
+ "folien": [
+  {
+   "id": "titel",
+   "hintergrund": "dunkel",
+   "logo": "bilder/logo-hell.png",
+   "eyebrow": "SchulPerfekt im Alltag",
+   "h1": "Eine turbulente Schulwoche in der Lindenhofschule",
+   "lead": "Egal, was los ist: SchulPerfekt hilft, sich um das Wesentliche zu kümmern. Um die Kinder.",
+   "fuss": "Grundschule am Lindenhof, Lindenbrück (fiktiv) · echte Bildschirmfotos, erfundene Daten",
+   "fuss_rechts": "[Datum · Vortragende/r]",
+   "notiz": "Wir begleiten die Lindenhofschule durch eine Woche. Alle Bilder sind echte Bildschirmfotos der laufenden Anwendung; Personen, Kinder und Inhalte sind erfunden. Jedes Kapitel ist ein Tag – man kann Tage überspringen."
+  },
+  {
+   "id": "technik-kapitel",
+   "hintergrund": "tief",
+   "eyebrow": "Für Technik · zum Überspringen",
+   "kapitel": "Sicherheit und Betrieb",
+   "lead": "Zwei Folien für IT, Datenschutz und alle Neugierigen: was heute im Code steckt und was noch fehlt. Wer nur die Abläufe sehen will, springt zum nächsten Kapiteltrenner.",
+   "szenen": [
+    "Was heute umgesetzt ist",
+    "Was noch fehlt – ehrlich"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Technischer Block, bewusst früh: Wer aus IT oder Datenschutz kommt, soll seine Fragen zuerst beantwortet bekommen. Ohne Technikpublikum die nächsten zwei Folien überspringen. Alle Aussagen sind mit dem Code abgeglichen (docs/sicherheit-und-betrieb.md, Stand 26.11.2026)."
+  },
+  {
+   "id": "technik-stand",
+   "hintergrund": "hell",
+   "eyebrow": "Sicherheit und Betrieb · Ist-Stand",
+   "h2": "Was heute umgesetzt ist",
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Netz und Webserver",
+     "titel": "Nur das Nötige ist offen",
+     "text": "TLS 1.2/1.3 mit HSTS, Firewall nur 80/443. Anwendung und PostgreSQL lauschen nur lokal bzw. im Docker-Netz."
+    },
+    {
+     "marke": "Anwendung",
+     "titel": "Rechte zweimal geprüft",
+     "text": "Rechteprüfung in jedem Dienst, dazu Row-Level Security je Schule in der Datenbank. Antiforgery, parametrisierte Abfragen."
+    },
+    {
+     "marke": "Anmeldung",
+     "titel": "Passwort plus zweiter Faktor",
+     "text": "PBKDF2-Passwörter, TOTP als zweiter Faktor; Freigaben (z. B. Vertretungsplan) nur mit zweitem Faktor."
+    },
+    {
+     "marke": "Daten",
+     "titel": "Besonderes bleibt verschlüsselt",
+     "text": "AES-256-GCM für Gesundheit, Verbandbuch, Förderung und Beratung. Schlüssel außerhalb der Datenbank. Protokoll nur anhängend, verkettet."
+    }
+   ],
+   "lead": "Gerätezertifikate (mTLS) sind vorbereitet, Sicherungen laufen nächtlich mit Rücksicherungsprobe.",
+   "notiz": "Wichtig für Datenschutzfragen: Wer nur eine Datenbankkopie oder Sicherung hat, kann die besonders geschützten Felder nicht lesen. Root auf dem Server kann es – die Verschlüsselung schützt gegen Daten-, nicht gegen Serverdiebstahl."
+  },
+  {
+   "id": "technik-offen",
+   "hintergrund": "minze",
+   "eyebrow": "Sicherheit und Betrieb · offen",
+   "h2": "Was noch fehlt – ehrlich",
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Webschutz",
+     "titel": "CSP und Rate-Limits",
+     "text": "Content-Security-Policy, Bremse bei Fehlanmeldungen und Rate-Limits kommen nach dem Muster der Schwesterprojekte."
+    },
+    {
+     "marke": "Anmeldung",
+     "titel": "Single Sign-on",
+     "text": "OIDC/SAML (Landesportal, Entra ID) neben Passwort + TOTP, je Installation frei schaltbar."
+    },
+    {
+     "marke": "Daten",
+     "titel": "Mehr verschlüsseln",
+     "text": "Krankmeldungen und sonderpädagogische Angaben, Schlüsselrotation, verschlüsselte Sicherungen."
+    },
+    {
+     "marke": "Betrieb",
+     "titel": "Anschluss an den IT-Betrieb",
+     "text": "Datenbank-Migrationen, Logs an den zentralen Log-Server, Metriken, Betrieb auch ohne Docker."
+    }
+   ],
+   "lead": "Vor dem Echtbetrieb zusätzlich: Penetrationstest und Abstimmung mit der oder dem Datenschutzbeauftragten.",
+   "notiz": "Bewusst offen benennen: Das ist der Stand eines Piloten. Jeder Punkt hat eine Fundstelle in docs/sicherheit-und-betrieb.md."
+  },
+  {
+   "id": "figuren",
+   "hintergrund": "hell",
+   "eyebrow": "Die Hauptpersonen",
+   "h2": "Wer in dieser Woche mitspielt",
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Schule",
+     "titel": "Annette Brenner, Tobias Kranz",
+     "text": "Schulleitung und Konrektor (Vertretung, Stundenplan)"
+    },
+    {
+     "marke": "Kollegium",
+     "titel": "Katrin Lorenz",
+     "text": "Klassenleitung 2b; Peter Hansen (Englisch), Jonas Brandt (Sport)"
+    },
+    {
+     "marke": "Team",
+     "titel": "Birgit Hartmann, Ralf Kuhn, Tanja Roth, Leon Martens",
+     "text": "Sekretariat, Hausmeister, Ganztag, Systemverwaltung"
+    },
+    {
+     "marke": "Familien",
+     "titel": "Julia Berger, Sandra Schäfer, Katharina Vogt",
+     "text": "Mütter von Mia (2b), Noah (1a), Ben (1a) und bald Clara"
+    }
+   ],
+   "lead": "Dazu Doris Lehmann vom Schulverwaltungsamt und Markus Feld vom Schulamt. Alle erfunden.",
+   "notiz": "Die Figuren tauchen immer wieder auf; jedes Ereignis zieht das nächste nach sich."
+  },
+  {
+   "id": "kapitel-vor der woche",
+   "hintergrund": "tief",
+   "eyebrow": "Vor der Woche",
+   "kapitel": "Schuljahr, Einschulung und Stundenplan",
+   "lead": "Bevor der Trubel beginnt: Anmeldung der neuen Erstklässler, Schuljahreswechsel im Trockenlauf, ein Stundenplan, der Wünsche ernst nimmt.",
+   "szenen": [
+    "Anmeldung zur Einschulung 2027/28",
+    "Schuljahreswechsel – erst einmal üben",
+    "Schuljahr und Ferien",
+    "Wünsche in eigenen Worten",
+    "120 Tablets in einem Auftrag",
+    "Neue Tablets: ein QR-Code für die ganze Lieferung",
+    "Der Stundenplaner rechnet",
+    "Der Stundenplan der Woche",
+    "Klassen und Kinder",
+    "„Warum darf ich das?“"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Vor der Woche: Bevor der Trubel beginnt: Anmeldung der neuen Erstklässler, Schuljahreswechsel im Trockenlauf, ein Stundenplan, der Wünsche ernst nimmt. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "p-aufnahme",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Frühjahr · Sekretariat · Birgit Hartmann",
+   "h2": "Anmeldung zur Einschulung 2027/28",
+   "text": "Eltern melden ihr Kind online oder im Sekretariat an. Fehlende Nachweise, Geschwisterkinder und Schulweg stehen sofort da; die Kriterienkette kommt aus dem Landesprofil.",
+   "bild": "bilder/p-aufnahme.jpg",
+   "module": [
+    "34",
+    "02"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Jede Familie bekommt einen fairen, nachvollziehbaren Bescheid – mit Losprotokoll, wenn es eng wird."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Clara Vogt ist das dritte Kind der Familie Vogt; SchulPerfekt erkennt das Geschwisterkind selbst. Entschieden wird später mit Trockenlauf, Losprotokoll und Bescheid."
+  },
+  {
+   "id": "p-wechsel",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juni · Schulleitung · Annette Brenner",
+   "h2": "Schuljahreswechsel – erst einmal üben",
+   "text": "Versetzungen, Klassenbildung und neue Klassenleitungen werden vorbereitet. Ein Trockenlauf zeigt jede Änderung und jeden Brief, ohne etwas zu verändern.",
+   "bild": "bilder/p-wechsel.jpg",
+   "module": [
+    "03",
+    "20"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Kein Sprung ins kalte Wasser: Freigegeben wird erst, wenn der Trockenlauf stimmt – und zwar von zwei Personen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Trockenlauf hat 384 Änderungen und 536 Nachrichten simuliert und nichts verschickt. Scharf geschaltet wird mit Vier-Augen-Freigabe; bis zum Stichtag lässt sich alles zurücknehmen."
+  },
+  {
+   "id": "p-schuljahr",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juni · Schulleitung",
+   "h2": "Schuljahr und Ferien",
+   "text": "Ferien und Feiertage kommen aus dem Landesprofil, eigene Termine ergänzt die Schule. Jede Lehrkraft kann ihren Stundenplan als Kalender abonnieren.",
+   "bild": "bilder/p-schuljahr.jpg",
+   "module": [
+    "03"
+   ],
+   "gewinn": {
+    "marke": "Für alle",
+    "satz": "Ein Kalender für die ganze Schule – und niemand tippt Ferientermine ab."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Mit Fähnchen markierte Einträge sind noch rechtlich zu prüfen; die Quelle steht dabei."
+  },
+  {
+   "id": "p-planung",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juni · Kollegium · Katrin Lorenz",
+   "h2": "Wünsche in eigenen Worten",
+   "text": "„Dienstags kann ich ab der 5. Stunde nicht.“ Die KI übersetzt Wünsche in feste Bausteine. Die Lehrkraft bestätigt, die Planung nimmt an – erst dann zählt eine Regel.",
+   "bild": "bilder/p-planung.jpg",
+   "module": [
+    "22",
+    "03"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Wünsche werden gehört – und fair abgewogen, nicht nach Lautstärke."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die KI schlägt nur vor. Ob ein Wunsch zulässig ist, entscheidet deterministischer Code, angenommen wird er von Menschen."
+  },
+  {
+   "id": "p-geraete-massen",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juli · Systemverwaltung · Leon Martens",
+   "h2": "120 Tablets in einem Auftrag",
+   "text": "Alle Koffer-Tablets werden über die Ferien zurückgesetzt – ein Filter, eine Vorschau mit genauer Zahl, die Zahl eintippen, die Schulleitung gibt frei. Den Rest erledigt SchulPerfekt im Hintergrund, in Wellen.",
+   "bild": "bilder/p-geraete-massen.jpg",
+   "module": [
+    "15"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Nach den Ferien liegt in jedem Koffer ein frisches Tablet."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Unumkehrbare Aktionen ab 20 Geräten gibt eine zweite Person frei (Schulregel ⚑). Geräte ohne Kontakt holen ihren Befehl beim nächsten Einschalten. Im Test: 500 Geräte in Sekunden angestoßen."
+  },
+  {
+   "id": "p-geraete-lieferung",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juli · Systemverwaltung",
+   "h2": "Neue Tablets: ein QR-Code für die ganze Lieferung",
+   "text": "Die Seriennummern vom Lieferschein einlesen, Ziel wählen, Etiketten drucken. Jedes neue Tablet scannt beim ersten Start denselben QR-Code und richtet sich selbst ein – mit Inventarnummer, Koffer und Profil.",
+   "bild": "bilder/p-geraete-lieferung.jpg",
+   "module": [
+    "15"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Neue Geräte sind in einer Stunde einsatzbereit, nicht in einer Woche."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Fremde Seriennummern werden abgewiesen. Ausgabe an Kinder per Scan: Gerät scannen, Kind wählen."
+  },
+  {
+   "id": "p-stundenplaner",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juli · Stundenplanung · Tobias Kranz",
+   "h2": "Der Stundenplaner rechnet",
+   "text": "Sport nur in einer der drei Sporthallen – zwei städtische nur zu Hallenzeiten –, immer als Doppelstunde; Deutsch und Mathe täglich, nie direkt nacheinander. Der Optimierer rechnet Varianten mit Regel- und Fairnessbericht.",
+   "bild": "bilder/p-stundenplaner.jpg",
+   "module": [
+    "03",
+    "22",
+    "10"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Keine Lücken im Schultag, Hauptfächer jeden Tag – und ein Plan, den das Kollegium nachvollziehen kann."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Hallenzeiten aus dem Belegungsplan des Schulträgers gelten hart. Gleiche Eingabe, gleicher Plan; ein unabhängiger Prüfer kontrolliert jede harte Regel. Reichen die Hallenzeiten nicht, nennt SchulPerfekt genau das – mit Bedarf und Hallenstunden – und schlägt Lockerungen vor."
+  },
+  {
+   "id": "p-stundenplan",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche Juli · Stundenplanung",
+   "h2": "Der Stundenplan der Woche",
+   "text": "Freigegebene Pläne gelten ab Datum; Soll und Ist der Unterrichtsverteilung stehen daneben. Einen Untis-Export kann man ebenso einlesen.",
+   "bild": "bilder/p-stundenplan.jpg",
+   "module": [
+    "03",
+    "13"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Jede Änderung ab Datum, ohne den alten Plan zu verlieren."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Planstände sind versioniert: Was gestern galt, bleibt nachvollziehbar."
+  },
+  {
+   "id": "p-personen",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche August · Sekretariat",
+   "h2": "Klassen und Kinder",
+   "text": "Die Schülerakte zeigt Klassen, Familien und Sorgerecht. Wer was sehen darf, folgt aus Rolle und Zuständigkeit.",
+   "bild": "bilder/p-personen.jpg",
+   "module": [
+    "02",
+    "01"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Das Sorgerecht ist richtig erfasst – Briefe gehen an die Richtigen, Abholverbote gelten."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Wechselmodell, Amtsvormundschaft, Patchwork: Das Familienmodell kennt die Sonderfälle der Fachkonzepte."
+  },
+  {
+   "id": "p-rechte",
+   "hintergrund": "hell",
+   "eyebrow": "Vor der Woche August · Schulleitung",
+   "h2": "„Warum darf ich das?“",
+   "text": "Jede Rolle zeigt, woher sie kommt und bis wann sie gilt. Die Rechteprüfung erklärt Schritt für Schritt, warum etwas erlaubt ist – oder nicht.",
+   "bild": "bilder/p-rechte.jpg",
+   "module": [
+    "01"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Gesperrte Knöpfe erklären sich selbst – niemand muss raten."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Abgeleitete Rollen entstehen aus Stundenplan, Klassenleitung und Familienmodell; vergeben werden nur wenige."
+  },
+  {
+   "id": "kapitel-montag",
+   "hintergrund": "tief",
+   "eyebrow": "Montag, 23. November",
+   "kapitel": "Zwei Krankmeldungen vor acht",
+   "lead": "Herr Hansen ist krank, Noah auch. Bis zur ersten Stunde ist alles geregelt – und die Eltern der 2b erhalten eine Einladung.",
+   "szenen": [
+    "Noah ist krank",
+    "Krankmeldungen am Morgen",
+    "Herr Hansen fällt aus",
+    "Der Tagesplan",
+    "Der Monitor im Foyer",
+    "Guten Morgen, Frau Brenner",
+    "Meine Stunden heute",
+    "Das Klassenbuch",
+    "Notfallhinweise in der Stunde",
+    "Lesen mit dem Leseprofi",
+    "Einladung zum Elternabend",
+    "Der Brief kommt an",
+    "Lern-Apps mit Datenschutz"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Montag, 23. November: Herr Hansen ist krank, Noah auch. Bis zur ersten Stunde ist alles geregelt – und die Eltern der 2b erhalten eine Einladung. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "m-krank-app",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 7:20 · Mutter · Sandra Schäfer",
+   "h2": "Noah ist krank",
+   "text": "Zwei Tippen in der App: Noah krank bis Dienstag. Sie sieht, ob die Schule die Meldung schon gelesen hat.",
+   "bild": "bilder/m-krank-app.jpg",
+   "module": [
+    "08",
+    "05"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Kein Anrufbeantworter um 7:15 – und die Gewissheit, dass es ankommt."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Krankmeldung wirkt sofort im Klassenbuch, im Ganztag und bei der Mensa."
+  },
+  {
+   "id": "m-krankmeldungen",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 7:25 · Sekretariat · Birgit Hartmann",
+   "h2": "Krankmeldungen am Morgen",
+   "text": "Alle Meldungen des Tages auf einen Blick; telefonische Meldungen nimmt das Sekretariat hier auf.",
+   "bild": "bilder/m-krankmeldungen.jpg",
+   "module": [
+    "05",
+    "08"
+   ],
+   "gewinn": {
+    "marke": "Für das Sekretariat",
+    "satz": "Statt Zettelwirtschaft eine Liste, die sich selbst aktuell hält."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kenntnisnahme durch die Klassenleitung wird den Eltern angezeigt."
+  },
+  {
+   "id": "m-vertretung",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 7:30 · Vertretungsplanung · Tobias Kranz",
+   "h2": "Herr Hansen fällt aus",
+   "text": "Der Vorschlag für drei Englischstunden steht – mit Begründung je Stunde. Freigegeben, die Kolleginnen werden benachrichtigt.",
+   "bild": "bilder/m-vertretung.jpg",
+   "module": [
+    "04",
+    "22"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Keine Stunde ohne Aufsicht – und keine Kollegin, die zu oft einspringt."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Löser beachtet Wünsche und Fairness; die Planung entscheidet. Die Abwesenheit wirkt bis Dienstag."
+  },
+  {
+   "id": "m-tagesplan",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 7:35 · Vertretungsplanung",
+   "h2": "Der Tagesplan",
+   "text": "Kalender, Stundenplan und Vertretungen ergeben den Tagesplan – für jede Lehrkraft, jede Klasse und als Monitor im Lehrerzimmer.",
+   "bild": "bilder/m-tagesplan.jpg",
+   "module": [
+    "03",
+    "04"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Ein Blick genügt: Wo bin ich heute, was hat sich geändert?"
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Änderungen erscheinen sofort, auch auf der Monitoransicht."
+  },
+  {
+   "id": "m-foyer",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 7:40 · Foyer",
+   "h2": "Der Monitor im Foyer",
+   "text": "Am Eingang sehen Kinder und Eltern, was sich heute ändert, und was demnächst ansteht – Aushänge vom Schwarzen Brett und Folien zum Adventsbasar im Wechsel.",
+   "bild": "bilder/m-foyer.jpg",
+   "module": [
+    "04",
+    "08",
+    "09"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Morgens selbst nachsehen, was anders ist – ohne zu erfahren, wer warum fehlt."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Öffentliche Monitore zeigen nur Klasse, Stunde, Fach, Raum und Änderung; Kürzel nur, wenn die Schule es einschaltet. Die Adresse ist geheim und lässt sich sperren. Präsentationen lädt das Sekretariat als Bilder hoch; umgekehrt lässt sich die Ansicht über das Add-in „Web Viewer“ in eine bestehende PowerPoint einbauen."
+  },
+  {
+   "id": "m-start",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 7:45 · Schulleitung · Annette Brenner",
+   "h2": "Guten Morgen, Frau Brenner",
+   "text": "Die Startseite der Schulleitung: Kinder erwartet, fehlende Lehrkräfte, Ausfall, Rücklauf des Elternbriefs – dazu „Was als Nächstes?“, was die Automatik schon erledigt hat, was heute im Haus ist und welche Kinder Aufmerksamkeit brauchen.",
+   "bild": "bilder/m-start.jpg",
+   "module": [
+    "17",
+    "20",
+    "32"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Um 7:45 weiß sie, wie der Tag wird – ohne eine einzige Liste zu öffnen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Alle Zahlen werden beim Öffnen aus den echten Daten berechnet. Kennzahlen sieht nur Leitung und Sekretariat; Hinweise zu Kindern nur, wer zuständig ist, und ohne Gründe. Kacheln ohne Datenquelle (z. B. Wohlbefinden) entfallen, statt Zahlen zu erfinden."
+  },
+  {
+   "id": "m-lehrkraft-app",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 8:05 · Lehrkraft · Katrin Lorenz",
+   "h2": "Meine Stunden heute",
+   "text": "Die Lehrkräfte-App zeigt die eigenen Stunden; die Anwesenheit ist mit zwei Tippen erfasst, auch ohne Netz.",
+   "bild": "bilder/m-lehrkraft-app.jpg",
+   "module": [
+    "05",
+    "08"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Der Schultag passt in die Hosentasche."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die App ist eine PWA: installierbar, offline-fähig, ohne App-Store."
+  },
+  {
+   "id": "m-klassenbuch",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 8:10 · Lehrkraft",
+   "h2": "Das Klassenbuch",
+   "text": "Die erste Stunde ist erfasst, Thema und Hausaufgabe eingetragen. Was fehlt, zeigt das Klassenbuch selbst an.",
+   "bild": "bilder/m-klassenbuch.jpg",
+   "module": [
+    "05"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Fehlzeiten sind lückenlos – und jedes Fehlen hat einen Grund."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Krankmeldungen, Beurlaubungen und Ausflüge erklären Abwesenheit automatisch; die Lehrkraft erfasst nur Abweichungen."
+  },
+  {
+   "id": "m-stunde",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 8:10 · Lehrkraft",
+   "h2": "Notfallhinweise in der Stunde",
+   "text": "Mia hat eine Erdnussallergie. Die Lehrkraft sieht in ihrer Stunde, was im Notfall zu tun ist und wen sie anruft.",
+   "bild": "bilder/m-stunde.jpg",
+   "module": [
+    "12",
+    "05"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Im Ernstfall zählt jede Sekunde – die Anweisung ist da, wo sie gebraucht wird."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Gesundheitsdaten sind verschlüsselt und nur für die sichtbar, die das Kind gerade betreuen."
+  },
+  {
+   "id": "m-bildschirme",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 8:15 · Lehrkraft",
+   "h2": "Lesen mit dem Leseprofi",
+   "text": "Für die Lesestunde aktiviert Frau Lorenz das Profil „Lesen“: Auf den Tablets der Klasse läuft nur die Lese-App. Nach der Stunde ist alles wieder frei.",
+   "bild": "bilder/m-bildschirme.jpg",
+   "module": [
+    "15",
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Konzentration auf das Lesen – ohne dass jemand Tablets einsammeln muss."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Unterrichtsprofile wirken auf Schul- und Leihgeräte; private Geräte bleiben unberührt. Im Android-Emulator Ende zu Ende geprüft."
+  },
+  {
+   "id": "m-nachrichten",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 8:30 · Lehrkraft",
+   "h2": "Einladung zum Elternabend",
+   "text": "Ein Elternbrief an die 2b mit Bitte um Rückmeldung – zugestellt in der App, auf Papier nur für Familien ohne App.",
+   "bild": "bilder/m-nachrichten.jpg",
+   "module": [
+    "08",
+    "21"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Jede Familie erreicht, jede Rückmeldung gezählt – ohne Zettel im Ranzen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Empfänger bestimmt das Familienmodell: getrennte Eltern bekommen beide den Brief."
+  },
+  {
+   "id": "m-eltern-nachricht",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 9:00 · Mutter · Julia Berger",
+   "h2": "Der Brief kommt an",
+   "text": "Julia Berger liest die Einladung in der App und bestätigt mit einem Tippen. Übersetzung in andere Sprachen gibt es auf Wunsch.",
+   "bild": "bilder/m-eltern-nachricht.jpg",
+   "module": [
+    "08"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Informiert sein, ohne hinterherzutelefonieren."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Wer nicht reagiert, bekommt eine Erinnerung – automatisch und protokolliert."
+  },
+  {
+   "id": "m-lernapps",
+   "hintergrund": "hell",
+   "eyebrow": "Montag 10:00 · Lehrkraft",
+   "h2": "Lern-Apps mit Datenschutz",
+   "text": "Die Lese- und die Rechen-App sind freigegeben – mit Vertrag zur Auftragsverarbeitung. Die Kinder kommen mit Pseudonym hinein.",
+   "bild": "bilder/m-lernapps.jpg",
+   "module": [
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Digital lernen, ohne Daten zu verschenken."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Klassenlisten für Apps enthalten nur Pseudonyme bzw. Vornamen, wenn die Freigabe es erlaubt. Jeder Export wird protokolliert."
+  },
+  {
+   "id": "kapitel-dienstag",
+   "hintergrund": "tief",
+   "eyebrow": "Dienstag, 24. November",
+   "kapitel": "Ein Unfall und eine Übung",
+   "lead": "Ben fällt vom Klettergerüst, um 10:05 heult der Alarm (angekündigt), und der Hausmeister findet eine klemmende Tür.",
+   "szenen": [
+    "Ben fällt vom Klettergerüst",
+    "Räumungsübung: das Lagebild",
+    "Der Hinweis auf dem Handy",
+    "Alle da – der Bericht",
+    "Die Fluchttür klemmt",
+    "Prüffristen im Blick",
+    "Wer hat welchen Schlüssel?",
+    "Ein Raum für den Lesekreis",
+    "Schulbücher ausleihen",
+    "Wer holt heute ab?",
+    "Heute holt die Oma ab"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Dienstag, 24. November: Ben fällt vom Klettergerüst, um 10:05 heult der Alarm (angekündigt), und der Hausmeister findet eine klemmende Tür. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "d-verbandbuch",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 9:45 · Sport · Jonas Brandt",
+   "h2": "Ben fällt vom Klettergerüst",
+   "text": "Herr Brandt trägt die Erste Hilfe ein. Weil Ben zum Arzt muss, ist die Unfallanzeige schon vorausgefüllt.",
+   "bild": "bilder/d-verbandbuch.jpg",
+   "module": [
+    "12"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Ben wird versorgt – der Papierkram läuft hinterher von selbst."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Das Sekretariat prüft und übermittelt die Unfallanzeige an die Unfallkasse; die Frist steht dabei."
+  },
+  {
+   "id": "d-lagebild",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 10:05 · Schulleitung · Annette Brenner",
+   "h2": "Räumungsübung: das Lagebild",
+   "text": "Wer ist im Haus? Wer fehlt heute? Die Klassen melden vom Sammelplatz, die Schulleitung sieht in Echtzeit, wer noch fehlt.",
+   "bild": "bilder/d-lagebild.jpg",
+   "module": [
+    "12"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Im Ernstfall weiß die Schulleitung in Minuten, ob alle draußen sind."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Erwartung kommt aus Tagesplan und Anwesenheit. SchulPerfekt ersetzt keine Alarmanlage – es hilft beim Zählen."
+  },
+  {
+   "id": "d-lage-app",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 10:06 · Lehrkraft",
+   "h2": "Der Hinweis auf dem Handy",
+   "text": "Die Lehrkräfte-App zeigt sofort, was zu tun ist, und führt zur Rückmeldung.",
+   "bild": "bilder/d-lage-app.jpg",
+   "module": [
+    "12",
+    "08"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Klare Anweisung statt Rätselraten im Treppenhaus."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Übungen sind deutlich gekennzeichnet; nach außen geht nichts."
+  },
+  {
+   "id": "d-uebungsbericht",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 10:14 · Schulleitung",
+   "h2": "Alle da – der Bericht",
+   "text": "Nach neun Minuten ist die Übung beendet. Der Bericht entsteht automatisch und liegt in der Akte.",
+   "bild": "bilder/d-uebungsbericht.jpg",
+   "module": [
+    "12",
+    "21"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Die Übung ist dokumentiert, bevor alle wieder im Klassenraum sind."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Bericht nennt Dauer, Rückmeldungen und Auffälligkeiten."
+  },
+  {
+   "id": "d-maengel",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 10:30 · Hausmeister · Ralf Kuhn",
+   "h2": "Die Fluchttür klemmt",
+   "text": "Bei der Übung ging die Tür im Treppenhaus Nord nur schwer auf. Herr Kuhn meldet den Mangel mit Dringlichkeit „sofort“.",
+   "bild": "bilder/d-maengel.jpg",
+   "module": [
+    "11"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Sicherheitsmängel gehen nicht im Alltag unter."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Dringende Mängel landen als Aufgabe im Korb der Haustechnik und eskalieren, wenn sie liegen bleiben."
+  },
+  {
+   "id": "d-pruefungen",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 10:40 · Hausmeister",
+   "h2": "Prüffristen im Blick",
+   "text": "Sportgeräte, Elektrogeräte, Spielplatz, Feuerlöscher: Was ist fällig, was ist überfällig?",
+   "bild": "bilder/d-pruefungen.jpg",
+   "module": [
+    "11"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Geprüfte Geräte, sichere Pausen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der monatliche Lauf erinnert rechtzeitig; die Fristen sind als „⚑ prüfen“ markiert, bis sie rechtlich bestätigt sind."
+  },
+  {
+   "id": "d-schluessel",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 10:50 · Hausmeister",
+   "h2": "Wer hat welchen Schlüssel?",
+   "text": "Schlüssel und Transponder mit Ausgabe, Rückgabe und Verlust.",
+   "bild": "bilder/d-schluessel.jpg",
+   "module": [
+    "11"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Kein Suchen nach dem Schlüssel für den Werkraum."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Bei Abgang einer Lehrkraft erinnert SchulPerfekt an offene Schlüssel."
+  },
+  {
+   "id": "d-raeume",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 11:00 · Lehrkraft",
+   "h2": "Ein Raum für den Lesekreis",
+   "text": "Der Belegungsplan zeigt freie Räume; Frau Lorenz bucht für Donnerstag.",
+   "bild": "bilder/d-raeume.jpg",
+   "module": [
+    "10"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Räume finden, ohne durchs Haus zu laufen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Räume mit „sofort“-Mangel sind gesperrt."
+  },
+  {
+   "id": "d-ausleihe",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 11:15 · Sekretariat",
+   "h2": "Schulbücher ausleihen",
+   "text": "Ausleihe per Code mit Frist; Überfälliges geht als Mahnung an die Klassenleitung.",
+   "bild": "bilder/d-ausleihe.jpg",
+   "module": [
+    "10"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Bücher kommen zurück, ohne dass jemand Listen führt."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Codes lassen sich als QR-Code drucken und mit dem Handy scannen."
+  },
+  {
+   "id": "d-ganztag",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 14:30 · Ganztag · Tanja Roth",
+   "h2": "Wer holt heute ab?",
+   "text": "Die Tagesliste zeigt, wer kommt, wer allein geht und wer abgeholt wird. Noah fehlt – krank gemeldet.",
+   "bild": "bilder/d-ganztag.jpg",
+   "module": [
+    "05",
+    "25"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Jedes Kind geht mit der richtigen Person nach Hause."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Abholverbote sperren immer; jede Ausnahme braucht eine Begründung."
+  },
+  {
+   "id": "d-ganztag-app",
+   "hintergrund": "hell",
+   "eyebrow": "Dienstag 14:35 · Mutter · Julia Berger",
+   "h2": "Heute holt die Oma ab",
+   "text": "Eine Ausnahme in der App – und der Ganztag weiß Bescheid. Daneben: die Einladung zum Elternabend.",
+   "bild": "bilder/d-ganztag-app.jpg",
+   "module": [
+    "08",
+    "25"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Keine Zettel, keine Anrufe – und trotzdem sicher."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Abholperson wird im Ganztag angezeigt; die Begründung bleibt im Protokoll."
+  },
+  {
+   "id": "kapitel-mittwoch",
+   "hintergrund": "tief",
+   "eyebrow": "Mittwoch, 25. November",
+   "kapitel": "Lernen, prüfen, planen",
+   "lead": "Eine Lernzielkontrolle mit Nachteilsausgleich, Material für die Klasse und ein Ausflug in den Zoo.",
+   "szenen": [
+    "Ein Vorschlag, keine Automatik",
+    "Das Notenbuch",
+    "Kompetenzen statt nur Noten",
+    "Zeugnisse: was das Land vorgibt",
+    "Material für die 2b",
+    "Ein Videoraum für die Klasse",
+    "Ausflug in den Zoo",
+    "8 € für den Zoo",
+    "Zahlung und Termine in der App"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Mittwoch, 25. November: Eine Lernzielkontrolle mit Nachteilsausgleich, Material für die Klasse und ein Ausflug in den Zoo. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "w-pruefungsvorschlag",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 8:55 · Lehrkraft · Katrin Lorenz",
+   "h2": "Ein Vorschlag, keine Automatik",
+   "text": "Heute steht eine Lernzielkontrolle an. SchulPerfekt schlägt den Prüfungsmodus vor – mit Zeitzugabe aus dem Nachteilsausgleich. Frau Lorenz entscheidet.",
+   "bild": "bilder/w-pruefungsvorschlag.jpg",
+   "module": [
+    "15",
+    "06",
+    "07"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Faire Bedingungen für jedes Kind – und die Lehrkraft behält das Heft in der Hand."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Gezeigt wird nur die Zeitzugabe, nie die Begründung. Der Vorschlag startet nichts von selbst."
+  },
+  {
+   "id": "w-notenbuch",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 10:00 · Lehrkraft",
+   "h2": "Das Notenbuch",
+   "text": "Leistungsnachweise mit Gewicht, Notenschnitt und Vorschlag. Die Lernzielkontrolle von heute ist schon angelegt.",
+   "bild": "bilder/w-notenbuch.jpg",
+   "module": [
+    "06"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Noten, die man erklären kann."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Vorschlag entscheidet nichts; Korrekturen brauchen einen Grund und bleiben versioniert."
+  },
+  {
+   "id": "w-leistung",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 10:10 · Lehrkraft",
+   "h2": "Kompetenzen statt nur Noten",
+   "text": "Im zweiten Schuljahr zählt das Kompetenzraster – Grundlage für das Berichtszeugnis.",
+   "bild": "bilder/w-leistung.jpg",
+   "module": [
+    "06"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Stärken sichtbar machen, nicht nur Defizite."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Bereiche kommen aus dem Landesprofil (Lehrplan NRW)."
+  },
+  {
+   "id": "w-zeugnisse",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 11:00 · Lehrkraft",
+   "h2": "Zeugnisse: was das Land vorgibt",
+   "text": "Frau Lorenz will Halbjahreszeugnisse vorbereiten. SchulPerfekt erklärt, warum es nicht geht: In Klasse 2 gibt es laut Landesprofil im ersten Halbjahr kein Zeugnis.",
+   "bild": "bilder/w-zeugnisse.jpg",
+   "module": [
+    "06",
+    "21"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Gesperrte Aktionen erklären sich – mit Grund und Quelle."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Ab Klasse 3 entstehen aus Notenbuch und Kompetenzraster Vorschläge; Freigabe durch die Schulleitung. Die Regel ist als „⚑ prüfen“ markiert."
+  },
+  {
+   "id": "w-dateien",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 12:00 · Lehrkraft",
+   "h2": "Material für die 2b",
+   "text": "Arbeitsblätter im Ordner der Klasse – mit Versionen und Freigabelinks, die ablaufen.",
+   "bild": "bilder/w-dateien.jpg",
+   "module": [
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Das Material ist da, wo die Klasse es findet."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Lehrkräfte legen ab, Mitglieder lesen. Inhalte liegen in der Datenbank und damit in jeder Sicherung."
+  },
+  {
+   "id": "w-video",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 12:10 · Lehrkraft",
+   "h2": "Ein Videoraum für die Klasse",
+   "text": "Für den Elternabend oder den Unterricht zu Hause: ein fester Raum je Klasse beim Jitsi-Server des Trägers.",
+   "bild": "bilder/w-video.jpg",
+   "module": [
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Dabei sein, auch wenn man nicht kommen kann."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Zugang per Token ohne E-Mail-Adresse; gespeichert wird nur, wer eröffnet hat."
+  },
+  {
+   "id": "w-veranstaltungen",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 13:00 · Lehrkraft",
+   "h2": "Ausflug in den Zoo",
+   "text": "Geplant, von der Schulleitung genehmigt, Elternbrief mit Zusage und Absage verschickt. Die Begleitung ist für die Vertretung eingetragen.",
+   "bild": "bilder/w-veranstaltungen.jpg",
+   "module": [
+    "09",
+    "04"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Ein Ausflug, an den alle denken – auch die Vertretungsplanung."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Wer absagt, wird im Unterricht erwartet; wer teilnimmt, ist im Klassenbuch entschuldigt."
+  },
+  {
+   "id": "w-finanzen",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 13:30 · Lehrkraft",
+   "h2": "8 € für den Zoo",
+   "text": "Die Einsammlung zeigt je Kind, was bezahlt ist. Befreiungen sieht nur, wer die Aktion verwaltet.",
+   "bild": "bilder/w-finanzen.jpg",
+   "module": [
+    "16"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Kein Kind bleibt zurück, weil Geld knapp ist – und niemand erfährt es."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Barzahlung mit Quittung in der App; die Abrechnung nennt keine Namen."
+  },
+  {
+   "id": "w-eltern-zahlung",
+   "hintergrund": "hell",
+   "eyebrow": "Mittwoch 18:00 · Mutter · Julia Berger",
+   "h2": "Zahlung und Termine in der App",
+   "text": "Die offene Zahlung für den Zoo steht in der App – neben Ganztag und Elternbrief.",
+   "bild": "bilder/w-eltern-zahlung.jpg",
+   "module": [
+    "08",
+    "16"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Alles zur Schule an einem Ort."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Eltern sehen nur das eigene Kind."
+  },
+  {
+   "id": "kapitel-donnerstag",
+   "hintergrund": "tief",
+   "eyebrow": "Donnerstag, 26. November",
+   "kapitel": "Podium, Eltern, Gremien, Kollegium",
+   "lead": "Ein Quiz in der 2b, Elternsprechtag mit Wünschen, Wahl der Klassenpflegschaft, eine Beurlaubung und eine Fortbildung.",
+   "szenen": [
+    "Podium in der Mathestunde",
+    "Wer ist schon dabei?",
+    "Die erste Frage",
+    "Siegerehrung",
+    "Auswertung und Notenbuch",
+    "Werkzeuge im Unterricht",
+    "Die Zeichenfläche",
+    "Der Elternsprechtag ist geplant",
+    "Meine Termine",
+    "Die Klassenpflegschaft ist gewählt",
+    "Beurlaubung für eine Familienfeier",
+    "Über den Antrag entscheiden",
+    "Eine Fortbildung beantragen",
+    "Die Klassenkasse",
+    "Einwilligungen"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Donnerstag, 26. November: Ein Quiz in der 2b, Elternsprechtag mit Wünschen, Wahl der Klassenpflegschaft, eine Beurlaubung und eine Fortbildung. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "d-quiz",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 10:00 · Lehrkraft · Katrin Lorenz",
+   "h2": "Podium in der Mathestunde",
+   "text": "Aus der Stunde heraus: Quiz „Einmaleins mit 7“ für die 2b, Teilnahme mit Konto. Die Leinwand öffnet sich am Beamer, die Schul-Tablets der Kinder öffnen die Runde von selbst.",
+   "bild": "bilder/d-quiz.jpg",
+   "module": [
+    "14",
+    "06"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Ein Klick in der Stunde – kein Kahoot-Konto, keine Liste mit Spitznamen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Quizze liegen in SchulPerfekt (Import und Export im Podium-Format, im Kollegium teilbar). Alternativ „Spitzname per QR/PIN“: dann bleibt alles anonym."
+  },
+  {
+   "id": "d-podium-lobby",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 10:02 · Leinwand",
+   "h2": "Wer ist schon dabei?",
+   "text": "Die Kinder erscheinen als 3D-Figuren mit Vorname und Initial. Wer noch fehlt, steht daneben – krank gemeldet oder ohne Gerät.",
+   "bild": "bilder/d-podium-lobby.jpg",
+   "module": [
+    "14",
+    "05"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Mitmachen mit dem eigenen Konto – niemand gibt sich einen fremden Namen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Podium stammt von Klaus Liebler (MIT-Lizenz); Leinwand und Spielablauf sind übernommen, die Daten liegen in der SchulPerfekt-Datenbank."
+  },
+  {
+   "id": "d-podium-frage",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 10:04 · Leinwand",
+   "h2": "Die erste Frage",
+   "text": "Antworten in Farbe, Form und Buchstabe – barrierearm. Die Leinwand zeigt, wie viele schon geantwortet haben, nicht wer.",
+   "bild": "bilder/d-podium-frage.jpg",
+   "module": [
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Spannung für alle, Bloßstellung für niemanden."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Punkte wie in Podium: nur die exakt richtige Auswahl zählt, schneller gibt mehr, Serien geben Bonus."
+  },
+  {
+   "id": "d-podium-sieger",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 10:12 · Leinwand",
+   "h2": "Siegerehrung",
+   "text": "Nach fünf Fragen das Podest – mit Musik und Konfetti.",
+   "bild": "bilder/d-podium-sieger.jpg",
+   "module": [
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Üben, das Spaß macht."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Gemeinfreie Musik und 3D-Modelle (CC0); keine Google-Schriften, keine Anfragen an Dritte."
+  },
+  {
+   "id": "d-podium-auswertung",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 10:15 · Lehrkraft · Katrin Lorenz",
+   "h2": "Auswertung und Notenbuch",
+   "text": "Je Frage anonym, je Kind mit Punkten und Notenvorschlag. Mit einem Klick als Lernzielkontrolle ins Notenbuch – wer gefehlt hat, bekommt keine Note.",
+   "bild": "bilder/d-podium-auswertung.jpg",
+   "module": [
+    "06",
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Die Lernzielkontrolle ist schon korrigiert."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Vorschlag entscheidet nichts: Die Lehrkraft prüft und ändert. Spitznamen-Runden lassen sich nicht benoten."
+  },
+  {
+   "id": "d-werkzeuge",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 11:00 · Lehrkraft · Katrin Lorenz",
+   "h2": "Werkzeuge im Unterricht",
+   "text": "Die Zeichenfläche für die 2b: „Mein Weg zur Schule“ mit Vorlage. Wer gespeichert hat, sieht Frau Lorenz sofort – die Zeichnung liegt im Ordner des Kindes.",
+   "bild": "bilder/d-werkzeuge.jpg",
+   "module": [
+    "14"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Ein Werkzeug, eine Lerngruppe, ein Klick – und die Abgaben sind schon da."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "GeoGebra, H5P und Excalidraw laufen in SchulPerfekt selbst. Externe Apps starten über LTI 1.3 und erhalten nur ein Pseudonym je App; ohne Vertrag zur Auftragsverarbeitung gar nichts."
+  },
+  {
+   "id": "d-zeichenflaeche",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 11:05 · Tablet der 2b",
+   "h2": "Die Zeichenfläche",
+   "text": "Die Kinder zeichnen auf dem Tablet; „Speichern“ legt eine neue Version in ihren Ordner.",
+   "bild": "bilder/d-zeichenflaeche.jpg",
+   "module": [
+    "14",
+    "15"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Meine Zeichnung gehört mir – und ist morgen noch da."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Schriften und Programm kommen vom Schulserver, nicht aus dem Netz."
+  },
+  {
+   "id": "t-sprechtag",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 13:30 · Schulleitung",
+   "h2": "Der Elternsprechtag ist geplant",
+   "text": "Eltern wünschen sich Gespräche in der App. Die Planung verteilt die Termine ohne Doppelbelegung – Geschwister hintereinander.",
+   "bild": "bilder/t-sprechtag.jpg",
+   "module": [
+    "09",
+    "08"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Kein Zettel, keine Warteschlange – jede Familie hat ihre Zeiten."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Dringende Wünsche zuerst; veröffentlicht wird erst nach dem Planungslauf."
+  },
+  {
+   "id": "t-sprechtag-app",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 14:00 · Mutter · Julia Berger",
+   "h2": "Meine Termine",
+   "text": "Julia Berger sieht ihre Termine bei Frau Lorenz und Frau Neumann – mit Raum.",
+   "bild": "bilder/t-sprechtag-app.jpg",
+   "module": [
+    "08",
+    "09"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Planbar für Eltern, die arbeiten."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Ganztag, Zoo-Zahlung und Sprechtag stehen auf einer Seite."
+  },
+  {
+   "id": "t-gremien",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 14:30 · Klassenleitung",
+   "h2": "Die Klassenpflegschaft ist gewählt",
+   "text": "Wahlberechtigte kommen aus dem Familienmodell, das Protokoll entsteht automatisch. Vorsitz: Julia Berger.",
+   "bild": "bilder/t-gremien.jpg",
+   "module": [
+    "33",
+    "23"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulgemeinschaft",
+    "satz": "Mitwirkung ohne Formularchaos."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Je Kind eine Stimme ⚑ prüfen; Stichwahlen und unstimmige Zählungen erkennt SchulPerfekt."
+  },
+  {
+   "id": "t-beurlaubung-app",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 15:00 · Mutter · Julia Berger",
+   "h2": "Beurlaubung für eine Familienfeier",
+   "text": "Der Antrag geht an die zuständige Stelle – bis zur Schulregel an die Klassenleitung, darüber an die Schulleitung.",
+   "bild": "bilder/t-beurlaubung-app.jpg",
+   "module": [
+    "08",
+    "05"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Klare Wege statt „Wen frage ich da eigentlich?“"
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Bescheid geht an alle Sorgeberechtigten."
+  },
+  {
+   "id": "t-beurlaubungen",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 15:10 · Klassenleitung",
+   "h2": "Über den Antrag entscheiden",
+   "text": "Frau Lorenz sieht den Antrag mit Zeitraum und Anlass und entscheidet mit Begründung.",
+   "bild": "bilder/t-beurlaubungen.jpg",
+   "module": [
+    "05",
+    "21"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Entscheiden mit einem Klick – der Bescheid schreibt sich selbst."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Beurlaubung erklärt das Fehlen später im Klassenbuch."
+  },
+  {
+   "id": "t-personal",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 15:30 · Lehrkraft",
+   "h2": "Eine Fortbildung beantragen",
+   "text": "Frau Lorenz beantragt die Fortbildung „Lesen lernen mit digitalen Medien“. Genehmigt wird sie später mit zweitem Faktor.",
+   "bild": "bilder/t-personal.jpg",
+   "module": [
+    "13",
+    "28"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Weiterlernen, ohne Formularweg."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Genehmigung meldet die Abwesenheit an die Vertretungsplanung."
+  },
+  {
+   "id": "t-kasse",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 16:00 · Lehrkraft",
+   "h2": "Die Klassenkasse",
+   "text": "Einnahmen und Ausgaben mit Beleg; ab 50 € bestätigt eine zweite Person.",
+   "bild": "bilder/t-kasse.jpg",
+   "module": [
+    "16"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Jeder Euro nachvollziehbar."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Bestand wird berechnet, nie getippt."
+  },
+  {
+   "id": "t-einwilligungen-app",
+   "hintergrund": "hell",
+   "eyebrow": "Donnerstag 19:00 · Mutter · Julia Berger",
+   "h2": "Einwilligungen",
+   "text": "Foto in der Klassenliste? Bilder auf der Homepage? Freiwillig, jederzeit widerrufbar, für genau diesen Text.",
+   "bild": "bilder/t-einwilligungen-app.jpg",
+   "module": [
+    "08",
+    "01"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Die Familie entscheidet – und kann es sich anders überlegen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Ändert sich der Text, wird neu gefragt."
+  },
+  {
+   "id": "kapitel-freitag",
+   "hintergrund": "tief",
+   "eyebrow": "Freitag, 27. November",
+   "kapitel": "Rückblick, Träger und Aufsicht",
+   "lead": "Die Woche wird abgeschlossen: Aufgaben, Kennzahlen, der Schulträger vergibt den Auftrag, die Schulaufsicht bestätigt die Meldung.",
+   "szenen": [
+    "Wochenbilanz auf der Startseite",
+    "Aufgaben in Körben",
+    "Der Schulträger sieht nur, was er braucht",
+    "Meldung an die Schulaufsicht",
+    "Die Schulaufsicht bestätigt",
+    "Kennzahlen zum Stichtag",
+    "SmartStatistics: fragen statt basteln",
+    "Die KI fragt, die Daten bleiben hier",
+    "Auslagen erstatten",
+    "Wie geht es den Kindern?",
+    "Personal im Blick",
+    "Die Akte der Woche",
+    "Die Geräte der Schule",
+    "Der Betrieb",
+    "Das Protokoll",
+    "Halbjahreszeugnisse der 4d",
+    "Fertig zur Konferenz",
+    "Das Zeugnis in der App",
+    "Hilfe und Touren"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Freitag, 27. November: Die Woche wird abgeschlossen: Aufgaben, Kennzahlen, der Schulträger vergibt den Auftrag, die Schulaufsicht bestätigt die Meldung. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "f-was",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 9:30 · Schulleitung · Annette Brenner",
+   "h2": "Wochenbilanz auf der Startseite",
+   "text": "Am Freitag dieselbe Startseite: Die Woche ist geschafft – keine Abwesenheit, kein Ausfall. Offen sind noch die eskalierte Fluchttür und zwei Auslagen, jeweils mit dem passenden Knopf; der Rücklauf zum Zoo-Brief läuft.",
+   "bild": "bilder/f-was.jpg",
+   "module": [
+    "20"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Der Kopf ist frei für das, was heute wichtig ist."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Aufgaben entstehen aus Regeln und schließen sich selbst, wenn ihr Anlass entfällt."
+  },
+  {
+   "id": "f-aufgaben",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 7:35 · Schulleitung",
+   "h2": "Aufgaben in Körben",
+   "text": "Die Fluchttür ist eskaliert, zwei Auslagen warten auf die Freigabe.",
+   "bild": "bilder/f-aufgaben.jpg",
+   "module": [
+    "20"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Nichts bleibt liegen, weil es niemandem gehört."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Körbe gehören Rollen, nicht Personen – Vertretung im Urlaub inklusive."
+  },
+  {
+   "id": "f-traeger",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 8:00 · Schulträger · Doris Lehmann",
+   "h2": "Der Schulträger sieht nur, was er braucht",
+   "text": "Schülerzahlen, Ganztag, Mängel aller Schulen und eine Prognose – ohne einen einzigen Namen eines Kindes.",
+   "bild": "bilder/f-traeger.jpg",
+   "module": [
+    "18",
+    "11"
+   ],
+   "gewinn": {
+    "marke": "Für die Stadt",
+    "satz": "Planen mit Zahlen statt mit Telefonlisten."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Der Auftrag für die Fluchttür ist vergeben; die Schule sieht es sofort."
+  },
+  {
+   "id": "f-aufsicht-schule",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 9:00 · Schulleitung",
+   "h2": "Meldung an die Schulaufsicht",
+   "text": "Ein besonderes Vorkommnis: die klemmende Fluchttür. Die Meldung geht direkt an die Schulaufsicht.",
+   "bild": "bilder/f-aufsicht-schule.jpg",
+   "module": [
+    "19",
+    "21"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Melden ist erledigt, nicht vergessen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Eingangsbestätigung kommt zurück in dieselbe Liste."
+  },
+  {
+   "id": "f-aufsicht",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 9:20 · Schulamt · Markus Feld",
+   "h2": "Die Schulaufsicht bestätigt",
+   "text": "Eingang bestätigen, nachfragen, Kennzahlen zum Unterrichtsausfall – ohne Zugriff auf Einzeldaten.",
+   "bild": "bilder/f-aufsicht.jpg",
+   "module": [
+    "19",
+    "17"
+   ],
+   "gewinn": {
+    "marke": "Für die Aufsicht",
+    "satz": "Ein Überblick, der niemanden bloßstellt."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kennzahlen werden zur Laufzeit aus den Daten der Schule berechnet."
+  },
+  {
+   "id": "f-statistik",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 10:00 · Schulleitung",
+   "h2": "Kennzahlen zum Stichtag",
+   "text": "Kontrollzahlen für die amtliche Statistik und der Unterrichtsausfall je Monat – mit Plausibilitätsprüfung.",
+   "bild": "bilder/f-statistik.jpg",
+   "module": [
+    "17"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Die Statistik ist kein Wochenendprojekt mehr."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Export im amtlichen Format über SchILD-NRW ⚑ prüfen."
+  },
+  {
+   "id": "f-smartstatistik",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 10:15 · Schulleitung · Annette Brenner",
+   "h2": "SmartStatistics: fragen statt basteln",
+   "text": "Wie viele Kinder sind im Ganztag, je Jahrgang? Die Statistik entsteht aus einem Katalog – per Formular oder durch einen KI-Agenten. Zu kleine Zahlen blendet SchulPerfekt aus.",
+   "bild": "bilder/f-smartstatistik.jpg",
+   "module": [
+    "17",
+    "22"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Die nächste Anfrage vom Amt ist in fünf Minuten beantwortet."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Mindestens 5 Personen je Wert, bei Gesundheits- und Förderdaten 10 (Landesprofil). Wer zweimal fast dasselbe fragt, um Einzelne herauszurechnen, wird abgewiesen – mit Eintrag im Protokoll."
+  },
+  {
+   "id": "f-agenten",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 10:20 · Schulleitung",
+   "h2": "Die KI fragt, die Daten bleiben hier",
+   "text": "Ein KI-Agent darf im Namen der Schulleitung Statistiken beschreiben und ausführen – er sieht aber nur den Katalog und Metadaten, nie Werte. Live-Trigger laufen erst nach Freigabe.",
+   "bild": "bilder/f-agenten.jpg",
+   "module": [
+    "22",
+    "01"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Daten gehen nie durch ein KI-Modell."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Angebunden über MCP mit Anmeldung über SchulPerfekt (OAuth), nur von der Systemverwaltung freigegebene Clients, jederzeit trennbar. Ausprobieren darf die KI an der Übungsschule mit erfundenen Daten."
+  },
+  {
+   "id": "f-auslagen",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 10:30 · Schulleitung",
+   "h2": "Auslagen erstatten",
+   "text": "Frau Lorenz hat Plakate für das Lesefest gekauft. Der Beleg ist dabei, die Schulleitung gibt frei.",
+   "bild": "bilder/f-auslagen.jpg",
+   "module": [
+    "16"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Niemand legt mehr dauerhaft Geld für die Schule aus."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Doppelte Belege erkennt SchulPerfekt; die eigene Auslage gibt immer jemand anderes frei."
+  },
+  {
+   "id": "f-wohlbefinden",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 10:45 · Schulleitung",
+   "h2": "Wie geht es den Kindern?",
+   "text": "Die dritten und vierten Klassen haben anonym gesagt, wie es ihnen geht. Zwei Kinder haben dem Kummerkasten geschrieben – das liest nur das Beratungsteam.",
+   "bild": "bilder/f-wohlbefinden.jpg",
+   "module": [
+    "24"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Wer etwas auf dem Herzen hat, wird gehört – ohne sich bloßzustellen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Antworten ohne Namen, Auswertung erst ab fünf Antworten je Klasse; den Kummerkasten liest nur das Beratungsteam (Schulsozialarbeit, Vertrauenslehrkraft), nicht die Schulleitung."
+  },
+  {
+   "id": "f-personal",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 11:00 · Schulleitung",
+   "h2": "Personal im Blick",
+   "text": "Deputat, Anrechnungen und Ist aus der Unterrichtsverteilung; Mehrarbeit aus dem Tagesplan.",
+   "bild": "bilder/f-personal.jpg",
+   "module": [
+    "13"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Mehrarbeit wird gesehen – und ausgeglichen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Keine Personalakte: nur, was die Schulorganisation braucht."
+  },
+  {
+   "id": "f-dokumente",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 11:30 · Schulleitung",
+   "h2": "Die Akte der Woche",
+   "text": "Unfallanzeige, Übungsbericht, Wahlprotokoll, Meldung: eingefroren und in der Akte.",
+   "bild": "bilder/f-dokumente.jpg",
+   "module": [
+    "21"
+   ],
+   "gewinn": {
+    "marke": "Für alle",
+    "satz": "Was einmal gilt, bleibt so – nachweisbar."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Neuausstellung nur mit Grund; das Original bleibt erhalten."
+  },
+  {
+   "id": "f-geraete",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 12:00 · Systemverwaltung · Leon Martens",
+   "h2": "Die Geräte der Schule",
+   "text": "Tablets per QR-Code eingerichtet, der 2b zugeordnet; Grundprofile je Klasse – ohne fremdes MDM.",
+   "bild": "bilder/f-geraete.jpg",
+   "module": [
+    "15"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Geräte, die einfach funktionieren – und Privates bleibt privat."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Android zuerst; iOS und Windows sind im Endausbau gleichrangig vorgesehen."
+  },
+  {
+   "id": "f-betrieb",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 12:30 · Systemverwaltung",
+   "h2": "Der Betrieb",
+   "text": "Sicherung mit Rücksicherungsprobe, Zustellkanäle, Zeitplanerläufe – auf einen Blick.",
+   "bild": "bilder/f-betrieb.jpg",
+   "module": [
+    "01"
+   ],
+   "gewinn": {
+    "marke": "Für den Träger",
+    "satz": "Ein System, das man selbst betreiben kann."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Open Source unter EUPL-1.2; Mandantentrennung in der Datenbank."
+  },
+  {
+   "id": "f-protokoll",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 13:00 · Systemverwaltung",
+   "h2": "Das Protokoll",
+   "text": "Nur anhängend, mit Prüfsummenkette. Personen erscheinen pseudonym.",
+   "bild": "bilder/f-protokoll.jpg",
+   "module": [
+    "01",
+    "20"
+   ],
+   "gewinn": {
+    "marke": "Für alle",
+    "satz": "Nachvollziehbar, wer was wann getan hat."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Auch jede Automatik steht im Protokoll."
+  },
+  {
+   "id": "f-zeugnis-entwurf",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 14:00 · Klassenleitung · Carina Vogel",
+   "h2": "Halbjahreszeugnisse der 4d",
+   "text": "Frau Vogel legt die Entwürfe an. Notenvorschläge kommen aus dem Notenbuch, Textbausteine aus dem Kompetenzraster – übernehmen oder ändern. Englisch hat Herr Hansen schon eingetragen.",
+   "bild": "bilder/f-zeugnis-entwurf.jpg",
+   "module": [
+    "06"
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Ein Zeugnis, das zeigt, was ein Kind kann – ohne Abschreiben aus fünf Listen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Vorschläge entscheiden nichts: Die Lehrkraft übernimmt oder ändert. Fachlehrkräfte schreiben nur ihr Fach, alles andere die Klassenleitung."
+  },
+  {
+   "id": "f-zeugnis-konferenz",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 14:30 · Schulleitung",
+   "h2": "Fertig zur Konferenz",
+   "text": "Alle Zeugnisse der 4d sind vollständig, mit begründeter Empfehlung für die weiterführende Schule. Die Schulleitung gibt sie in einem Schritt frei.",
+   "bild": "bilder/f-zeugnis-konferenz.jpg",
+   "module": [
+    "06"
+   ],
+   "gewinn": {
+    "marke": "Für die Schulleitung",
+    "satz": "Die Zeugniskonferenz beginnt mit einer fertigen Liste – nicht mit Nacharbeit."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Fehlt etwas, nennt SchulPerfekt den Abschnitt; Noten 5 oder 6 sind als „Gefährdung prüfen“ markiert. Art des Zeugnisses je Jahrgang laut Landesprofil (⚑ prüfen)."
+  },
+  {
+   "id": "f-zeugnis-eltern",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 15:00 · Mutter · Katharina Vogt",
+   "h2": "Das Zeugnis in der App",
+   "text": "Nach der Ausgabe findet Frau Vogt Lenas Halbjahreszeugnis in der App – als PDF zum Ansehen und Ausdrucken.",
+   "bild": "bilder/f-zeugnis-eltern.jpg",
+   "module": [
+    "06",
+    "08"
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Kein Zeugnis geht verloren – und beide Elternteile sehen es."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Fehltage stehen automatisch aus dem Klassenbuch im Zeugnis."
+  },
+  {
+   "id": "f-hilfe",
+   "hintergrund": "hell",
+   "eyebrow": "Freitag 13:30 · Kollegium",
+   "h2": "Hilfe und Touren",
+   "text": "Geführte Touren an der echten Oberfläche und eine Übungsschule, in der nichts das System verlässt.",
+   "bild": "bilder/f-hilfe.jpg",
+   "module": [
+    "32"
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Sicher ausprobieren, bevor es ernst wird."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "„Üben“ oben rechts wechselt in die Beispielschule."
+  },
+  {
+   "id": "kapitel-nebenan: das gymnasium",
+   "hintergrund": "tief",
+   "eyebrow": "Nebenan: das Gymnasium",
+   "kapitel": "Oberstufe ohne Excel",
+   "lead": "Dieselbe Software im Städtischen Gymnasium Lindenbrück (fiktiv): Kurswahl der EF, Kurse und Klausuren der Q1, eine Projektwoche.",
+   "szenen": [
+    "Der Wahlbogen",
+    "Wer hat gewählt, wo hakt es?",
+    "Kurse, Schienen, Klausuren",
+    "Projektwoche: fair zugeteilt"
+   ],
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kapitel Nebenan: das Gymnasium: Dieselbe Software im Städtischen Gymnasium Lindenbrück (fiktiv): Kurswahl der EF, Kurse und Klausuren der Q1, eine Projektwoche. Zum Überspringen bis zum nächsten Kapiteltrenner weiterklicken."
+  },
+  {
+   "id": "o-bogen",
+   "hintergrund": "hell",
+   "eyebrow": "Nebenan: das Gymnasium Freitag · Schüler · Can Reinelt (EF)",
+   "h2": "Der Wahlbogen",
+   "text": "Grund- oder Leistungskurs, schriftlich oder mündlich – die Belegprüfung zeigt sofort, was noch fehlt, mit der Regel und ihrer Quelle.",
+   "bild": "bilder/o-bogen.jpg",
+   "module": [
+    "03",
+    "06"
+   ],
+   "gewinn": {
+    "marke": "Für die Jugendlichen",
+    "satz": "Die Laufbahn verstehen, statt Regeln auswendig zu lernen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Belegregeln stehen als Daten im Landesprofil (APO-GOSt NRW, jede ⚑ prüfen) – nicht im Programmcode."
+  },
+  {
+   "id": "o-stand",
+   "hintergrund": "hell",
+   "eyebrow": "Nebenan: das Gymnasium Freitag · Stufenleitung · Jan Kowalski",
+   "h2": "Wer hat gewählt, wo hakt es?",
+   "text": "42 von 48 haben gewählt, einige mit offenen Regeln. Ein Klick öffnet den Wahlbogen – die Beratung sieht dasselbe.",
+   "bild": "bilder/o-stand.jpg",
+   "module": [
+    "03"
+   ],
+   "gewinn": {
+    "marke": "Für die Stufenleitung",
+    "satz": "Beraten statt Listen abgleichen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Die Jahrgangsstufe ist eine Lerngruppe; ihre Leitung heißt hier Stufenleitung, dazu kommt die Beratungslehrkraft."
+  },
+  {
+   "id": "o-klausurplan",
+   "hintergrund": "hell",
+   "eyebrow": "Nebenan: das Gymnasium Freitag · Stufenleitung · Sabine Oberhaus (Q1)",
+   "h2": "Kurse, Schienen, Klausuren",
+   "text": "Die Kurse der Q1 sind über Schienen gebildet. Der Klausurplan hält sich an eine Klausur am Tag und drei je Woche und meidet Ferien.",
+   "bild": "bilder/o-klausurplan.jpg",
+   "module": [
+    "03",
+    "06",
+    "05"
+   ],
+   "gewinn": {
+    "marke": "Für die Jugendlichen",
+    "satz": "Keine drei Klausuren in drei Tagen."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Kursbildung und Klausurplan rechnet derselbe Optimierer wie Stunden- und Vertretungsplan; übernommen wird erst nach Prüfung."
+  },
+  {
+   "id": "o-wahlen",
+   "hintergrund": "hell",
+   "eyebrow": "Nebenan: das Gymnasium Freitag · Stufenleitung",
+   "h2": "Projektwoche: fair zugeteilt",
+   "text": "Drei Wünsche je Person; die Zuteilung bevorzugt, dass alle einen ihrer ersten Wünsche bekommen, und hält Mindest- und Höchstzahlen ein.",
+   "bild": "bilder/o-wahlen.jpg",
+   "module": [
+    "03"
+   ],
+   "gewinn": {
+    "marke": "Für die Jugendlichen",
+    "satz": "Lieber alle den zweiten als einige den vierten Wunsch."
+   },
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Dasselbe Verfahren für Wahlpflichtfächer und AGs in allen Schulformen."
+  },
+  {
+   "id": "ausblick",
+   "hintergrund": "minze",
+   "eyebrow": "Was noch kommt",
+   "h2": "Module ohne Bildschirm in dieser Woche",
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Modul 26",
+     "titel": "Portfolio und Talente",
+     "text": "beschrieben in der Spezifikation, noch nicht umgesetzt"
+    },
+    {
+     "marke": "Modul 27",
+     "titel": "Schulsport",
+     "text": "beschrieben in der Spezifikation, noch nicht umgesetzt"
+    },
+    {
+     "marke": "Modul 29",
+     "titel": "Schulprogramm",
+     "text": "beschrieben in der Spezifikation, noch nicht umgesetzt"
+    }
+   ],
+   "lead": "Ebenso: Öffentlichkeit (Modul 30), Telefonie mit Sprachagent (Modul 31). Diese Folie zeigt bewusst keine Bilder – es gibt sie noch nicht.",
+   "notiz": "Ehrlicher Ausblick: Diese Module sind spezifiziert, aber noch nicht gebaut. Mensa und Zutritt (Modul 25) kommen nur über den Ganztag vor."
+  },
+  {
+   "id": "uebersicht",
+   "hintergrund": "hell",
+   "eyebrow": "Zum Nachschlagen",
+   "h2": "Welche Folie zeigt welches Modul",
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "zuordnung": {
+    "34": [
+     7
+    ],
+    "02": [
+     7,
+     15
+    ],
+    "03": [
+     8,
+     9,
+     10,
+     13,
+     14,
+     21,
+     90,
+     91,
+     92,
+     93
+    ],
+    "20": [
+     8,
+     23,
+     70,
+     71,
+     84
+    ],
+    "22": [
+     10,
+     13,
+     20,
+     76,
+     77
+    ],
+    "15": [
+     11,
+     12,
+     27,
+     44,
+     60,
+     82
+    ],
+    "10": [
+     13,
+     39,
+     40
+    ],
+    "13": [
+     14,
+     66,
+     80
+    ],
+    "01": [
+     15,
+     16,
+     68,
+     77,
+     83,
+     84
+    ],
+    "08": [
+     18,
+     19,
+     22,
+     24,
+     28,
+     29,
+     34,
+     42,
+     52,
+     61,
+     62,
+     64,
+     68,
+     87
+    ],
+    "05": [
+     18,
+     19,
+     24,
+     25,
+     26,
+     41,
+     55,
+     64,
+     65,
+     92
+    ],
+    "04": [
+     20,
+     21,
+     22,
+     50
+    ],
+    "09": [
+     22,
+     50,
+     61,
+     62
+    ],
+    "17": [
+     23,
+     74,
+     75,
+     76
+    ],
+    "32": [
+     23,
+     88
+    ],
+    "12": [
+     26,
+     32,
+     33,
+     34,
+     35
+    ],
+    "14": [
+     27,
+     30,
+     48,
+     49,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60
+    ],
+    "21": [
+     28,
+     35,
+     47,
+     65,
+     73,
+     81
+    ],
+    "11": [
+     36,
+     37,
+     38,
+     72
+    ],
+    "25": [
+     41,
+     42
+    ],
+    "06": [
+     44,
+     45,
+     46,
+     47,
+     54,
+     58,
+     85,
+     86,
+     87,
+     90,
+     92
+    ],
+    "07": [
+     44
+    ],
+    "16": [
+     51,
+     52,
+     67,
+     78
+    ],
+    "33": [
+     63
+    ],
+    "23": [
+     63
+    ],
+    "28": [
+     66
+    ],
+    "18": [
+     72
+    ],
+    "19": [
+     73,
+     74
+    ],
+    "24": [
+     79
+    ]
+   },
+   "notiz": "Für Rückfragen: direkt zur passenden Folie springen."
+  },
+  {
+   "id": "schluss",
+   "hintergrund": "tief",
+   "eyebrow": "Eine Woche, ein System",
+   "fuss": "Eine turbulente Schulwoche · echte Bildschirmfotos mit erfundenen Daten",
+   "aussage": [
+    {
+     "text": "Egal, was los ist: SchulPerfekt hilft, sich um das Wesentliche zu kümmern. "
+    },
+    {
+     "text": "Um die Kinder.",
+     "gelb": true
+    }
+   ],
+   "pillen": [
+    "Alles verbunden",
+    "Routinen laufen von selbst, mit Protokoll",
+    "Vorschläge vom System, Entscheidungen von Menschen",
+    "Offen und selbst betrieben"
+   ],
+   "notiz": "Zusammenfassung: Jedes Ereignis der Woche hat das nächste ausgelöst – ohne doppelte Eingaben."
+  }
+ ]
+}

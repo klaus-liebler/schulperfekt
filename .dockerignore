@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/TestResults/
+.git/
+.vs/
+android/
+docs/
+deploy/ausgabe/
+src/SchulPerfekt.Web/data/
+data/

@@ -1,0 +1,211 @@
+@page "/sitzungen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Termine
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Termine
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Konferenzen und Sitzungen – SchulPerfekt</PageTitle>
+<h1>Konferenzen und Sitzungen</h1>
+<p class="sc-unter">Einladung mit Frist (@SitzungDienst.Einladungsfrist Tage ⚑), Tagesordnung, Anwesenheit, Beschlussfähigkeit, Protokoll und Beschlüsse mit Umsetzung als
+    Aufgabe (Modul 9, FA-902; Gremien Modul 33, FA-3307). Teilnehmende ergeben sich aus der Art und lassen sich ergänzen.</p>
+
+<section class="sc-karte">
+    <Anlegen Objekt="Sitzung" Ok="Anlegen" Breite="680px" Geoeffnet="Leeren"
+             Grund="@(string.IsNullOrWhiteSpace(titel) || string.IsNullOrWhiteSpace(ort) ? "Bitte Titel und Ort angeben." : art == Sitzungsart.Klassenpflegschaft && klasse is null ? "Bitte die Klasse wählen." : null)">
+        <div class="sc-zeile">
+            <RadzenDropDown TValue="Sitzungsart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+            @if (art == Sitzungsart.Klassenpflegschaft)
+            {
+                <RadzenDropDown TValue="Guid?" @bind-Value="klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse" aria-label="Klasse" />
+            }
+        </div>
+        <input class="rz-textbox" @bind="titel" @bind:event="oninput" placeholder="Titel, z. B. 2. Lehrerkonferenz" aria-label="Titel" />
+        <div class="sc-zeile"><label>am</label><RadzenDatePicker TValue="DateTime" @bind-Value="tag" DateFormat="ddd dd.MM.yyyy" />
+            <label>um</label><input class="rz-textbox" type="time" @bind="uhrzeit" style="width:120px" aria-label="Uhrzeit" /></div>
+        <input class="rz-textbox" @bind="ort" @bind:event="oninput" placeholder="Ort, z. B. Lehrerzimmer" aria-label="Ort" />
+        <RadzenTextArea @bind-Value="tagesordnung" Rows="5" Placeholder="Tagesordnung, ein Punkt je Zeile" aria-label="Tagesordnung" />
+    </Anlegen>
+</section>
+
+@foreach (var s in sitzungen)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile"><h2>@s.Titel</h2><span class="sc-pille">@s.Art.Anzeigetext()</span>
+            <span class="sc-leise">@Schulzeit.Lokal(s.Beginn).ToString("ddd dd.MM.yyyy HH:mm") · @s.Ort · Leitung @s.Leitung</span>
+            @if (s.EingeladenAm is { } e) { <span class="sc-pille @(s.Fristgerecht ? "" : "warn")">eingeladen @e.ToString("dd.MM.")@(s.Fristgerecht ? "" : " (Frist unterschritten)")</span> }
+            @if (s.AbgeschlossenAm is not null) { <span class="sc-pille">Protokoll abgeschlossen</span> }</div>
+        <ol>@foreach (var p in s.Tagesordnung) { <li>@p.Titel</li> }</ol>
+        <p>
+            <b>Teilnehmende (@s.Teilnehmende.Count):</b>
+            @if (s.Teilnehmende.Any(t => t.Status != Sitzungsanwesenheit.Eingeladen)) { <span class="sc-pille @(s.Beschlussfaehig ? "" : "warn")">@(s.Beschlussfaehig ? "beschlussfähig" : "nicht beschlussfähig")</span> }
+        </p>
+        <div class="sc-zeile" style="flex-wrap:wrap">
+            @foreach (var t in s.Teilnehmende)
+            {
+                @if (s.Leiten && s.AbgeschlossenAm is null)
+                {
+                    <button type="button" class="sc-knopf leicht klein" title="Klicken wechselt: anwesend, entschuldigt, fehlt" @onclick="() => Wechseln(s, t)">
+                        @t.Name: @t.Status.Anzeigetext()@(t.Stimmberechtigt ? "" : " (beratend)")</button>
+                }
+                else
+                {
+                    <span class="sc-pille">@t.Name: @t.Status.Anzeigetext()</span>
+                }
+            }
+        </div>
+        @if (s.Beschluesse.Count > 0)
+        {
+            <h3>Beschlüsse</h3>
+            <ul>@foreach (var b in s.Beschluesse)
+                {
+                    <li>@(b.Punkt is { } p ? $"TOP {p}: " : "")<b>@b.Text</b> – @(b.Angenommen ? "angenommen" : "abgelehnt") (@b.Ja/@b.Nein/@b.Enthaltungen)
+                        @if (b.Umsetzung is { } u) { <span class="sc-leise">· Umsetzung @u bis @b.Bis?.ToString("dd.MM.")</span> }
+                        @if (b.UmgesetztAm is { } um) { <span class="sc-pille">umgesetzt @um.ToString("dd.MM.")</span> }
+                        else if (b.Umsetzung is not null) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Umgesetzt(b)">Umgesetzt …</button> }
+                        @if (s.Leiten && s.AbgeschlossenAm is null) { <button type="button" class="sc-knopf leicht klein" @onclick="() => BeschlussEntfernen(b)">Entfernen …</button> }</li>
+                }</ul>
+        }
+        @if (s.Protokoll is { } pr) { <div class="sc-fliesstext">@pr</div> }
+        @if (s.Leiten && s.AbgeschlossenAm is null)
+        {
+            <div class="sc-zeile">
+                @if (s.EingeladenAm is null) { <button type="button" class="sc-knopf" @onclick="() => Einladen(s)">Einladen …</button> }
+                <Anlegen Objekt="Teilnehmende Person" Ok="@(() => Hinzufuegen(s))" Geoeffnet="@(() => { person = null; stimme = true; })" Grund="@(person is null ? "Bitte die Person wählen." : null)">
+                    <Personenauswahl @bind-Value="person" Suche="@((sp, t) => sp.GetRequiredService<SchulPerfekt.Application.Campus.CampusDienst>().PersonenSuchenAsync(t))" />
+                    <label><input type="checkbox" @bind="stimme" /> stimmberechtigt</label>
+                </Anlegen>
+                <Anlegen Objekt="Beschluss" Ok="@(() => Beschliessen(s))" Breite="640px" Geoeffnet="@(() => { bText = ""; ja = nein = enth = 0; punkt = null; umsetzung = null; bis = null; })"
+                         Grund="@(string.IsNullOrWhiteSpace(bText) ? "Bitte den Beschlusstext angeben." : null)">
+                    <RadzenDropDown TValue="int?" @bind-Value="punkt" Data="@s.Tagesordnung.Select(p => new { Nr = (int?)p.Nummer, T = $"TOP {p.Nummer}: {p.Titel}" })"
+                                    TextProperty="T" ValueProperty="Nr" Placeholder="zu TOP (optional)" aria-label="Tagesordnungspunkt" />
+                    <RadzenTextArea @bind-Value="bText" Rows="3" Placeholder="Die Konferenz beschließt …" aria-label="Beschluss" />
+                    <div class="sc-zeile"><label>Ja</label><RadzenNumeric TValue="int" @bind-Value="ja" Min="0" Style="width:80px" />
+                        <label>Nein</label><RadzenNumeric TValue="int" @bind-Value="nein" Min="0" Style="width:80px" />
+                        <label>Enthaltung</label><RadzenNumeric TValue="int" @bind-Value="enth" Min="0" Style="width:80px" /></div>
+                    <label class="sc-feldname">Umsetzung durch (optional, wird Aufgabe)</label>
+                    <Personenauswahl @bind-Value="umsetzung" Suche="@((sp, t) => sp.GetRequiredService<SchulPerfekt.Application.Campus.CampusDienst>().PersonenSuchenAsync(t, true))" />
+                    <div class="sc-zeile"><label>bis</label><RadzenDatePicker TValue="DateTime?" @bind-Value="bis" DateFormat="dd.MM.yyyy" /></div>
+                </Anlegen>
+                <Anlegen Objekt="Protokoll" Titel="Protokoll" OkText="Speichern" Breite="760px" Ok="@(() => Protokoll(s))" Geoeffnet="@(() => protokoll = s.Protokoll ?? "")">
+                    <RadzenTextArea @bind-Value="protokoll" Rows="14" aria-label="Protokoll" />
+                </Anlegen>
+                <button type="button" class="sc-knopf leicht" @onclick="() => Abschliessen(s)">Protokoll abschließen …</button>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Sitzungsart>> Arten = Anzeige.Liste<Sitzungsart>();
+    private IReadOnlyList<Sitzungsansicht> sitzungen = [];
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Sitzungsart art;
+    private Guid? klasse;
+    private string titel = "", ort = "", tagesordnung = "", bText = "", protokoll = "";
+    private DateTime tag;
+    private TimeOnly uhrzeit = new(15, 0);
+    private Personenkurz? person, umsetzung;
+    private bool stimme = true;
+    private int ja, nein, enth;
+    private int? punkt;
+    private DateTime? bis;
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        await Laden();
+    }
+
+    private async Task Laden() => sitzungen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SitzungDienst>().ListeAsync()) ?? [];
+
+    private void Leeren()
+    {
+        art = Sitzungsart.Lehrerkonferenz;
+        klasse = null;
+        titel = ort = tagesordnung = "";
+        tag = Spieluhr.Heute.AddDays(10);
+        uhrzeit = new TimeOnly(15, 0);
+    }
+
+    private async Task<bool> Anlegen()
+    {
+        var beginn = Schulzeit.AlsUtc(DateOnly.FromDateTime(tag), uhrzeit);
+        var punkte = tagesordnung.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SitzungDienst>().AnlegenAsync(art, titel, beginn, ort, punkte, klasse)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Einladen(Sitzungsansicht s)
+    {
+        if (await Dialoge.BestaetigenAsync($"Einladung zu „{s.Titel}“ an {s.Teilnehmende.Count} Teilnehmende senden?", "Einladen?", "Einladen"))
+        {
+            var hinweis = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SitzungDienst>().EinladenAsync(s.Id));
+            Arbeit.Erfolg(hinweis ?? "Eingeladen.");
+            await Laden();
+        }
+    }
+
+    private async Task Wechseln(Sitzungsansicht s, Teilnahmezeile t)
+    {
+        var neu = t.Status switch
+        {
+            Sitzungsanwesenheit.Eingeladen or Sitzungsanwesenheit.Fehlt => Sitzungsanwesenheit.Anwesend,
+            Sitzungsanwesenheit.Anwesend => Sitzungsanwesenheit.Entschuldigt,
+            _ => Sitzungsanwesenheit.Fehlt,
+        };
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SitzungDienst>().AnwesenheitAsync(s.Id, t.PersonId, neu); return true; });
+        await Laden();
+    }
+
+    private async Task<bool> Hinzufuegen(Sitzungsansicht s)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SitzungDienst>().TeilnehmendeHinzufuegenAsync(s.Id, person!.Id, stimme); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Beschliessen(Sitzungsansicht s)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SitzungDienst>().BeschlussAsync(s.Id, punkt, bText, ja, nein, enth, umsetzung?.Id,
+            bis is { } b ? DateOnly.FromDateTime(b) : null)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Protokoll(Sitzungsansicht s)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SitzungDienst>().ProtokollAsync(s.Id, protokoll); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private async Task Abschliessen(Sitzungsansicht s)
+    {
+        if (await Dialoge.BestaetigenAsync($"Protokoll von „{s.Titel}“ abschließen? Danach sind Anwesenheit, Beschlüsse und Protokoll nicht mehr änderbar.", "Abschließen?", "Abschließen"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SitzungDienst>().AbschliessenAsync(s.Id); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task BeschlussEntfernen(Beschlusszeile b)
+    {
+        if (await Dialoge.LoeschenAsync($"Beschluss „{b.Text}“", "Eine Umsetzungsaufgabe dazu entfällt. Nach Abschluss des Protokolls ist das nicht mehr möglich."))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SitzungDienst>().BeschlussEntfernenAsync(b.Id); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task Umgesetzt(Beschlusszeile b)
+    {
+        if (await Dialoge.BestaetigenAsync($"Beschluss „{b.Text}“ als umgesetzt markieren?", "Umgesetzt?", "Umgesetzt"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SitzungDienst>().UmgesetztAsync(b.Id); return true; });
+            await Laden();
+        }
+    }
+}

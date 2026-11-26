@@ -1,0 +1,7 @@
+# Skripte für den Linux-Server immer mit LF (auch bei Checkout unter Windows)
+deploy/server/**/*.sh text eol=lf
+deploy/server/**/*.conf text eol=lf
+deploy/server/**/*.yml text eol=lf
+deploy/server/**/*.service text eol=lf
+deploy/server/**/*.timer text eol=lf
+deploy/server/*.beispiel text eol=lf

@@ -1,0 +1,40 @@
+@page "/konto"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Identitaet
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Konto – SchulPerfekt</PageTitle>
+<h1>Konto und zweiter Faktor</h1>
+<p class="sc-unter">Freigaben (Vertretungsplan, Schuljahreswechsel, Aufnahmeentscheidung) brauchen eine Anmeldung mit zweitem Faktor (FK-01 R6).</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte" style="max-width:640px">
+    <h2>Authenticator-App einrichten (TOTP)</h2>
+    @if (geheimnis is null)
+    {
+        <RadzenButton Text="Einrichtung beginnen" Click="Beginnen" />
+    }
+    else
+    {
+        <p>Bitte in der Authenticator-App ein neues Konto anlegen – per Link oder durch Eingabe des Schlüssels:</p>
+        <p><code style="font-size:15px">@Totp.AlsBase32(geheimnis)</code></p>
+        <p class="sc-leise">@uri</p>
+        <label>Aktueller Code aus der App</label>
+        <RadzenTextBox @bind-Value="code" Style="width:140px" />
+        <RadzenButton Text="Bestätigen" Click="Bestaetigen" />
+    }
+</section>
+
+@code {
+    private byte[]? geheimnis;
+    private string code = "", uri = "";
+    private NaechsteSchritte? folge;
+
+    private async Task Beginnen()
+    {
+        geheimnis = KontoDienst.ZweitenFaktorVorbereiten();
+        var nutzer = await Arbeit.NutzerAsync();
+        uri = Totp.Uri(nutzer.Identity?.Name ?? "SchulPerfekt", geheimnis);
+    }
+
+    private async Task Bestaetigen() => folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KontoDienst>().ZweitenFaktorBestaetigenAsync(geheimnis!, code));
+}

@@ -1,0 +1,67 @@
+@page "/rechte"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Rechte
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Identitaet
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Meine Rechte – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Meine Rechte</h1>
+        <p class="sc-unter">Welche Rollen Sie haben, woher sie kommen und bis wann (FK-01 „Bedienung“). Abgeleitete Rollen entstehen aus Stundenplan, Klassenzuordnung und Familienmodell – niemand muss sie von Hand vergeben oder entziehen.</p>
+    </div>
+</div>
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        <thead><tr><th>Rolle</th><th>Bereich</th><th>Herkunft</th><th>bis</th></tr></thead>
+        <tbody>
+            @foreach (var r in rollen)
+            {
+                <tr><td>@Berechtigungen.Text(r.Rolle)</td><td>@r.Bereichsart.Anzeigetext() (@r.Bereich.Count)</td><td>@r.Herkunft</td><td>@(r.Bis?.ToString("dd.MM.yyyy") ?? "–")</td></tr>
+            }
+        </tbody>
+    </table>
+</section>
+@if (rollen.Any(r => r.Rolle is Rolle.Systemverwaltung or Rolle.Schulleitung))
+{
+    <section class="sc-karte">
+        <h2>Warum darf X das (nicht)?</h2>
+        <p class="sc-unter">Prüfablauf Schritt für Schritt (FK-01 „Rechteprüfung“).</p>
+        <div class="sc-zeile">
+            <div style="min-width:280px"><Personenauswahl Value="@personAuswahl" ValueChanged="@((Personenkurz? p) => { personAuswahl = p; person = p?.Id ?? Guid.Empty; })"
+                             Suche="@((sp, t) => sp.GetRequiredService<Personenakte>().SuchenAsync(t))" Platzhalter="Name eintippen …" /></div>
+            <RadzenDropDown @bind-Value="taetigkeit" Data="@(Anzeige.Liste(Enum.GetValues<Taetigkeit>()))" TextProperty="Text" ValueProperty="Wert" Style="width:140px" />
+            <RadzenDropDown @bind-Value="kategorie" Data="@(Anzeige.Liste(Enum.GetValues<Datenkategorie>()))" TextProperty="Text" ValueProperty="Wert" Style="width:200px" />
+            <RadzenButton Text="Prüfen" Click="Pruefen" />
+        </div>
+        @if (pruefung is not null)
+        {
+            <ol>
+                @foreach (var s in pruefung.Schritte)
+                {
+                    <li style="color:@(s.Bestanden ? "inherit" : "var(--sc-krit)")">@s.Text</li>
+                }
+            </ol>
+            <p class="@(pruefung.Ergebnis.Erlaubt ? "sc-info" : "sc-hinweis")">@(pruefung.Ergebnis.Erlaubt ? "Erlaubt." : pruefung.Ergebnis.Erklaerung)</p>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<WirksameRolle> rollen = [];
+    private Personenkurz? personAuswahl;
+    private Guid person;
+    private Taetigkeit taetigkeit = Taetigkeit.Lesen;
+    private Datenkategorie kategorie = Datenkategorie.Fehlzeitgruende;
+    private Rechtepruefung? pruefung;
+
+    protected override async Task OnInitializedAsync() => rollen = await Arbeit.MitAsync<Rechtepruefer, IReadOnlyList<WirksameRolle>>(r => r.EigeneRollenAsync());
+
+
+    private async Task Pruefen() => pruefung = await Arbeit.MitAsync(async sp =>
+    {
+        var a = sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>();
+        return await sp.GetRequiredService<Rechtepruefer>().PruefenMitSchrittenAsync(person, taetigkeit, kategorie, Gegenstandsbereich.Schule(a.Schule), a.Heute);
+    });
+}

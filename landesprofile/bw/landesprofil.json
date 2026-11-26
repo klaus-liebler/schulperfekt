@@ -1,0 +1,743 @@
+{
+  "kuerzel": "bw",
+  "name": "Baden-Württemberg",
+  "version": 1,
+  "gueltigAb": "2026-08-01",
+  "hinweis": "Zweites Profil. Alle rechtlichen Werte sind Vorschläge und als „⚑ prüfen“ markiert (SchG BW, Schulbesuchsverordnung).",
+  "landesprogramm": "ASV-BW",
+  "volljaehrigkeit": 18,
+  "einschulungsalter": 6,
+  "einschulungsStichtag": "08-31",
+  "schulformen": [
+    {
+      "schluessel": "GS",
+      "text": "Grundschule"
+    },
+    {
+      "schluessel": "HS",
+      "text": "Hauptschule"
+    },
+    {
+      "schluessel": "RS",
+      "text": "Realschule"
+    },
+    {
+      "schluessel": "GE",
+      "text": "Gesamtschule"
+    },
+    {
+      "schluessel": "GY",
+      "text": "Gymnasium"
+    }
+  ],
+  "faecher": [
+    {
+      "kuerzel": "D",
+      "name": "Deutsch",
+      "landesschluessel": "D"
+    },
+    {
+      "kuerzel": "M",
+      "name": "Mathematik",
+      "landesschluessel": "M"
+    },
+    {
+      "kuerzel": "SU",
+      "name": "Sachunterricht",
+      "landesschluessel": "SU"
+    },
+    {
+      "kuerzel": "E",
+      "name": "Englisch",
+      "landesschluessel": "E"
+    },
+    {
+      "kuerzel": "KU",
+      "name": "Kunst",
+      "landesschluessel": "KU"
+    },
+    {
+      "kuerzel": "MU",
+      "name": "Musik",
+      "landesschluessel": "MU"
+    },
+    {
+      "kuerzel": "SP",
+      "name": "Sport",
+      "landesschluessel": "SP"
+    },
+    {
+      "kuerzel": "ER",
+      "name": "Evangelische Religionslehre",
+      "landesschluessel": "ER"
+    },
+    {
+      "kuerzel": "KR",
+      "name": "Katholische Religionslehre",
+      "landesschluessel": "KR"
+    },
+    {
+      "kuerzel": "FÖ",
+      "name": "Förderunterricht",
+      "landesschluessel": "FOE"
+    },
+    {
+      "kuerzel": "ETH",
+      "name": "Ethik",
+      "landesschluessel": "ETH"
+    }
+  ],
+  "stundentafeln": [
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "D",
+      "wochenstunden": 6
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "M",
+      "wochenstunden": 5
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "SU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "KU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "MU",
+      "wochenstunden": 1
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "SP",
+      "wochenstunden": 3
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "ER",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 1,
+      "fach": "FÖ",
+      "wochenstunden": 1
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "D",
+      "wochenstunden": 6
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "M",
+      "wochenstunden": 5
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "SU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "KU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "MU",
+      "wochenstunden": 1
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "SP",
+      "wochenstunden": 3
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "ER",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 2,
+      "fach": "FÖ",
+      "wochenstunden": 1
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "D",
+      "wochenstunden": 5
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "M",
+      "wochenstunden": 5
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "SU",
+      "wochenstunden": 3
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "E",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "KU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "MU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "SP",
+      "wochenstunden": 3
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 3,
+      "fach": "ER",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "D",
+      "wochenstunden": 5
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "M",
+      "wochenstunden": 5
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "SU",
+      "wochenstunden": 3
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "E",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "KU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "MU",
+      "wochenstunden": 2
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "SP",
+      "wochenstunden": 3
+    },
+    {
+      "schulform": "GS",
+      "jahrgang": 4,
+      "fach": "ER",
+      "wochenstunden": 2
+    }
+  ],
+  "ferien": [
+    {
+      "name": "Herbstferien 2026 ⚑ prüfen",
+      "von": "2026-10-26",
+      "bis": "2026-10-30"
+    },
+    {
+      "name": "Weihnachtsferien 2026/27 ⚑ prüfen",
+      "von": "2026-12-23",
+      "bis": "2027-01-09"
+    },
+    {
+      "name": "Osterferien 2027 ⚑ prüfen",
+      "von": "2027-03-29",
+      "bis": "2027-04-10"
+    },
+    {
+      "name": "Pfingstferien 2027 ⚑ prüfen",
+      "von": "2027-05-18",
+      "bis": "2027-05-28"
+    },
+    {
+      "name": "Sommerferien 2027 ⚑ prüfen",
+      "von": "2027-07-29",
+      "bis": "2027-09-11"
+    }
+  ],
+  "feiertage": [
+    {
+      "datum": "2026-10-03",
+      "name": "Tag der Deutschen Einheit"
+    },
+    {
+      "datum": "2026-12-25",
+      "name": "1. Weihnachtstag"
+    },
+    {
+      "datum": "2026-12-26",
+      "name": "2. Weihnachtstag"
+    },
+    {
+      "datum": "2027-01-01",
+      "name": "Neujahr"
+    },
+    {
+      "datum": "2027-03-26",
+      "name": "Karfreitag"
+    },
+    {
+      "datum": "2027-03-29",
+      "name": "Ostermontag"
+    },
+    {
+      "datum": "2027-05-01",
+      "name": "Tag der Arbeit"
+    },
+    {
+      "datum": "2027-05-06",
+      "name": "Christi Himmelfahrt"
+    },
+    {
+      "datum": "2027-05-17",
+      "name": "Pfingstmontag"
+    },
+    {
+      "datum": "2027-05-27",
+      "name": "Fronleichnam"
+    },
+    {
+      "datum": "2027-01-06",
+      "name": "Heilige Drei Könige"
+    },
+    {
+      "datum": "2026-11-01",
+      "name": "Allerheiligen"
+    }
+  ],
+  "abgangsgruende": [
+    {
+      "schluessel": "WECHSEL_SEK1",
+      "text": "Übergang in die Sekundarstufe I"
+    },
+    {
+      "schluessel": "UMZUG",
+      "text": "Umzug"
+    },
+    {
+      "schluessel": "SCHULWECHSEL",
+      "text": "Schulwechsel innerhalb des Landes"
+    },
+    {
+      "schluessel": "AUSLAND",
+      "text": "Wegzug ins Ausland"
+    },
+    {
+      "schluessel": "FOERDERSCHULE",
+      "text": "Wechsel an eine Förderschule"
+    },
+    {
+      "schluessel": "SONSTIGES",
+      "text": "Sonstiger Grund"
+    }
+  ],
+  "massnahmenstatistik": [
+    {
+      "schluessel": "Vertretung",
+      "text": "Vertretung durch Lehrkraft ⚑ prüfen"
+    },
+    {
+      "schluessel": "Entfall",
+      "text": "ersatzloser Ausfall ⚑ prüfen"
+    },
+    {
+      "schluessel": "Verlegung",
+      "text": "Verlegung ⚑ prüfen"
+    },
+    {
+      "schluessel": "Raumtausch",
+      "text": "Raumänderung"
+    },
+    {
+      "schluessel": "Zusammenlegung",
+      "text": "Zusammenlegung ⚑ prüfen"
+    },
+    {
+      "schluessel": "Betreuung",
+      "text": "Betreuung ⚑ prüfen"
+    },
+    {
+      "schluessel": "Eva",
+      "text": "eigenverantwortliches Arbeiten ⚑ prüfen"
+    }
+  ],
+  "nachweisarten": [
+    {
+      "schluessel": "GEBURTSURKUNDE",
+      "text": "Geburtsurkunde"
+    },
+    {
+      "schluessel": "MASERNSCHUTZ",
+      "text": "Masernschutznachweis (IfSG) ⚑ prüfen"
+    },
+    {
+      "schluessel": "SCHULEINGANG",
+      "text": "Schuleingangsuntersuchung ⚑ prüfen"
+    }
+  ],
+  "merkmalarten": [
+    {
+      "schluessel": "staatsangehoerigkeit",
+      "name": "Staatsangehörigkeit",
+      "werttyp": "Text",
+      "pflichtFuerSchueler": true,
+      "schutzstufe": "Intern"
+    },
+    {
+      "schluessel": "herkunftssprache",
+      "name": "Herkunftssprache",
+      "werttyp": "Text",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Intern"
+    },
+    {
+      "schluessel": "religion",
+      "name": "Religionszugehörigkeit",
+      "werttyp": "Auswahl",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Besonders",
+      "auswahl": [
+        "evangelisch",
+        "katholisch",
+        "islamisch",
+        "ohne",
+        "sonstige"
+      ]
+    },
+    {
+      "schluessel": "religionsunterricht",
+      "name": "Teilnahme Religion/Philosophie",
+      "werttyp": "Auswahl",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Intern",
+      "auswahl": [
+        "ER",
+        "KR",
+        "IR",
+        "PP"
+      ]
+    },
+    {
+      "schluessel": "masernschutz",
+      "name": "Masernschutznachweis liegt vor",
+      "werttyp": "JaNein",
+      "pflichtFuerSchueler": true,
+      "schutzstufe": "Besonders"
+    },
+    {
+      "schluessel": "ganztag",
+      "name": "Offener Ganztag",
+      "werttyp": "JaNein",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Intern"
+    },
+    {
+      "schluessel": "foerderbedarf",
+      "name": "Sonderpädagogischer Förderbedarf",
+      "werttyp": "JaNein",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Besonders"
+    },
+    {
+      "schluessel": "zuzugsjahr",
+      "name": "Zuzugsjahr",
+      "werttyp": "Zahl",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Intern"
+    },
+    {
+      "schluessel": "fotoeinwilligung",
+      "name": "Foto in der Klassenliste",
+      "werttyp": "JaNein",
+      "pflichtFuerSchueler": false,
+      "schutzstufe": "Sensibel"
+    }
+  ],
+  "aufnahmekriterien": [
+    {
+      "reihenfolge": 1,
+      "baustein": "Haertefall",
+      "parameter": null,
+      "quelle": "Schulbezirk (SchG BW § 76) ⚑ prüfen"
+    },
+    {
+      "reihenfolge": 2,
+      "baustein": "Geschwister",
+      "parameter": null,
+      "quelle": "Schulbezirk (SchG BW § 76) ⚑ prüfen"
+    },
+    {
+      "reihenfolge": 3,
+      "baustein": "Schulweg",
+      "parameter": 2000,
+      "quelle": "Schulbezirk (SchG BW § 76) ⚑ prüfen"
+    },
+    {
+      "reihenfolge": 4,
+      "baustein": "Los",
+      "parameter": null,
+      "quelle": "Schulbezirk (SchG BW § 76) ⚑ prüfen"
+    }
+  ],
+  "regeln": [
+    {
+      "schluessel": "Nachfrage.NachStunde",
+      "name": "Nachfrage bei unerklärtem Fehlen nach Stunde",
+      "typ": "zahl",
+      "standard": "2",
+      "minimum": "1",
+      "maximum": "4",
+      "quelle": "Entscheidung E3",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Nachfrage.Eskalation",
+      "name": "Eskalation zur Schulleitung um",
+      "typ": "uhrzeit",
+      "standard": "10:30",
+      "minimum": "08:30",
+      "maximum": "12:00",
+      "quelle": "Entscheidung E3",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Krankmeldung.EntschuldigtBisBeginn",
+      "name": "Krankmeldung bis Unterrichtsbeginn gilt als Entschuldigung",
+      "typ": "janein",
+      "standard": "ja",
+      "quelle": "Entscheidung E1",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Entschuldigung.FristTage",
+      "name": "Entschuldigungsfrist (Tage nach Rückkehr)",
+      "typ": "zahl",
+      "standard": "3",
+      "minimum": "1",
+      "maximum": "14",
+      "quelle": "SchG BW / Schulbesuchsverordnung",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Attest.AbTag",
+      "name": "Attestpflicht ab Krankheitstag",
+      "typ": "zahl",
+      "standard": "4",
+      "minimum": "1",
+      "maximum": "10",
+      "quelle": "SchG BW / Schulbesuchsverordnung",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Beurlaubung.KlassenleitungBisTage",
+      "name": "Klassenleitung entscheidet Beurlaubungen bis (Tage)",
+      "typ": "zahl",
+      "standard": "1",
+      "minimum": "0",
+      "maximum": "2",
+      "quelle": "Schulbesuchsverordnung BW",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Bestaetigung.FristTage",
+      "name": "Bestätigungsfrist für Elternbriefe (Tage)",
+      "typ": "zahl",
+      "standard": "7",
+      "minimum": "1",
+      "maximum": "30",
+      "quelle": "Schulregel",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Konto.UebergangsfristTage",
+      "name": "Konto aktiv nach Abgang (Tage)",
+      "typ": "zahl",
+      "standard": "14",
+      "minimum": "0",
+      "maximum": "90",
+      "quelle": "FK-01 UC-106",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Passwort.AltersgrenzeLehrkraft",
+      "name": "Lehrkräfte setzen Zugänge zurück für Kinder unter",
+      "typ": "zahl",
+      "standard": "14",
+      "minimum": "10",
+      "maximum": "16",
+      "quelle": "FK-01 UC-105",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Kalender.BeweglicheFerientageHoechstens",
+      "name": "Bewegliche Ferientage höchstens",
+      "typ": "zahl",
+      "standard": "4",
+      "minimum": "0",
+      "maximum": "4",
+      "quelle": "Ferienverordnung BW",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Vertretung.PlanungDarfFreigeben",
+      "name": "Vertretungsplanung darf ohne Schulleitung freigeben",
+      "typ": "janein",
+      "standard": "ja",
+      "quelle": "Entscheidung E2",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Vertretung.KenntnisnahmeMinutenVorher",
+      "name": "Erinnerung an Kenntnisnahme (Minuten vor Stunde)",
+      "typ": "zahl",
+      "standard": "15",
+      "minimum": "5",
+      "maximum": "60",
+      "quelle": "FK-06",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Vertretung.NieEntfallBisJahrgang",
+      "name": "Kein ersatzloser Entfall bis Jahrgang",
+      "typ": "zahl",
+      "standard": "4",
+      "minimum": "0",
+      "maximum": "13",
+      "quelle": "Verlässliche Grundschule",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Klassenbuch.ErfassungOhneGrundTage",
+      "name": "Anwesenheit ohne Grund änderbar bis Tage danach",
+      "typ": "zahl",
+      "standard": "1",
+      "minimum": "0",
+      "maximum": "7",
+      "quelle": "FK-07 R5",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Klassenbildung.FreundeswuenscheHoechstens",
+      "name": "Freundeswünsche je Kind höchstens",
+      "typ": "zahl",
+      "standard": "2",
+      "minimum": "0",
+      "maximum": "3",
+      "quelle": "FK-03 R4",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Klassenbildung.Hoechstgroesse",
+      "name": "Klassenhöchstgröße",
+      "typ": "zahl",
+      "standard": "28",
+      "minimum": "15",
+      "maximum": "28",
+      "quelle": "Organisationserlass BW",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Trockenlauf.AufbewahrungTage",
+      "name": "Aufbewahrung von Trockenläufen (Tage)",
+      "typ": "zahl",
+      "standard": "90",
+      "minimum": "7",
+      "maximum": "365",
+      "quelle": "FK-03 R1",
+      "pruefen": false
+    },
+    {
+      "schluessel": "Aufnahme.AnnahmefristTage",
+      "name": "Frist zur Annahme des Platzes (Tage)",
+      "typ": "zahl",
+      "standard": "14",
+      "minimum": "3",
+      "maximum": "30",
+      "quelle": "FK-12 R8",
+      "pruefen": true
+    },
+    {
+      "schluessel": "Fehlzeiten.EinsichtSchuelerAb",
+      "name": "Schüler/innen sehen eigene Fehlzeiten ab Alter",
+      "typ": "zahl",
+      "standard": "14",
+      "minimum": "10",
+      "maximum": "18",
+      "quelle": "SchG BW / Schulbesuchsverordnung",
+      "pruefen": true
+    },
+    {"schluessel": "Leistung.KlassenarbeitenJeTag", "name": "Klassenarbeiten je Tag und Lerngruppe höchstens", "typ": "zahl", "standard": "1", "minimum": "1", "maximum": "1", "quelle": "Landesprofil", "pruefen": true},
+    {"schluessel": "Leistung.KlassenarbeitenJeWoche", "name": "Klassenarbeiten je Woche und Lerngruppe höchstens", "typ": "zahl", "standard": "2", "minimum": "1", "maximum": "3", "quelle": "Landesprofil", "pruefen": true},
+    {"schluessel": "Statistik.Mindestzellgroesse", "name": "Mindestzellgröße für Statistiken (Personen je Wert)", "typ": "zahl", "standard": "5", "minimum": "5", "maximum": "50", "quelle": "Entscheidung Klaus 23.11.2026 (FK-13)", "pruefen": false, "beschreibung": "Kleinere Zellen werden unterdrückt; die Schule darf nur verschärfen."},
+    {"schluessel": "Statistik.MindestzellgroesseBesondere", "name": "Mindestzellgröße bei Gesundheits- und Förderdaten", "typ": "zahl", "standard": "10", "minimum": "10", "maximum": "50", "quelle": "Entscheidung Klaus 23.11.2026 (FK-13)", "pruefen": false, "beschreibung": "Für besondere Kategorien (Gesundheit, Unfälle, Förderung)."},
+    {"schluessel": "Geraete.MassenFreigabeAb", "name": "Vier-Augen-Freigabe für unumkehrbare Massenaktionen ab … Geräten", "typ": "zahl", "standard": "20", "minimum": "1", "maximum": "500", "quelle": "Schulregel (FA-1530)", "pruefen": true, "beschreibung": "Zurücksetzen, Rückgabe und Aussondern vieler Geräte gibt eine zweite Person frei."}
+  ],
+  "halbjahrBeginn": "02-01",
+  "zeugnisse": [
+    {"jahrgang": 1, "halbjahr": 2, "art": "Bericht", "arbeitsSozialverhalten": true, "empfehlung": false, "hinweis": "Schuleingangsphase: Zeugnis ohne Noten, Lernentwicklung je Fach ⚑ prüfen"},
+    {"jahrgang": 2, "halbjahr": 2, "art": "Bericht", "arbeitsSozialverhalten": true, "empfehlung": false, "hinweis": "Schuleingangsphase: Zeugnis ohne Noten ⚑ prüfen"},
+    {"jahrgang": 3, "halbjahr": 1, "art": "NotenUndBericht", "arbeitsSozialverhalten": true, "empfehlung": false, "hinweis": "ab Klasse 3 Noten, kurze Berichte zu den Fächern ⚑ prüfen"},
+    {"jahrgang": 3, "halbjahr": 2, "art": "NotenUndBericht", "arbeitsSozialverhalten": true, "empfehlung": false, "hinweis": "⚑ prüfen"},
+    {"jahrgang": 4, "halbjahr": 1, "art": "Noten", "arbeitsSozialverhalten": true, "empfehlung": true, "hinweis": "mit begründeter Empfehlung für die weiterführende Schule ⚑ prüfen"},
+    {"jahrgang": 4, "halbjahr": 2, "art": "Noten", "arbeitsSozialverhalten": true, "empfehlung": false, "hinweis": "Abschlusszeugnis der Grundschule ⚑ prüfen"}
+  ],
+  "kompetenzbereiche": [
+    {"fach": "D", "bereiche": ["Sprechen und Zuhören", "Schreiben", "Lesen – mit Texten und Medien umgehen", "Sprache und Sprachgebrauch untersuchen"]},
+    {"fach": "M", "bereiche": ["Zahlen und Operationen", "Raum und Form", "Größen und Messen", "Daten, Häufigkeiten und Wahrscheinlichkeiten"]},
+    {"fach": "SU", "bereiche": ["Natur und Leben", "Technik und Arbeit", "Raum, Umwelt und Mobilität", "Mensch und Gemeinschaft", "Zeit und Kultur"]},
+    {"fach": "E", "bereiche": ["Kommunikation – sprachliches Handeln", "Verfügbarkeit von sprachlichen Mitteln"]}
+  ]
+}

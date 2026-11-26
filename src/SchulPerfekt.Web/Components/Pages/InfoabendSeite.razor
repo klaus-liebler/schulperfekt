@@ -1,0 +1,84 @@
+@page "/info/{Token}"
+@attribute [AllowAnonymous]
+@layout Layout.LeeresLayout
+@using SchulPerfekt.Application.Kommunikation
+@inject IServiceScopeFactory Bereiche
+
+@* Öffentliche Anmeldung zum Infoabend für künftige Familien (Modul 30, FA-3002) – ohne Konto, nur über die Feedadresse der Schule. *@
+<PageTitle>Infoabend – Anmeldung</PageTitle>
+<div class="sc-anmeldung" style="grid-template-columns:1fr; max-width:720px">
+    <section class="sc-karte">
+        @if (schule is null)
+        {
+            <h1>Infoabend</h1>
+            <p class="sc-hinweis">Diese Adresse ist nicht (mehr) gültig. Bitte die aktuelle Adresse auf der Website der Schule verwenden.</p>
+        }
+        else
+        {
+            <h1>@schule – Infoabende für künftige Familien</h1>
+            <p class="sc-unter">Wir freuen uns auf Sie! Ihre Angaben nutzen wir nur für diese Veranstaltung.</p>
+            @if (angebote.Count == 0) { <p class="sc-leise">Zurzeit sind keine Termine geplant.</p> }
+            @foreach (var a in angebote)
+            {
+                <div class="sc-karte">
+                    <b>@a.Titel</b>
+                    <div>@Schulzeit.Lokal(a.Beginn).ToString("dddd, dd.MM.yyyy, HH:mm") Uhr · @a.Ort</div>
+                    <div class="sc-leise">@(a.FreiePlaetze > 0 ? $"{a.FreiePlaetze} Plätze frei" : "ausgebucht")</div>
+                    @if (gewaehlt == a.Id)
+                    {
+                        <input class="rz-textbox" @bind="name" @bind:event="oninput" placeholder="Ihr Name" aria-label="Name" />
+                        <input class="rz-textbox" type="email" @bind="email" @bind:event="oninput" placeholder="E-Mail-Adresse" aria-label="E-Mail" />
+                        <label>Personen <input type="number" min="1" max="6" @bind="personen" style="width:60px" /></label>
+                        <button type="button" class="sc-knopf" @onclick="() => Anmelden(a.Id)">Anmelden</button>
+                    }
+                    else if (a.FreiePlaetze > 0)
+                    {
+                        <button type="button" class="sc-knopf" @onclick="() => gewaehlt = a.Id">Hier anmelden</button>
+                    }
+                </div>
+            }
+            @if (meldung is { } m) { <p class="sc-hinweis" role="status">@m</p> }
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private string? schule, meldung;
+    private IReadOnlyList<Infoangebot> angebote = [];
+    private Guid? gewaehlt;
+    private string name = "", email = "";
+    private int personen = 2;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        await using var scope = Bereiche.CreateAsyncScope();
+        var d = scope.ServiceProvider.GetRequiredService<OeffentlichkeitDienst>();
+        schule = await d.SchuleZumTokenAsync(Token);
+        angebote = schule is null ? [] : await d.InfoangeboteAsync(schule);
+    }
+
+    private async Task Anmelden(Guid id)
+    {
+        await using var scope = Bereiche.CreateAsyncScope();
+        var d = scope.ServiceProvider.GetRequiredService<OeffentlichkeitDienst>();
+        try
+        {
+            if (await d.SchuleZumTokenAsync(Token) is not null)
+            {
+                await d.AnmeldenAsync(id, name, email, personen);
+                meldung = "Danke! Sie sind angemeldet. Wir freuen uns auf Sie.";
+                gewaehlt = null;
+            }
+        }
+        catch (FachlicherFehler f)
+        {
+            meldung = f.Message;
+        }
+
+        await Laden();
+    }
+}

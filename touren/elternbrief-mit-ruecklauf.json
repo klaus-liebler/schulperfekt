@@ -1,0 +1,29 @@
+{
+  "id": "elternbrief-mit-ruecklauf",
+  "titel": "Elternbrief mit Rücklauf",
+  "rollen": [
+    "Lehrkraft",
+    "Sekretariat",
+    "Schulleitung"
+  ],
+  "minuten": 4,
+  "start": "nachrichten",
+  "pfad": 4,
+  "schritte": [
+    {
+      "ziel": "Neue Nachricht",
+      "text": "Zielgruppe wählen, Bestätigungsregel festlegen (z. B. alle Sorgeberechtigten), Text schreiben.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Vorschau",
+      "text": "Die Vorschau zeigt, wie viele Kinder, Haushalte und Papierfamilien betroffen sind – vor dem Versand.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Gesendet",
+      "text": "Hier sehen Sie je Nachricht, wie viele Kinder schon bestätigt sind. Im Echtbetrieb würden Sie jetzt senden.",
+      "weiter": "weiter"
+    }
+  ]
+}

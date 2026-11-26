@@ -1,0 +1,126 @@
+@page "/personal"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personal
+@using SchulPerfekt.Domain.Personal
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Personal – SchulPerfekt</PageTitle>
+<h1>Personal</h1>
+<p class="sc-unter">Deputat und Anrechnungen gegen die Unterrichtsverteilung, Mehrarbeit aus dem Tagesplan, Fortbildungen, Belehrungen und Nachweise. Keine Personalakte –
+    nur, was die Schulorganisation braucht.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<section class="sc-karte">
+    <h2>Meine Fortbildungen</h2>
+    <Anlegen Objekt="Fortbildung" OkText="Beantragen" Ok="Beantragen" Grund="@(string.IsNullOrWhiteSpace(titel) ? "Bitte den Titel eintragen." : bis < von ? "Das Ende liegt vor dem Beginn." : null)"
+             Hinweis="Die Schulleitung entscheidet; genehmigte Fortbildungen gehen als Abwesenheit an die Vertretungsplanung.">
+        <RadzenTextBox @bind-Value="titel" Placeholder="Titel" aria-label="Titel der Fortbildung" />
+        <RadzenTextBox @bind-Value="anbieter" Placeholder="Anbieter" aria-label="Anbieter" />
+        <div class="sc-zeile"><label>von</label><RadzenDatePicker TValue="DateTime" @bind-Value="von" DateFormat="dd.MM.yyyy" aria-label="von" />
+            <label>bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="bis" DateFormat="dd.MM.yyyy" aria-label="bis" /></div>
+    </Anlegen>
+    @foreach (var f in eigene) { <div>@f.Titel (@f.Von.ToString("dd.MM."))  <span class="sc-pille @(f.Genehmigt == true ? "gut" : f.Genehmigt == false ? "krit" : "warn")">@(f.Genehmigt switch { true => "genehmigt", false => $"abgelehnt: {f.Grund}", _ => "offen" })</span></div> }
+</section>
+
+@if (deputate is not null)
+{
+    <section class="sc-karte">
+        <h2>Deputate und Unterrichtsverteilung</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Lehrkraft</th><th>Deputat</th><th>Anrechnungen</th><th>Soll</th><th>Ist</th><th>Differenz</th></tr></thead>
+            @foreach (var d in deputate)
+            {
+                <tr><td>@d.Name (@d.Kuerzel)</td><td>@d.Deputat.ToString("0.#")</td><td>@d.Anrechnungen.ToString("0.#") <span class="sc-leise">@string.Join(", ", d.Gruende)</span></td>
+                    <td>@d.Soll.ToString("0.#")</td><td>@d.Ist.ToString("0.#")</td>
+                    <td><span class="sc-pille @(d.Differenz < 0 ? "warn" : d.Differenz > 0 ? "krit" : "gut")">@d.Differenz.ToString("+0.#;-0.#;0")</span></td></tr>
+            }
+        </table>
+    </section>
+
+    <section class="sc-karte">
+        <h2>Mehrarbeit</h2>
+        <div class="sc-zeile">
+            <RadzenDatePicker TValue="DateTime" @bind-Value="monat" DateFormat="MMMM yyyy" aria-label="Monat" />
+            <RadzenButton Text="Berechnen" Click="Mehrarbeit" />
+            @if (csv is not null) { <a href="@($"data:text/csv;charset=utf-8,{Uri.EscapeDataString(csv)}")" download="mehrarbeit.csv">Monatsmeldung (CSV)</a> }
+        </div>
+        <table class="sc-tabelle">
+            @foreach (var m in mehrarbeit)
+            {
+                <tr><td>@m.Name</td><td>@m.Vertretungen Vertretungen</td><td>@m.Minderstunden Minderstunden</td>
+                    <td><span class="sc-pille @(m.Meldepflichtig ? "warn" : "")">Saldo @m.Saldo@(m.Meldepflichtig ? " – meldepflichtig" : "")</span></td></tr>
+            }
+        </table>
+    </section>
+
+    <section class="sc-karte">
+        <h2>Fortbildungsanträge</h2>
+        @foreach (var f in alle.Where(f => f.Genehmigt is null))
+        {
+            <div class="sc-zeile">@f.Name: @f.Titel (@f.Von.ToString("dd.MM.yyyy"))
+                <RadzenButton Text="genehmigen" Size="ButtonSize.ExtraSmall" Click="@(() => Entscheiden(f.Id, true))" />
+                <RadzenButton Text="ablehnen" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Entscheiden(f.Id, false))" /></div>
+        }
+        <RadzenTextBox @bind-Value="grund" Placeholder="Grund (bei Ablehnung)" aria-label="Grund der Ablehnung" />
+    </section>
+
+    <section class="sc-karte">
+        <h2>Belehrungen und Nachweise</h2>
+        <table class="sc-tabelle">
+            @foreach (var n in nachweise.Where(n => n.Faellig).Take(60))
+            {
+                <tr><td>@n.Name</td><td>@n.Art.Anzeigetext()</td><td>@(n.GueltigBis is { } g ? $"bis {g:dd.MM.yyyy}" : "fehlt")</td>
+                    <td><RadzenButton Text="heute vorgelegt" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Nachweis(n))" /></td></tr>
+            }
+        </table>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Deputatszeile>? deputate;
+    private IReadOnlyList<Mehrarbeitszeile> mehrarbeit = [];
+    private IReadOnlyList<Fortbildungszeile> eigene = [], alle = [];
+    private IReadOnlyList<Nachweiszeile> nachweise = [];
+    private string titel = "", anbieter = "", grund = "";
+    private DateTime von = Spieluhr.Heute.AddDays(14), bis = Spieluhr.Heute.AddDays(14), monat = Spieluhr.Heute;
+    private string? csv;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        eigene = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonalDienst>().FortbildungenAsync(true)) ?? [];
+        deputate = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<PersonalDienst>().DeputateAsync(Spieluhr.HeuteDatum); } catch (FachlicherFehler) { return null; } });
+        if (deputate is not null)
+        {
+            alle = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonalDienst>().FortbildungenAsync(false)) ?? [];
+            nachweise = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonalDienst>().NachweiseAsync()) ?? [];
+        }
+    }
+
+    private async Task<bool> Beantragen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<PersonalDienst>().FortbildungBeantragenAsync(titel, anbieter, DateOnly.FromDateTime(von), DateOnly.FromDateTime(bis), null)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Mehrarbeit()
+    {
+        mehrarbeit = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonalDienst>().MehrarbeitAsync(monat.Year, monat.Month)) ?? [];
+        csv = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonalDienst>().MehrarbeitsmeldungAsync(monat.Year, monat.Month));
+    }
+
+    private async Task Entscheiden(Guid id, bool ja)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonalDienst>().FortbildungEntscheidenAsync(id, ja, grund.Length > 0 ? grund : null));
+        await Laden();
+    }
+
+    private async Task Nachweis(Nachweiszeile n)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<PersonalDienst>().NachweisAsync(n.PersonId, n.Art, Spieluhr.HeuteDatum, null); return true; });
+        await Laden();
+    }
+}

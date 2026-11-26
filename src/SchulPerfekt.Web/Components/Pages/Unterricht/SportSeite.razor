@@ -1,0 +1,149 @@
+@page "/sport"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Application.Sport
+@using SchulPerfekt.Domain.Sport
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Schulsport – SchulPerfekt</PageTitle>
+<h1>Schulsport</h1>
+<p class="sc-unter">Schwimm- und Sportnachweise je Kind (wer schwimmfähig ist, sehen Ausflüge ans Wasser und der Schwimmunterricht) und Sportfeste nach dem
+    Muster der Bundesjugendspiele mit Punkten und Urkunde (Wertung ⚑ prüfen, Modul 27).</p>
+<div class="sc-zeile">
+    <RadzenDropDown TValue="Guid" Value="@klasse" ValueChanged="@((Guid k) => KlasseGewaehlt(k))" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse wählen" aria-label="Klasse" />
+</div>
+
+<RadzenTabs>
+    <Tabs>
+        <RadzenTabsItem Text="Schwimmen und Abzeichen">
+            <section class="sc-karte">
+                <Anlegen Objekt="Nachweis" Ok="NachweisAnlegen" Geoeffnet="@(() => { kind = null; nArt = Sportnachweisart.Seepferdchen; nDatum = Spieluhr.Heute; })"
+                         Grund="@(kind is null ? "Bitte das Kind wählen." : null)">
+                    <Personenauswahl @bind-Value="kind" Platzhalter="Kind eintippen …" />
+                    <RadzenDropDown TValue="Sportnachweisart" @bind-Value="nArt" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Nachweis" />
+                    <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="nDatum" DateFormat="dd.MM.yyyy" /></div>
+                </Anlegen>
+                @if (nachweise.Count > 0)
+                {
+                    <p>@nachweise.Count(n => n.Schwimmfaehig) von @nachweise.Count Kindern schwimmfähig.
+                        @if (nachweise.Any(n => !n.Schwimmfaehig)) { <span class="sc-pille warn">ohne Schwimmnachweis: @string.Join(", ", nachweise.Where(n => !n.Schwimmfaehig).Select(n => n.Name))</span> }</p>
+                    <table class="sc-tabelle">
+                        @foreach (var n in nachweise)
+                        {
+                            <tr><td>@n.Name</td><td>@if (n.Schwimmfaehig) { <span class="sc-pille gut">schwimmfähig</span> }</td>
+                                <td>@for (var i = 0; i < n.Nachweise.Count; i++)
+                                    {
+                                        var x = n.Nachweise[i];
+                                        var id = n.NachweisIds![i];
+                                        <span class="sc-pille">@x.Art.Anzeigetext() (@x.Datum.ToString("MM/yyyy"))</span>
+                                        <Zurueckziehen Text="×" Titel="Nachweis zurückziehen?" Was="@($"{x.Art.Anzeigetext()} von {n.Name}")"
+                                                       Aktion="@(async g => { var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SportDienst>().NachweisZurueckziehenAsync(id, g); return true; }); await KlasseGewaehlt(klasse); return ok; })" />
+                                    }</td></tr>
+                        }
+                    </table>
+                }
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Sportfest">
+            <section class="sc-karte">
+                <div class="sc-zeile">
+                    <RadzenDropDown TValue="Guid" Value="@fest" ValueChanged="@((Guid f) => FestGewaehlt(f))" Data="@feste" TextProperty="Name" ValueProperty="Id" Placeholder="Sportfest wählen" />
+                    <Anlegen Objekt="Sportfest" Ok="FestAnlegen" Geoeffnet="@(() => fName = $"Bundesjugendspiele {Spieluhr.Heute.Year}")">
+                        <input class="rz-textbox" @bind="fName" @bind:event="oninput" aria-label="Name" />
+                        <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="fDatum" DateFormat="dd.MM.yyyy" /></div>
+                    </Anlegen>
+                </div>
+                @if (fest != Guid.Empty && klasse != Guid.Empty)
+                {
+                    <p class="sc-leise">Werte eintippen (Sprint in Sekunden, Weiten in Metern) – Punkte und Urkunde rechnet SchulPerfekt sofort.</p>
+                    <table class="sc-tabelle">
+                        <thead><tr><th>Kind</th>@foreach (var d in Enum.GetValues<Sportdisziplin>()) { <th>@d.Anzeigetext()</th> }<th>Punkte</th><th>Urkunde</th></tr></thead>
+                        @foreach (var z in ergebnisse)
+                        {
+                            <tr><td>@z.Name</td>
+                                @foreach (var d in Enum.GetValues<Sportdisziplin>())
+                                {
+                                    <td><input type="number" step="0.01" min="0" style="width:80px" value="@(z.Werte.TryGetValue(d, out var w) ? w.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")"
+                                               @onchange="@(e => Wert(z.KindId, d, e.Value?.ToString()))" aria-label="@($"{d.Anzeigetext()} {z.Name}")" /></td>
+                                }
+                                <td><b>@z.Ergebnis.Punkte</b></td>
+                                <td>@if (z.Werte.Count == 3) { <span class="sc-pille @(z.Ergebnis.Urkunde == "Ehrenurkunde" ? "gut" : "")">@z.Ergebnis.Urkunde</span> }</td></tr>
+                        }
+                    </table>
+                }
+                else
+                {
+                    <p class="sc-leise">Sportfest und Klasse wählen.</p>
+                }
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Sportnachweisart>> Arten = Anzeige.Liste<Sportnachweisart>();
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private IReadOnlyList<Sportnachweiszeile> nachweise = [];
+    private IReadOnlyList<Sportfest> feste = [];
+    private IReadOnlyList<Sportfestzeile> ergebnisse = [];
+    private Guid klasse, fest;
+    private Personenkurz? kind;
+    private Sportnachweisart nArt;
+    private DateTime nDatum = Spieluhr.Heute, fDatum = Spieluhr.Heute;
+    private string fName = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<Personenakte>().KlassenAsync(); } catch (FachlicherFehler) { return []; } });
+        feste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SportDienst>().SportfesteAsync()) ?? [];
+        fest = feste.FirstOrDefault()?.Id ?? Guid.Empty;
+    }
+
+    private async Task KlasseGewaehlt(Guid k)
+    {
+        klasse = k;
+        nachweise = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SportDienst>().KlasseAsync(k)) ?? [];
+        await ErgebnisseLaden();
+    }
+
+    private async Task FestGewaehlt(Guid f)
+    {
+        fest = f;
+        await ErgebnisseLaden();
+    }
+
+    private async Task ErgebnisseLaden() =>
+        ergebnisse = fest == Guid.Empty || klasse == Guid.Empty ? [] : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SportDienst>().ErgebnisseAsync(fest, klasse)) ?? [];
+
+    private async Task<bool> NachweisAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SportDienst>().NachweisAsync(kind!.Id, nArt, DateOnly.FromDateTime(nDatum)); return true; });
+        if (klasse != Guid.Empty)
+        {
+            await KlasseGewaehlt(klasse);
+        }
+
+        return ok;
+    }
+
+    private async Task<bool> FestAnlegen()
+    {
+        var id = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SportDienst>().SportfestAsync(fName, DateOnly.FromDateTime(fDatum)));
+        feste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SportDienst>().SportfesteAsync()) ?? [];
+        if (id is { } i)
+        {
+            await FestGewaehlt(i);
+        }
+
+        return id is not null;
+    }
+
+    private async Task Wert(Guid k, Sportdisziplin d, string? text)
+    {
+        if (decimal.TryParse(text?.Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var w))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SportDienst>().WertAsync(fest, k, d, w); return true; });
+            await ErgebnisseLaden();
+        }
+    }
+}

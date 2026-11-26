@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoGebra – SchulPerfekt</title>
+    <link rel="stylesheet" href="werkzeug.css">
+</head>
+<body>
+<div class="wz-seite" id="seite" hidden>
+    <header class="wz-kopf">
+        <div><h1 id="titel"></h1><p id="auftrag"></p></div>
+        <span class="wz-leise" id="stand"></span>
+        <button id="speichern" type="button">Speichern</button>
+    </header>
+    <div class="wz-flaeche" id="ggb"></div>
+    <div class="wz-leise" style="padding:2px 14px">Made with GeoGebra®</div>
+</div>
+<main class="wz-fehler" id="meldung"><h1>GeoGebra</h1><p>GeoGebra wird geladen …</p></main>
+<script>
+// GeoGebra selbst gehostet (FA-1428): Bundle der Schule unter /geogebra/, Zustand als .ggb beim Kind speichern (getBase64); keine Anfragen an Dritte ⚑ prüfen.
+const id = new URLSearchParams(location.search).get("id");
+const api = p => `/api/werkzeug/${id}${p}`;
+const zuB64 = async r => { const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
+const zeige = t => { document.getElementById("meldung").hidden = false; document.querySelector("#meldung p").textContent = t; };
+(async () => {
+    const r = await fetch(api(""));
+    if (r.status === 401) { location.href = "/anmelden?ReturnUrl=" + encodeURIComponent(location.pathname + location.search); return; }
+    const start = await r.json();
+    if (!r.ok) return zeige(start.fehler ?? "Nicht verfügbar.");
+    const k = await (await fetch("/api/werkzeug/konfiguration")).json();
+    if (!k.geogebra) return zeige("GeoGebra ist an dieser Schule noch nicht eingerichtet: Die Systemverwaltung legt das GeoGebra-Bundle (Math Apps Bundle) in den konfigurierten Ordner (Werkzeuge:GeoGebraOrdner). Lizenz beachten ⚑.");
+    let ggb = null;
+    for (const quelle of start.hatStand ? ["/stand", "/vorlage"] : ["/vorlage"]) {
+        const d = await fetch(api(quelle));
+        if (d.status === 200) { ggb = await zuB64(d); break; }
+    }
+    document.getElementById("titel").textContent = start.titel;
+    document.getElementById("auftrag").textContent = start.auftrag;
+    document.getElementById("meldung").hidden = true;
+    document.getElementById("seite").hidden = false;
+    const skript = document.createElement("script");
+    skript.src = k.geogebra + "deployggb.js";
+    skript.onload = () => {
+        const flaeche = document.getElementById("ggb");
+        const parameter = { appName: "classic", width: flaeche.clientWidth, height: flaeche.clientHeight, language: "de", showToolBar: true, showMenuBar: false,
+            showAlgebraInput: true, enableShiftDragZoom: true, useBrowserForJS: false, scaleContainerClass: "wz-flaeche" };
+        if (ggb) parameter.ggbBase64 = ggb;
+        const applet = new GGBApplet(parameter, true);
+        applet.setHTML5Codebase(k.geogebra + "HTML5/5.0/web3d/");
+        applet.inject("ggb");
+    };
+    document.head.appendChild(skript);
+    document.getElementById("speichern").onclick = () => window.ggbApplet.getBase64(async b64 => {
+        const roh = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+        const a = await fetch(api("/stand"), { method: "POST", headers: { "Content-Type": "application/vnd.geogebra.file" }, body: roh });
+        document.getElementById("stand").textContent = a.ok ? "Gespeichert " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "Speichern fehlgeschlagen";
+    });
+})();
+</script>
+</body>
+</html>

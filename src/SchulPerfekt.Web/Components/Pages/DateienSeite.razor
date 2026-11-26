@@ -1,0 +1,166 @@
+@page "/dateien"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Dateien
+@using SchulPerfekt.Domain.Dateien
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Navigation
+@inject DialogService Dialoge
+
+<PageTitle>Dateien – SchulPerfekt</PageTitle>
+<h1>Dateien</h1>
+<p class="sc-unter">Persönliche Ablage, Ordner je Lerngruppe (Lehrkräfte legen ab, Mitglieder lesen) und je Gruppe. Jede Änderung ist eine neue Version;
+    Gelöschtes liegt @DateiDienst.PapierkorbTage Tage im Papierkorb. Freigabelinks laufen nach höchstens 30 Tagen ab.</p>
+
+<div class="sc-zeile" style="align-items:flex-start;gap:24px">
+    <nav class="sc-karte" style="min-width:220px" aria-label="Ordner">
+        @foreach (var w in wurzeln)
+        {
+            <div><a href="" @onclick="@(() => Oeffnen(w.Id))" @onclick:preventDefault style="@(w.Id == aktuell?.Ordner.Id ? "font-weight:600" : "")">@w.Name</a>
+                <span class="sc-leise">@w.Art.Anzeigetext()</span></div>
+        }
+        @if (speicher is { } sp)
+        {
+            <p class="sc-leise" style="margin-top:12px">Persönlich belegt: @Mb(sp.Belegt) von @Mb(sp.Kontingent)</p>
+        }
+    </nav>
+
+    @if (aktuell is { } a)
+    {
+        <section class="sc-karte" style="flex:1">
+            <div class="sc-zeile">
+                @if (a.Ordner.ElternordnerId is { } eltern) { <RadzenButton Icon="arrow_upward" Variant="Variant.Text" Click="@(() => Oeffnen(eltern))" aria-label="übergeordneter Ordner" /> }
+                <h2>@a.Ordner.Name</h2>
+                <label><input type="checkbox" checked="@papierkorb" @onchange="@(async () => { papierkorb = !papierkorb; await Oeffnen(a.Ordner.Id); })" /> Papierkorb</label>
+            </div>
+            @if (a.Ordner.Schreiben && !papierkorb)
+            {
+                <div class="sc-zeile">
+                    <Anlegen Objekt="Ordner" Ok="OrdnerAnlegen" Geoeffnet="@(() => neuerOrdner = "")" Grund="@(string.IsNullOrWhiteSpace(neuerOrdner) ? "Bitte einen Namen eintragen." : null)"
+                             Hinweis="@($"Neuer Unterordner in „{a.Ordner.Name}“; Rechte erbt er vom übergeordneten Ordner.")">
+                        <label class="sc-feldname" for="ordner-name">Name</label>
+                        <input id="ordner-name" class="rz-textbox" @bind="neuerOrdner" @bind:event="oninput" placeholder="z. B. Arbeitsblätter Dezember" />
+                    </Anlegen>
+                    <label class="sc-knopf leicht sc-hochladen">Dateien hochladen …<InputFile OnChange="Hochladen" multiple aria-label="Dateien hochladen" /></label>
+                </div>
+            }
+            <table class="sc-tabelle">
+                @foreach (var o in a.Unterordner)
+                {
+                    <tr><td colspan="5"><a href="" @onclick="@(() => Oeffnen(o.Id))" @onclick:preventDefault>📁 @o.Name</a></td></tr>
+                }
+                @foreach (var d in a.Dateien)
+                {
+                    <tr>
+                        <td><a href="@($"dateien/{d.Id}/inhalt")" target="_blank">@d.Name</a> @if (d.Version > 1) { <span class="sc-pille">v@(d.Version)</span> }</td>
+                        <td>@Mb(d.Groesse)</td>
+                        <td class="sc-leise">@d.Von, @Schulzeit.Lokal(d.Geaendert).ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@if (d.AktiveLinks > 0) { <span class="sc-pille warn">geteilt</span> }</td>
+                        <td>
+                            @if (a.Ordner.Schreiben)
+                            {
+                                @if (d.Geloescht)
+                                {
+                                    <RadzenButton Text="Wiederherstellen" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Wiederherstellen(d.Id))" />
+                                }
+                                else
+                                {
+                                    <RadzenButton Text="Link (7 Tage)" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Teilen(d.Id))" />
+                                    @if (d.AktiveLinks > 0) { <RadzenButton Text="Links widerrufen …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Widerrufen(d))" /> }
+                                    <RadzenButton Text="Löschen …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" ButtonStyle="ButtonStyle.Danger" Click="@(() => Loeschen(d))" />
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </table>
+            @if (a.Unterordner.Count == 0 && a.Dateien.Count == 0) { <p class="sc-leise">Leer.</p> }
+            @if (link is not null)
+            {
+                <p class="sc-hinweis">Freigabelink (nur jetzt sichtbar, gilt 7 Tage): <code>@link</code></p>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<Ordnerzeile> wurzeln = [];
+    private Ordnerinhalt? aktuell;
+    private Speicherstand? speicher;
+    private bool papierkorb;
+    private string neuerOrdner = "";
+    private string? link;
+
+    protected override async Task OnInitializedAsync()
+    {
+        wurzeln = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<DateiDienst>().WurzelnAsync()) ?? [];
+        speicher = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<DateiDienst>().SpeicherAsync());
+        if (wurzeln.Count > 0)
+        {
+            await Oeffnen(wurzeln[0].Id);
+        }
+    }
+
+    private static string Mb(long bytes) => bytes < 1024 * 1024 ? $"{Math.Max(1, bytes / 1024)} KB" : $"{bytes / 1024d / 1024d:0.0} MB";
+
+    private async Task Oeffnen(Guid id)
+    {
+        link = null;
+        aktuell = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<DateiDienst>().InhaltAsync(id, papierkorb));
+    }
+
+    private async Task Hochladen(InputFileChangeEventArgs e)
+    {
+        foreach (var f in e.GetMultipleFiles(20))
+        {
+            using var ms = new MemoryStream();
+            await f.OpenReadStream(DateiDienst.HoechstGroesse).CopyToAsync(ms);
+            await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<DateiDienst>().HochladenAsync(aktuell!.Ordner.Id, f.Name, ms.ToArray(), f.ContentType));
+        }
+
+        speicher = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<DateiDienst>().SpeicherAsync());
+        await Oeffnen(aktuell!.Ordner.Id);
+    }
+
+    private async Task<bool> OrdnerAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<DateiDienst>().UnterordnerAsync(aktuell!.Ordner.Id, neuerOrdner)) is not null;
+        neuerOrdner = "";
+        await Oeffnen(aktuell!.Ordner.Id);
+        return ok;
+    }
+
+    private async Task Teilen(Guid id)
+    {
+        var schluessel = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<DateiDienst>().LinkAsync(id, 7));
+        await Oeffnen(aktuell!.Ordner.Id);
+        link = schluessel is null ? null : Navigation.ToAbsoluteUri($"teilen/{schluessel}").ToString();
+    }
+
+    private async Task Widerrufen(Dateizeile d)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Alle Freigabelinks für „{d.Name}“ funktionieren danach nicht mehr.", "Links widerrufen?", "Widerrufen"))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<DateiDienst>().LinksWiderrufenAsync(d.Id); return true; });
+        await Oeffnen(aktuell!.Ordner.Id);
+    }
+
+    private async Task Loeschen(Dateizeile d)
+    {
+        if (!await Dialoge.LoeschenAsync($"„{d.Name}“", "Sie landet im Papierkorb und lässt sich von dort wiederherstellen; Freigabelinks enden."))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<DateiDienst>().LoeschenAsync(d.Id); return true; });
+        await Oeffnen(aktuell!.Ordner.Id);
+    }
+
+    private async Task Wiederherstellen(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<DateiDienst>().WiederherstellenAsync(id); return true; });
+        await Oeffnen(aktuell!.Ordner.Id);
+    }
+}

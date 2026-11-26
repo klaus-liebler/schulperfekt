@@ -1,0 +1,109 @@
+@page "/schulbegleitung"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Foerderung
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Schulbegleitung – SchulPerfekt</PageTitle>
+<h1>Schulbegleitung</h1>
+<p class="sc-unter">Schulbegleitungen (Integrationshilfe) sehen nur das begleitete Kind: Stunden des Tages mit Vertretungen und den Nachteilsausgleich. Das
+    Sekretariat trägt Begleitungen mit Träger, Umfang und Laufzeit ein (Modul 7, FA-705).</p>
+
+@foreach (var t in meinTag)
+{
+    <section class="sc-karte">
+        <h2>@t.Begleitung.Kind <span class="sc-leise">@t.Begleitung.Klasse</span></h2>
+        @if (t.Stunden.Count == 0)
+        {
+            <p class="sc-leise">Heute kein Unterricht.</p>
+        }
+        <table class="sc-tabelle">
+            @foreach (var s in t.Stunden)
+            {
+                <tr><td>@s.Stunde.</td><td>@s.Beginn.ToString("HH:mm")–@s.Ende.ToString("HH:mm")</td><td>@s.FachName</td><td>@s.Raum</td>
+                    <td>@(s.VertretungKuerzel is { } v ? $"Vertretung: {v}" : s.LehrkraftKuerzel) @if (s.Massnahme is { } m) { <span class="sc-pille warn">@m.Anzeigetext()</span> }</td></tr>
+            }
+        </table>
+        @if (t.Nachteilsausgleiche.Count > 0)
+        {
+            <p><b>Nachteilsausgleich:</b> @string.Join("; ", t.Nachteilsausgleiche.Select(n => n.Beschreibung))</p>
+        }
+    </section>
+}
+
+@if (begleitungen is not null)
+{
+    <section class="sc-karte">
+        <Anlegen Objekt="Schulbegleitung" Ok="Anlegen" Breite="620px" Geoeffnet="@(() => { kind = person = null; traeger = ""; stunden = 20; von = Spieluhr.Heute; bis = null; })"
+                 Grund="@(kind is null ? "Bitte das Kind wählen." : person is null ? "Bitte die Begleitperson wählen." : string.IsNullOrWhiteSpace(traeger) ? "Bitte den Träger angeben." : null)"
+                 Hinweis="Die Begleitperson braucht ein Konto der Schule (Gast). Sie sieht danach nur dieses Kind.">
+            <label class="sc-feldname">Kind</label>
+            <Personenauswahl @bind-Value="kind" Suche="@((sp, t) => sp.GetRequiredService<SchulPerfekt.Application.Campus.CampusDienst>().PersonenSuchenAsync(t))" />
+            <label class="sc-feldname">Begleitperson</label>
+            <Personenauswahl @bind-Value="person" Suche="@((sp, t) => Externe(sp, t))" />
+            <input class="rz-textbox" @bind="traeger" @bind:event="oninput" placeholder="Träger, z. B. Lebenshilfe Lindenbrück" aria-label="Träger" />
+            <div class="sc-zeile"><RadzenNumeric TValue="decimal" @bind-Value="stunden" Min="1" Max="40" Style="width:90px" /><span>Wochenstunden</span>
+                <label>von</label><RadzenDatePicker TValue="DateTime" @bind-Value="von" DateFormat="dd.MM.yyyy" />
+                <label>bis</label><RadzenDatePicker TValue="DateTime?" @bind-Value="bis" DateFormat="dd.MM.yyyy" /></div>
+        </Anlegen>
+        <table class="sc-tabelle">
+            <thead><tr><th>Kind</th><th>Begleitung</th><th>Träger</th><th>Umfang</th><th>Zeitraum</th><th></th></tr></thead>
+            @foreach (var b in begleitungen)
+            {
+                <tr><td>@b.Kind <span class="sc-leise">@b.Klasse</span></td><td>@b.Begleitperson</td><td>@b.Traeger</td><td>@b.Wochenstunden.ToString("0.#") Std.</td>
+                    <td>@b.Von.ToString("dd.MM.yy") – @(b.Bis?.ToString("dd.MM.yy") ?? "offen")</td>
+                    <td><button type="button" class="sc-knopf leicht klein" @onclick="() => Beenden(b)">Beenden …</button></td></tr>
+            }
+        </table>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Begleitungstag> meinTag = [];
+    private IReadOnlyList<Begleitungsansicht>? begleitungen;
+    private Personenkurz? kind, person;
+    private string traeger = "";
+    private decimal stunden = 20;
+    private DateTime von;
+    private DateTime? bis;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private static Task<IReadOnlyList<Personenkurz>> Externe(IServiceProvider sp, string text) =>
+        sp.GetRequiredService<Personenverzeichnis>().SuchenAsync(sp.GetRequiredService<Ausfuehrung>().Schule, text, sp.GetRequiredService<Ausfuehrung>().Heute,
+            [SchulPerfekt.Domain.Personen.Zugehoerigkeitsart.Extern], 20);
+
+    private async Task Laden()
+    {
+        meinTag = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SonderpaedagogikDienst>().MeinTagAsync()) ?? [];
+        begleitungen = await Arbeit.MitAsync(async sp =>
+        {
+            try
+            {
+                return await sp.GetRequiredService<SonderpaedagogikDienst>().BegleitungenAsync();
+            }
+            catch (FachlicherFehler)
+            {
+                return null;
+            }
+        });
+    }
+
+    private async Task<bool> Anlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SonderpaedagogikDienst>().BegleitungAsync(kind!.Id, person!.Id, traeger, stunden,
+            DateOnly.FromDateTime(von), bis is { } b ? DateOnly.FromDateTime(b) : null)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Beenden(Begleitungsansicht b)
+    {
+        if (await Dialoge.BestaetigenAsync($"Schulbegleitung von {b.Begleitperson} für {b.Kind} heute beenden? Danach sieht sie das Kind nicht mehr.", "Begleitung beenden?", "Beenden"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SonderpaedagogikDienst>().BegleitungBeendenAsync(b.Id, sp.GetRequiredService<Ausfuehrung>().Heute); return true; });
+            await Laden();
+        }
+    }
+}

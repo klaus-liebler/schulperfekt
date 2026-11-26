@@ -1,0 +1,226 @@
+@page "/notfall"
+@attribute [Authorize]
+@implements IDisposable
+@using SchulPerfekt.Application.Notfall
+@using SchulPerfekt.Domain.Notfall
+@using SchulPerfekt.Application.Rechte
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Notfall – SchulPerfekt</PageTitle>
+<h1>Notfall und Lagebild</h1>
+<p class="sc-unter">Räumung oder Bedrohung: Wer gerade wo ist, laut Plan und Anwesenheit des Tages; Rückmeldungen vom Sammelplatz bzw. aus dem Raum.
+    SchulPerfekt ersetzt keine Alarmanlage – im Ernstfall zuerst 112 bzw. 110.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+@if (bild is null)
+{
+    <section class="sc-karte">
+        <h2>Lage auslösen</h2>
+        <div class="sc-zeile">
+            <RadzenCheckBox @bind-Value="uebung" Name="uebung" /><label for="uebung">Übung (deutlich gekennzeichnet, keine Nachrichten nach außen)</label>
+        </div>
+        <div class="sc-zeile">
+            <RadzenButton Text="Räumung auslösen" Icon="directions_run" ButtonStyle="ButtonStyle.Danger" Click="@(() => Ausloesen(Lageart.Raeumung))" />
+            <RadzenButton Text="Einschließen auslösen" Icon="lock" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined" Click="@(() => Ausloesen(Lageart.Einschliessen))" />
+        </div>
+    </section>
+    @if (verlauf.Count > 0)
+    {
+        <section class="sc-karte">
+            <h2>Frühere Lagen und Übungen</h2>
+            <table class="sc-tabelle">
+                <thead><tr><th>Beginn</th><th>Art</th><th>Dauer</th><th>Quelle</th><th>Bericht</th></tr></thead>
+                @foreach (var (l, code) in verlauf)
+                {
+                    <tr>
+                        <td>@Schulzeit.Lokal(l.Beginn).ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@l.Art.Anzeigetext() @if (l.Uebung) { <span class="sc-pille uebung">Übung</span> }</td>
+                        <td>@(l.BeendetUm is { } e ? $"{(int)(e - l.Beginn).TotalMinutes} min" : "läuft")</td>
+                        <td>@l.Quelle</td>
+                        <td>@if (code is not null) { <a href="@($"pruefen/{code}")">Bericht</a> }</td>
+                    </tr>
+                }
+            </table>
+        </section>
+    }
+}
+else
+{
+    <section class="sc-karte sc-notfall @(bild.Lage.Uebung ? "uebung" : "")">
+        <div class="sc-zeile">
+            <h2>@(bild.Lage.Uebung ? "ÜBUNG: " : "")@bild.Lage.Art.Anzeigetext() seit @Schulzeit.Lokal(bild.Lage.Beginn).ToString("HH:mm") Uhr</h2>
+            <span class="sc-pille @(bild.Vollzaehlig ? "gut" : "krit")">@(bild.Vollzaehlig ? "alle gemeldet, niemand fehlt" : $"{bild.OhneRueckmeldung} Gruppen ohne Rückmeldung")</span>
+        </div>
+        <p><b>@bild.Anweisung</b></p>
+        <div class="sc-zeile">
+            <span class="sc-pille">erwartet @bild.Erwartet</span>
+            <span class="sc-pille">gemeldet @bild.Gemeldet</span>
+            @if (bild.Vermisste.Count > 0) { <span class="sc-pille krit">fehlt: @string.Join(", ", bild.Vermisste.Select(v => v.Name))</span> }
+            @if (bild.Verletzte > 0) { <span class="sc-pille krit">@bild.Verletzte verletzt</span> }
+            @if (bild.HilfeNoetig) { <span class="sc-pille krit">Hilfe nötig</span> }
+            @if (besucher.Count > 0) { <span class="sc-pille warn">Besucher im Haus: @string.Join(", ", besucher.Select(b => b.Gastgeber is { } g ? $"{b.Name} (bei {g})" : b.Name))</span> }
+            <BegruendeterButton Text="@(bild.Lage.Uebung ? "Übung beenden" : "Entwarnung geben")" Icon="check_circle" ButtonStyle="ButtonStyle.Success" Click="Beenden"
+                                Freigabe="@(darfBeenden is { Erlaubt: false } ? Freigabe.Nein("KEIN_RECHT", "Entwarnung geben Schulleitung, Sekretariat und Krisenteam.") : null)" />
+        </div>
+    </section>
+
+    <section class="sc-karte">
+        <h2>Gruppen</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Gruppe</th><th>Raum</th><th>Verantwortlich</th><th>Erwartet</th><th>Rückmeldung</th><th></th></tr></thead>
+            @foreach (var g in bild.Gruppen.Where(g => g.Erwartet.Count > 0 || g.VielleichtDa.Count > 0 || g.Letzte is not null))
+            {
+                <tr>
+                    <td>@g.Bezeichnung</td>
+                    <td>@g.Raum</td>
+                    <td>@g.Verantwortlich</td>
+                    <td>@g.Erwartet.Count @if (g.VielleichtDa.Count > 0) { <span class="sc-leise">+ @g.VielleichtDa.Count vielleicht da</span> }</td>
+                    <td>
+                        @if (g.Letzte is { } r)
+                        {
+                            <span class="sc-pille @(r.Status is Lagestatus.Vollzaehlig or Lagestatus.Sicher ? "gut" : "krit")">@r.Status.Anzeigetext()</span>
+                            <span>@r.AnzahlPersonen Personen, @Schulzeit.Lokal(r.Zeitpunkt).ToString("HH:mm")</span>
+                            @if (g.Differenz is { } d && d != 0) { <span class="sc-pille warn">@(d > 0 ? "+" : "")@d zur Erwartung</span> }
+                            @if (g.Vermisste.Count > 0) { <span class="sc-pille krit">fehlt: @string.Join(", ", g.Vermisste.Select(v => v.Name))</span> }
+                            @if (r.Bemerkung is { } b) { <span class="sc-leise">@b</span> }
+                        }
+                        else
+                        {
+                            <span class="sc-pille warn">offen</span>
+                        }
+                    </td>
+                    <td><RadzenButton Text="Melden" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Waehlen(g))" /></td>
+                </tr>
+            }
+        </table>
+    </section>
+
+    @if (gewaehlt is { } w)
+    {
+        <section class="sc-karte" id="melden">
+            <h2>Rückmeldung: @w.Bezeichnung</h2>
+            <div class="sc-zeile">
+                <RadzenSelectBar TValue="Lagestatus" @bind-Value="status" Size="ButtonSize.Small">
+                    <Items>
+                        @foreach (var s in bild.Lage.Art == Lageart.Raeumung ? new[] { Lagestatus.Vollzaehlig, Lagestatus.Fehlend, Lagestatus.HilfeNoetig } : new[] { Lagestatus.Sicher, Lagestatus.Fehlend, Lagestatus.HilfeNoetig })
+                        {
+                            <RadzenSelectBarItem Text="@s.Anzeigetext()" Value="@s" />
+                        }
+                    </Items>
+                </RadzenSelectBar>
+            </div>
+            <div class="sc-zeile">
+                <label for="anzahl">Personen da</label><RadzenNumeric TValue="int" @bind-Value="anzahl" Name="anzahl" Min="0" Style="width:90px" />
+                <label for="verletzte">verletzt</label><RadzenNumeric TValue="int" @bind-Value="verletzte" Name="verletzte" Min="0" Style="width:90px" />
+            </div>
+            <p class="sc-leise">Wer fehlt? (antippen)</p>
+            <div class="sc-zeile">
+                @foreach (var p in w.Erwartet.Concat(w.VielleichtDa))
+                {
+                    <label class="sc-pille @(vermisst.Contains(p.Id) ? "krit" : "")">
+                        <input type="checkbox" checked="@vermisst.Contains(p.Id)" @onchange="@(() => Umschalten(p.Id))" aria-label="@($"{p.Name} fehlt")" /> @p.Name
+                        @if (p.Hinweis is { } h) { <span class="sc-leise">(@h)</span> }
+                    </label>
+                }
+            </div>
+            <RadzenTextBox @bind-Value="bemerkung" Placeholder="Bemerkung (z. B. „Mia ist bei der Sekretärin“)" Style="width:100%" aria-label="Bemerkung" />
+            <div class="sc-zeile">
+                <RadzenButton Text="Rückmeldung senden" Icon="send" Click="Melden" />
+                <RadzenButton Text="Abbrechen" Variant="Variant.Text" Click="@(() => gewaehlt = null)" />
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private Lagebild? bild;
+    private IReadOnlyList<SchulPerfekt.Application.Campus.Besuchszeile> besucher = [];
+    private List<(Notfalllage Lage, string? Bericht)> verlauf = [];
+    private bool uebung = true;
+    private NaechsteSchritte? folge;
+    private Lagegruppe? gewaehlt;
+    private Lagestatus status;
+    private int anzahl, verletzte;
+    private string bemerkung = "";
+    private readonly HashSet<Guid> vermisst = [];
+    private Timer? takt;
+    private Freigabe? darfBeenden;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Laden();
+        takt = new Timer(_ => InvokeAsync(async () => { await Laden(); StateHasChanged(); }), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+    }
+
+    private async Task Laden()
+    {
+        var aktiv = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<NotfallDienst>().AktiveAsync());
+        bild = aktiv is null ? null : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<NotfallDienst>().LagebildAsync(aktiv.Id));
+        besucher = bild is null ? [] : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulPerfekt.Application.Campus.CampusDienst>().ImHausAsync()) ?? [];
+        darfBeenden ??= await Arbeit.MitAsync(sp => sp.GetRequiredService<Rechtepruefer>()
+            .PruefenAsync(Taetigkeit.Aendern, Datenkategorie.Notfall, Gegenstandsbereich.Schule(sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Schule)));
+        if (bild is null)
+        {
+            verlauf = (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<NotfallDienst>().VerlaufAsync()))?.ToList() ?? [];
+        }
+        else if (gewaehlt is not null)
+        {
+            gewaehlt = bild.Gruppen.FirstOrDefault(g => g.Schluessel == gewaehlt.Schluessel);
+        }
+    }
+
+    private async Task Ausloesen(Lageart art)
+    {
+        await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<NotfallDienst>().AusloesenAsync(art, uebung));
+        folge = null;
+        await Laden();
+    }
+
+    private void Waehlen(Lagegruppe g)
+    {
+        gewaehlt = g;
+        status = bild!.Lage.Art == Lageart.Raeumung ? Lagestatus.Vollzaehlig : Lagestatus.Sicher;
+        anzahl = g.Erwartet.Count;
+        verletzte = 0;
+        bemerkung = "";
+        vermisst.Clear();
+    }
+
+    private void Umschalten(Guid p)
+    {
+        if (!vermisst.Remove(p))
+        {
+            vermisst.Add(p);
+        }
+    }
+
+    private async Task Melden()
+    {
+        var g = gewaehlt!;
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<NotfallDienst>().MeldenAsync(bild!.Lage.Id, g.LerngruppeId, g.Sondergruppe,
+                vermisst.Count > 0 && status is Lagestatus.Vollzaehlig or Lagestatus.Sicher ? Lagestatus.Fehlend : status, anzahl, verletzte, vermisst.ToList(), bemerkung)) is not null)
+        {
+            Arbeit.Erfolg("Rückmeldung gesendet");
+            gewaehlt = null;
+        }
+
+        await Laden();
+    }
+
+    private async Task Beenden()
+    {
+        var uebung = bild!.Lage.Uebung;
+        if (!await Dialoge.BestaetigenAsync(uebung ? "Die Übung wird beendet; das Lagebild wird abgeschlossen und der Bericht erstellt."
+                    : "Alle Geräte und Monitore erhalten die Entwarnung; das Lagebild wird abgeschlossen.",
+                uebung ? "Übung beenden?" : "Entwarnung geben?", uebung ? "Übung beenden" : "Entwarnung geben"))
+        {
+            return;
+        }
+
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<NotfallDienst>().BeendenAsync(bild!.Lage.Id));
+        await Laden();
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

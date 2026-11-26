@@ -1,0 +1,195 @@
+@page "/"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Bedienhilfen
+@using SchulPerfekt.Application.Aufgaben
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Start – SchulPerfekt</PageTitle>
+<div class="sc-start-kopf">
+    <span class="sc-start-symbol" aria-hidden="true"><RadzenIcon Icon="home" /></span>
+    <div>
+        <h1>@(lage?.Gruss ?? "Willkommen")</h1>
+        <p class="sc-unter">@(lage?.Unterzeile ?? "Wird geladen …")</p>
+    </div>
+    @if (lage is not null)
+    {
+        <div class="sc-start-aktionen">
+            <a class="sc-start-knopf" href="tagesplan">Tagesplan ansehen</a>
+            <a class="sc-start-knopf" href="notfall">Lagebild</a>
+            <a class="sc-start-knopf haupt" href="nachrichten">Neue Nachricht</a>
+        </div>
+    }
+</div>
+
+@if (lage is not null)
+{
+    @if (lage.Kennzahlen.Count > 0)
+    {
+        <div class="sc-start-kennzahlen">
+            @foreach (var k in lage.Kennzahlen)
+            {
+                <a class="sc-start-kpi @k.Ton" href="@k.Sprungziel">
+                    <b>@k.Wert</b>
+                    <span class="sc-start-kpi-titel">@k.Titel</span>
+                    <span class="sc-start-kpi-zusatz">@k.Erlaeuterung</span>
+                </a>
+            }
+        </div>
+    }
+
+    <div class="@(lage.Leitung ? "sc-start-raster-32" : "") sc-start-zeile">
+        <section class="sc-start-karte">
+            <h2>Was als Nächstes? <a class="sc-start-mehr" href="aufgaben">Alle Aufgaben</a></h2>
+            @if (schritte.Count == 0)
+            {
+                <p class="sc-leise">Alles erledigt. <a href="hilfe">Touren ansehen</a></p>
+            }
+            else
+            {
+                <ul class="sc-start-liste">
+                    @foreach (var (s, i) in schritte.Take(lage.Leitung ? 5 : 12).Select((s, i) => (s, i)))
+                    {
+                        <li>
+                            <span class="sc-start-punkt @(s.ZuSpaetAb <= jetzt ? "warn" : s.ZuSpaetAb <= jetzt.AddDays(2) ? "info" : "")"></span>
+                            <div><b>@s.Text</b><div class="sc-start-klein">@s.Warum · @s.Quelle</div></div>
+                            <a class="sc-start-knopf @(i == 0 ? "haupt" : "")" href="@s.Sprungziel">@(i == 0 ? "Ansehen" : "Öffnen")</a>
+                        </li>
+                    }
+                </ul>
+                @if (schritte.Count > (lage.Leitung ? 5 : 12))
+                {
+                    <p class="sc-start-klein"><a href="aufgaben">Alle @schritte.Count anstehenden Schritte →</a></p>
+                }
+            }
+        </section>
+
+        @if (lage.Leitung)
+        {
+            <section class="sc-start-karte">
+                <h2>Heute schon automatisch erledigt <a class="sc-start-mehr" href="protokoll">Protokoll</a></h2>
+                @if (lage.Automatik.Count == 0)
+                {
+                    <p class="sc-leise">Heute hat die Automatik noch nichts erledigt.</p>
+                }
+                else
+                {
+                    <ol class="sc-start-zeitachse">
+                        @foreach (var a in lage.Automatik)
+                        {
+                            <li><span class="sc-start-wann">@a.Uhrzeit</span>@a.Text</li>
+                        }
+                    </ol>
+                }
+                <p class="sc-start-klein">Jeder Schritt ist protokolliert; Umkehrbares lässt sich zurücknehmen.</p>
+            </section>
+        }
+    </div>
+
+    <div class="sc-start-raster-3 sc-start-zeile">
+        <section class="sc-start-karte">
+            <h2>Heute im Haus</h2>
+            @if (lage.ImHaus.Count == 0)
+            {
+                <p class="sc-leise">Heute stehen keine besonderen Termine an.</p>
+            }
+            else
+            {
+                <ul class="sc-start-liste">
+                    @foreach (var e in lage.ImHaus)
+                    {
+                        <li>
+                            <div><b class="sc-start-uhr">@e.Zeit</b> @if (e.Sprungziel is { } z) { <a href="@z">@e.Text</a> } else { @e.Text }</div>
+                            @if (e.Hinweis is { } h)
+                            {
+                                <span class="sc-pille @e.Ton">@h</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        @if (lage.KinderZustaendig)
+        {
+            <section class="sc-start-karte">
+                <h2>Aufmerksamkeit für einzelne Kinder</h2>
+                @if (lage.Kinder.Count == 0)
+                {
+                    <p class="sc-leise">Zurzeit gibt es keine Hinweise zu einzelnen Kindern.</p>
+                }
+                else
+                {
+                    <ul class="sc-start-liste">
+                        @foreach (var k in lage.Kinder)
+                        {
+                            <li>
+                                <div><a href="@k.Sprungziel"><b>@k.Kind@(k.Klasse is { } kl ? $" ({kl})" : "")</b></a> @k.Text</div>
+                                <span class="sc-pille @k.Ton">@k.Vorschlag</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                <p class="sc-start-klein">Hinweise erscheinen nur für Personen mit Zuständigkeit, ohne Gründe. Die Entscheidung trifft immer ein Mensch.</p>
+            </section>
+        }
+
+        @if (lage.Stimmung is { } st)
+        {
+            <section class="sc-start-karte">
+                <h2>Stimmung in der Schule</h2>
+                <div class="sc-start-mini">
+                    @if (st.ProzentGut is { } p)
+                    {
+                        <div class="sc-start-kpi klein">
+                            <b>😊 @p %</b>
+                            <span class="sc-start-kpi-titel">Kinder fühlen sich wohl</span>
+                            <span class="sc-start-kpi-zusatz">@st.Zeitraum</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="sc-start-kpi klein">
+                            <b>–</b>
+                            <span class="sc-start-kpi-titel">noch keine Auswertung</span>
+                            <span class="sc-start-kpi-zusatz">erst ab 5 Antworten je Klasse</span>
+                        </div>
+                    }
+                    <div class="sc-start-kpi klein">
+                        <b>@st.NeueMeldungen</b>
+                        <span class="sc-start-kpi-titel">@(st.NeueMeldungen == 1 ? "neue Meldung" : "neue Meldungen")</span>
+                        <span class="sc-start-kpi-zusatz">Kummerkasten, anonym</span>
+                    </div>
+                    @if (st.Wiedervorlagen > 0)
+                    {
+                        <div class="sc-start-kpi klein"><b>@st.Wiedervorlagen</b><span class="sc-start-kpi-titel">Wiedervorlagen fällig</span><span class="sc-start-kpi-zusatz">Beratungsfälle</span></div>
+                    }
+                    @if (st.Kinderschutz > 0)
+                    {
+                        <div class="sc-start-kpi klein"><b>@st.Kinderschutz</b><span class="sc-start-kpi-titel">Kinderschutz offen</span><span class="sc-start-kpi-zusatz"><a href="beratung">ansehen</a></span></div>
+                    }
+                    @if (st.UeberfaelligeBeschwerden > 0)
+                    {
+                        <div class="sc-start-kpi klein"><b>@st.UeberfaelligeBeschwerden</b><span class="sc-start-kpi-titel">Beschwerden überfällig</span><span class="sc-start-kpi-zusatz"><a href="beschwerden">ansehen</a></span></div>
+                    }
+                </div>
+                <p><a href="wohlbefinden">Zu Wohlbefinden →</a></p>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private Tageslagebild? lage;
+    private IReadOnlyList<AnstehenderSchritt> schritte = [];
+    private DateTimeOffset jetzt;
+
+    protected override async Task OnInitializedAsync()
+    {
+        (lage, schritte, jetzt) = await Arbeit.MitAsync(async sp =>
+        {
+            var l = await sp.GetRequiredService<Tageslage>().BerechnenAsync();
+            var liste = await sp.GetRequiredService<WasAlsNaechstes>().ListeAsync();
+            return (l, liste, sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Jetzt);
+        });
+    }
+}

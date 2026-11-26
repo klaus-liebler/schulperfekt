@@ -1,0 +1,936 @@
+{
+ "titel": "SchulPerfekt für den Schulträger",
+ "folien": [
+  {
+   "id": "titel",
+   "hintergrund": "tief",
+   "notiz": "Begrüßung. Heute aus Sicht des Schulträgers. Alle Bilder sind echte Bildschirmfotos der laufenden Anwendung mit erfundenen Daten der fiktiven Stadt Lindenbrück: einer Grundschule und eines Gymnasiums in derselben Installation.",
+   "eyebrow": "Für die Stadtverwaltung als Schulträger",
+   "h1": "Der Schulalltag aller Schulen. Digital und in einer Hand.",
+   "lead": "Eine offene Plattform für alle Schulen der Stadt, damit Schulen und Verwaltung mehr Zeit für das Wesentliche haben: die Kinder.",
+   "logo": "bilder/logo-hell.png",
+   "fuss": "Pilot: Grundschule am Lindenhof, Lindenbrück (fiktiv)",
+   "fuss_rechts": "[Datum · Vortragende/r]"
+  },
+  {
+   "id": "technik-kapitel",
+   "hintergrund": "tief",
+   "eyebrow": "Für Technik · zum Überspringen",
+   "kapitel": "Sicherheit und Betrieb",
+   "lead": "Drei Folien für IT, Datenschutz und die Stadtverwaltung: was heute im Code steckt und was noch fehlt. Wer nur die Abläufe sehen will, überspringt die nächsten drei Folien.",
+   "szenen": [
+    "Was heute umgesetzt ist",
+    "Was noch fehlt – ehrlich",
+    "Betrieb: Standardtechnik"
+   ],
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Technischer Block, bewusst früh: Wer aus IT oder Datenschutz kommt, soll seine Fragen zuerst beantwortet bekommen. Ohne Technikpublikum die nächsten drei Folien überspringen. Alle Aussagen sind mit dem Code abgeglichen (docs/sicherheit-und-betrieb.md, Stand 26.11.2026)."
+  },
+  {
+   "id": "technik-stand",
+   "hintergrund": "hell",
+   "eyebrow": "Sicherheit und Betrieb · Ist-Stand",
+   "h2": "Was heute umgesetzt ist",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Netz und Webserver",
+     "titel": "Nur das Nötige ist offen",
+     "text": "TLS 1.2/1.3 mit HSTS, Firewall nur 80/443. Anwendung und PostgreSQL lauschen nur lokal bzw. im Docker-Netz."
+    },
+    {
+     "marke": "Anwendung",
+     "titel": "Rechte zweimal geprüft",
+     "text": "Rechteprüfung in jedem Dienst, dazu Row-Level Security je Schule in der Datenbank. Antiforgery, parametrisierte Abfragen."
+    },
+    {
+     "marke": "Anmeldung",
+     "titel": "Passwort plus zweiter Faktor",
+     "text": "PBKDF2-Passwörter, TOTP als zweiter Faktor; Freigaben (z. B. Vertretungsplan) nur mit zweitem Faktor."
+    },
+    {
+     "marke": "Daten",
+     "titel": "Besonderes bleibt verschlüsselt",
+     "text": "AES-256-GCM für Gesundheit, Verbandbuch, Förderung und Beratung. Schlüssel außerhalb der Datenbank. Protokoll nur anhängend, verkettet."
+    }
+   ],
+   "lead": "Gerätezertifikate (mTLS) sind vorbereitet, Sicherungen laufen nächtlich mit Rücksicherungsprobe.",
+   "notiz": "Wichtig für Datenschutzfragen: Wer nur eine Datenbankkopie oder Sicherung hat, kann die besonders geschützten Felder nicht lesen. Root auf dem Server kann es – die Verschlüsselung schützt gegen Daten-, nicht gegen Serverdiebstahl."
+  },
+  {
+   "id": "technik-offen",
+   "hintergrund": "minze",
+   "eyebrow": "Sicherheit und Betrieb · offen",
+   "h2": "Was noch fehlt – ehrlich",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Webschutz",
+     "titel": "CSP und Rate-Limits",
+     "text": "Content-Security-Policy, Bremse bei Fehlanmeldungen und Rate-Limits kommen nach dem Muster der Schwesterprojekte."
+    },
+    {
+     "marke": "Anmeldung",
+     "titel": "Single Sign-on",
+     "text": "OIDC/SAML (Landesportal, Entra ID) neben Passwort + TOTP, je Installation frei schaltbar."
+    },
+    {
+     "marke": "Daten",
+     "titel": "Mehr verschlüsseln",
+     "text": "Krankmeldungen und sonderpädagogische Angaben, Schlüsselrotation, verschlüsselte Sicherungen."
+    },
+    {
+     "marke": "Betrieb",
+     "titel": "Anschluss an den IT-Betrieb",
+     "text": "Datenbank-Migrationen, Logs an den zentralen Log-Server, Metriken, Betrieb auch ohne Docker."
+    }
+   ],
+   "lead": "Vor dem Echtbetrieb zusätzlich: Penetrationstest und Abstimmung mit der oder dem Datenschutzbeauftragten.",
+   "notiz": "Bewusst offen benennen: Das ist der Stand eines Piloten. Jeder Punkt hat eine Fundstelle in docs/sicherheit-und-betrieb.md."
+  },
+  {
+   "id": "betrieb",
+   "hintergrund": "hell",
+   "notiz": "Betrieb: Container-Abbild plus PostgreSQL, nächtliche Sicherung mit Rücksicherungsprobe. Anbindung an zentrale Überwachung und Log-Server folgt. Schnittstellen zu Landessystemen werden je Landesprofil konfiguriert; Pilot ist NRW.",
+   "eyebrow": "Sicherheit und Betrieb · Technik",
+   "h2": "Standardtechnik, die jeder IT-Dienstleister betreiben kann",
+   "karten": [
+    {
+     "marke": "Open Source",
+     "zahl": null,
+     "titel": "EUPL-1.2",
+     "text": "Europäische Lizenz, Quellcode offen, keine Bindung an einen Anbieter."
+    },
+    {
+     "marke": "Technik",
+     "zahl": null,
+     "titel": "Bewährter Standard",
+     "text": ".NET, PostgreSQL und Container: betreibbar im eigenen Rechenzentrum."
+    },
+    {
+     "marke": "Mandanten",
+     "zahl": null,
+     "titel": "Alle Schulen, eine Installation",
+     "text": "Jede Schule mit eigenen Daten und Rechten, der Träger mit eigener Sicht."
+    },
+    {
+     "marke": "Schnittstellen",
+     "zahl": null,
+     "titel": "Anschluss an Bestehendes",
+     "text": "Amtliche Statistik, Schulverwaltung des Landes, Stundenplan, Telefonanlage, Website."
+    }
+   ],
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "ausgangslage",
+   "hintergrund": "hell",
+   "notiz": "Ausgangslage aus Sicht der Stadtverwaltung: viele Einzellösungen, steigende Lizenzkosten, verteilte Verantwortung für Datenschutz und Technik, Planungsdaten nur auf Nachfrage.",
+   "eyebrow": "Die Lage des Schulträgers",
+   "h2": "Viele Schulen, viele Systeme",
+   "lead": "Die Schulen verlieren Zeit mit Verwaltung, die Stadt verliert den Überblick.",
+   "karten": [
+    {
+     "marke": "Insellösungen",
+     "zahl": null,
+     "titel": "Jede Schule für sich",
+     "text": "Schulverwaltung, Elternkommunikation, Geräte und Mensa werden getrennt beschafft und gepflegt."
+    },
+    {
+     "marke": "Abhängigkeit",
+     "zahl": null,
+     "titel": "Lizenzen und Anbieter",
+     "text": "Kosten pro Kind und Gerät steigen, die Daten liegen beim Anbieter."
+    },
+    {
+     "marke": "Datenschutz",
+     "zahl": null,
+     "titel": "Verantwortung beim Träger",
+     "text": "Technik, Auftragsverarbeitung und Geräte liegen in Ihrer Verantwortung."
+    },
+    {
+     "marke": "Planung",
+     "zahl": null,
+     "titel": "Zahlen aus Tabellen",
+     "text": "Schülerzahlen, OGS-Plätze und Gebäudezustand kommen per Abfrage und Mail."
+    }
+   ],
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "botschaft",
+   "hintergrund": "tief",
+   "notiz": "Die Kernbotschaft: Verwaltung läuft im Hintergrund und verbunden, damit Lehrkräfte, Sekretariate und Verwaltung Zeit für die Kinder haben.",
+   "eyebrow": "Unser Versprechen",
+   "aussage": [
+    {
+     "text": "Egal, was an Ihren Schulen los ist: SchulPerfekt hilft allen, den Fokus auf das Wesentliche zu legen. "
+    },
+    {
+     "text": "Auf die Kinder.",
+     "fett": false,
+     "gelb": true
+    }
+   ],
+   "pillen": [
+    "Eine Plattform für alle Schulen",
+    "Open Source, im eigenen Rechenzentrum",
+    "Datenschutz eingebaut",
+    "Android, iPad und Windows"
+   ],
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "schulen",
+   "hintergrund": "hell",
+   "notiz": "Die Startseite der Schulleitung: Aufgaben, Automatik mit Protokoll, Hinweise zu einzelnen Kindern nur für Zuständige.",
+   "eyebrow": "Was die Schulen bekommen",
+   "h2": "Der ganze Schulalltag in einer Anwendung",
+   "schritte": [
+    [
+     {
+      "text": "Vertretung, Klassenbuch, Elternbriefe, Notfall, Anmeldung:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " alles verbunden, einmal erfasst."
+     }
+    ],
+    [
+     {
+      "text": "Eltern-App und Lehrkräfte-App",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " in der Sprache jeder Familie."
+     }
+    ],
+    [
+     {
+      "text": "Routinen laufen von selbst,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " jeder Schritt ist protokolliert."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Lehrkräfte und Sekretariate gewinnen Zeit für die Kinder."
+   },
+   "bild": "bilder/m-start.jpg",
+   "bildrahmen": true,
+   "bildalt": "Startseite der Schulleitung",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "traeger",
+   "hintergrund": "hell",
+   "notiz": "Das Trägerportal zeigt zusammengefasste Kennzahlen und die Aufgaben des Trägers. Noten, Förderpläne und Gesundheitsdaten sieht der Träger nicht.",
+   "eyebrow": "Trägerportal",
+   "h2": "Alle Schulen im Blick, ohne Abfragen per Mail",
+   "schritte": [
+    [
+     {
+      "text": "Kennzahlen aller Schulen,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " aktuell und ohne einen einzigen Namen eines Kindes."
+     }
+    ],
+    [
+     {
+      "text": "Schülerzahlprognose",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " und Ganztagsplätze auf einen Blick."
+     }
+    ],
+    [
+     {
+      "text": "Mängel und Aufträge",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " kommen direkt aus den Schulen – die Stadt vergibt den Auftrag im selben System."
+     }
+    ],
+    [
+     {
+      "text": "Hallenzeiten der städtischen Sporthallen",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " fließen direkt in die Stundenpläne der Schulen ein."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Plätze, Räume und Busse sind rechtzeitig geplant."
+   },
+   "bild": "bilder/f-traeger.jpg",
+   "bildrahmen": true,
+   "bildalt": "Trägerportal ohne Personendaten",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "gebaeude",
+   "hintergrund": "hell",
+   "notiz": "Mängel, Prüffristen und Aufträge in einer Liste, die Schule, Hausmeister und Gebäudemanagement gemeinsam nutzen. Meldungen mit Sicherheitsbezug werden sofort hervorgehoben.",
+   "eyebrow": "Ablauf · Gebäude",
+   "h2": "Die Fluchttür klemmt",
+   "schritte": [
+    [
+     {
+      "text": "Der Hausmeister meldet",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " den Mangel mit Foto am Handy."
+     }
+    ],
+    [
+     {
+      "text": "Sicherheitsrelevantes",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " wird sofort hervorgehoben und eskaliert."
+     }
+    ],
+    [
+     {
+      "text": "Das Gebäudemanagement",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " vergibt den Auftrag; die Schule sieht den Stand."
+     }
+    ],
+    [
+     {
+      "text": "Prüffristen",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " von Anlagen meldet das System selbst."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Fluchtwege sind frei, ohne dass jemand hinterhertelefoniert."
+   },
+   "bild": "bilder/d-maengel.jpg",
+   "bildrahmen": true,
+   "bildalt": "Mängel von der Meldung bis zur Erledigung",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "geraete",
+   "hintergrund": "hell",
+   "notiz": "Android, iPadOS und Windows sind gleichrangig. Umgesetzt wird zuerst Android, iOS und Windows folgen mit demselben Funktionsumfang. Bildschirmübertragung ohne Aufzeichnung, der Prüfungsmodus wird vorgeschlagen, die Lehrkraft entscheidet.",
+   "eyebrow": "Geräte",
+   "h2": "Android, iPad und Windows in einer Hand",
+   "schritte": [
+    [
+     {
+      "text": "Teil von SchulPerfekt:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " kein fremdes MDM, keine Lizenzgebühr pro Gerät."
+     }
+    ],
+    [
+     {
+      "text": "Ein Gerät, ein Datensatz:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Inventar, Leihvertrag und Unterrichtswerkzeug zugleich."
+     }
+    ],
+    [
+     {
+      "text": "Verlust:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " sperren, Ersatzgerät, Schadensmeldung in einem Ablauf."
+     }
+    ],
+    [
+     {
+      "text": "Im Unterricht:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Bildschirme teilen, Apps freigeben, Prüfungsmodus."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Die Tablets funktionieren, wenn die Stunde beginnt."
+   },
+   "bild": "bilder/f-geraete.jpg",
+   "bildrahmen": true,
+   "bildalt": "Geräteverwaltung der Schule",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "geraete-massen",
+   "hintergrund": "hell",
+   "eyebrow": "Geräte in großer Zahl",
+   "h2": "200 Tablets in einer Stunde",
+   "schritte": [
+    [
+     {
+      "text": "Ein Auftrag für alle:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " zurücksetzen, sperren, zurücknehmen, umbuchen – mit Vorschau und genauer Zahl."
+     }
+    ],
+    [
+     {
+      "text": "Vier-Augen-Prinzip",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " für Unumkehrbares; im Hintergrund in Wellen, Stand je Gerät."
+     }
+    ],
+    [
+     {
+      "text": "Neue Lieferung:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " ein QR-Code, jedes Tablet richtet sich selbst ein – mit Inventarnummer und Etikett."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Nach den Ferien ist jedes Gerät bereit."
+   },
+   "bild": "bilder/p-geraete-massen.jpg",
+   "bildrahmen": true,
+   "bildalt": "Massenaktion in der Geräteverwaltung",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Im Lasttest werden 500 Geräte in Sekunden angestoßen; Geräte ohne Kontakt holen ihren Befehl beim nächsten Einschalten."
+  },
+  {
+   "id": "anmeldung",
+   "hintergrund": "hell",
+   "notiz": "Die Aufnahmekriterien kommen aus Landesrecht und Schulbeschluss und sind konfigurierbar. Das Trägerportal koordiniert die Anmeldungen über alle Schulen.",
+   "eyebrow": "Ablauf · Anmeldung Klasse 1, stadtweit",
+   "h2": "Doppelanmeldungen früh auflösen",
+   "schritte": [
+    [
+     {
+      "text": "Eltern melden online an,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit allen Unterlagen."
+     }
+    ],
+    [
+     {
+      "text": "Kriterien und Losverfahren",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " jeder Schule laufen nachvollziehbar und protokolliert."
+     }
+    ],
+    [
+     {
+      "text": "Doppelanmeldungen",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " werden über alle Schulen erkannt."
+     }
+    ],
+    [
+     {
+      "text": "Freie Plätze",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " werden Familien auf der Nachrückliste angeboten."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Jedes Kind weiß früh, wo es eingeschult wird."
+   },
+   "bild": "bilder/p-aufnahme.jpg",
+   "bildrahmen": true,
+   "bildalt": "Schulanmeldung mit Losverfahren",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "monitore",
+   "hintergrund": "hell",
+   "notiz": "Optionaler Folienwandler (LibreOffice) im Container.",
+   "eyebrow": "Monitore",
+   "h2": "Vertretungsplan im Foyer, Präsentationen im Wechsel",
+   "schritte": [
+    [
+     {
+      "text": "Ein Browser im Vollbild",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " genügt; die Adresse ist geheim und sperrbar."
+     }
+    ],
+    [
+     {
+      "text": "Öffentliche Ansicht",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " ohne Namen und Gründe."
+     }
+    ],
+    [
+     {
+      "text": "PowerPoint",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " im Wechsel oder als eingebaute Folie."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Keine Extra-Software für Infobildschirme."
+   },
+   "bild": "bilder/m-foyer.jpg",
+   "bildrahmen": true,
+   "bildalt": "Monitor im Foyer",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "unterricht",
+   "hintergrund": "hell",
+   "notiz": "Podium (MIT-Lizenz) ist tief integriert; keine Konten bei Drittanbietern nötig.",
+   "eyebrow": "Unterricht",
+   "h2": "Quiz und Werkzeuge ohne Lizenz je Schule",
+   "schritte": [
+    [
+     {
+      "text": "Podium",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " für Quiz und Live-Fragen auf der Leinwand, Ergebnisse optional ins Notenbuch."
+     }
+    ],
+    [
+     {
+      "text": "GeoGebra, H5P, Zeichenfläche",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " selbst betrieben; externe Apps über LTI 1.3 mit Pseudonym."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Die Klasse lernt mit, statt sich zu registrieren."
+   },
+   "bild": "bilder/d-podium-sieger.jpg",
+   "bildrahmen": true,
+   "bildalt": "Podium-Siegerehrung",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "daten",
+   "hintergrund": "tief",
+   "notiz": "Datenschutz ist eingebaut: Rechteprüfung bei jeder Aktion, Protokoll, Cloud-KI nur mit pseudonymisierten Daten. Die KI schlägt vor, festes Regelwerk prüft, Menschen entscheiden.",
+   "eyebrow": "Datenschutz",
+   "h2": "Die Daten bleiben bei Ihnen",
+   "schritte": [
+    [
+     {
+      "text": "Betrieb im kommunalen Rechenzentrum",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " oder beim Dienstleister Ihrer Wahl."
+     }
+    ],
+    [
+     {
+      "text": "Rechte im Kern:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " jede Rolle sieht nur, was sie braucht – „Warum darf ich das?“ erklärt das System selbst."
+     }
+    ],
+    [
+     {
+      "text": "Daten gehen nie durch ein KI-Modell:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Statistiken beschreibt die KI nur, gerechnet wird in SchulPerfekt."
+     }
+    ],
+    [
+     {
+      "text": "Nachrichten bleiben in SchulPerfekt,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " jeder Zugriff protokolliert."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Familien können darauf vertrauen, dass die Daten ihrer Kinder geschützt sind."
+   },
+   "bild": "bilder/p-rechte.jpg",
+   "bildrahmen": true,
+   "bildalt": "KI-Assistenz mit Pseudonymisierung",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "mandanten",
+   "hintergrund": "hell",
+   "notiz": "Mandantentrennung über PostgreSQL Row Level Security, je Verbindung an die Schule gebunden; getestet in der Testsuite.",
+   "eyebrow": "Mandantentrennung",
+   "h2": "Alle Schulen in einer Installation – sauber getrennt",
+   "schritte": [
+    [
+     {
+      "text": "Jede Schule",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " sieht nur ihre eigenen Daten; die Datenbank erzwingt das selbst (zeilenweise Sicherheit)."
+     }
+    ],
+    [
+     {
+      "text": "Grundschule und Gymnasium",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " laufen nebeneinander, mit eigenen Regeln und Landesprofil."
+     }
+    ],
+    [
+     {
+      "text": "Der Träger",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " bekommt nur zusammengefasste Zahlen, die Schulaufsicht nur, was die Schule meldet."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Eine Plattform für die ganze Stadt, ohne dass Daten über Schulgrenzen wandern."
+   },
+   "bild": "bilder/o-stand.jpg",
+   "bildrahmen": true,
+   "bildalt": "Oberstufe im Gymnasium – dieselbe Installation",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "protokoll",
+   "hintergrund": "hell",
+   "notiz": "Das Protokoll ist verkettet und nur anhängend.",
+   "eyebrow": "Nachvollziehbarkeit",
+   "h2": "Wer hat was wann getan – auch die Automatik",
+   "schritte": [
+    [
+     {
+      "text": "Jeder Vorgang",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit Person, Kanal und Grund im Protokoll."
+     }
+    ],
+    [
+     {
+      "text": "Automatik",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " handelt nach benannten Regeln und ist umkehrbar, wo möglich."
+     }
+    ],
+    [
+     {
+      "text": "KI-Agenten",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " handeln nur im Namen einer Person, nach Freigabe des Clients."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Datenschutzfragen sind mit einem Blick beantwortet."
+   },
+   "bild": "bilder/f-protokoll.jpg",
+   "bildrahmen": true,
+   "bildalt": "Protokoll",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "smartstatistik",
+   "hintergrund": "hell",
+   "notiz": "Anbindung über MCP mit OAuth 2.1; Probeläufe nur gegen erfundene Daten der Übungsschule.",
+   "eyebrow": "SmartStatistics",
+   "h2": "Statistiken mit KI – ohne dass Daten durch die KI gehen",
+   "schritte": [
+    [
+     {
+      "text": "Die KI kennt nur den Katalog",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " von Kennzahlen und Dimensionen, keine Tabellen, keine Werte."
+     }
+    ],
+    [
+     {
+      "text": "SchulPerfekt prüft und rechnet:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Rechte, mindestens 5 Personen je Wert (10 bei Gesundheitsdaten), keine Einzelpersonen."
+     }
+    ],
+    [
+     {
+      "text": "Agenten",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " nur von der Systemverwaltung freigegeben, Sitzungen jederzeit trennbar, alles protokolliert."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Familien",
+    "satz": "Daten gehen nie durch ein KI-Modell."
+   },
+   "bild": "bilder/f-agenten.jpg",
+   "bildrahmen": true,
+   "bildalt": "Live-Trigger und KI-Agenten",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "unabhaengig",
+   "hintergrund": "minze",
+   "notiz": "Konkrete Kosten werden im Pilot ermittelt; keine erfundenen Zahlen vortragen. Platzhalter vor dem Termin füllen.",
+   "eyebrow": "Kosten und Unabhängigkeit",
+   "h2": "Keine Lizenzgebühr pro Schule, Kind oder Gerät",
+   "lead": "Was heute in Lizenzen fließt, kann in Betreuung vor Ort und Ausstattung der Schulen fließen.",
+   "karten": [
+    {
+     "marke": "Kosten",
+     "zahl": null,
+     "titel": "Betrieb und Betreuung",
+     "text": "Rechenzentrum, Support und Schulung: [Zahlen aus dem Pilot]."
+    },
+    {
+     "marke": "Freiheit",
+     "zahl": null,
+     "titel": "Kein Anbieterrisiko",
+     "text": "Der Code gehört allen. Betrieb und Weiterentwicklung kann jeder übernehmen."
+    },
+    {
+     "marke": "Gemeinsam",
+     "zahl": null,
+     "titel": "Mit anderen Kommunen",
+     "text": "Weiterentwicklung teilen statt Lizenzen einzeln bezahlen."
+    }
+   ],
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "inhand",
+   "hintergrund": "minze",
+   "notiz": "Jeder Bereich hat ein eigenes Symbol und einen Kurznamen. Für den Träger besonders wichtig: Trägerportal, Geräte, Haustechnik, Schulanmeldung, Kennzahlen und Schulaufsicht.",
+   "eyebrow": "Alles in einer Hand",
+   "h2": "34 Bereiche, eine Plattform",
+   "schritte": [
+    [
+     {
+      "text": "Von Stundenplan bis Schulanmeldung:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " was zusammengehört, hängt zusammen."
+     }
+    ],
+    [
+     {
+      "text": "Ein Konto",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " für Schulen, Eltern, Kinder und Träger."
+     }
+    ],
+    [
+     {
+      "text": "Eine Beschaffung",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " statt vieler Einzelverträge."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Ein System statt zehn. Mehr Zeit für den Unterricht."
+   },
+   "bild": "bilder/modulsymbole.png",
+   "bildalt": "Die 34 Bereiche von SchulPerfekt mit Symbolen",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "pilot",
+   "hintergrund": "hell",
+   "notiz": "Pilotvorschlag. Die Reihenfolge der Module richtet sich nach dem Bedarf der Pilotschule; Krankmeldung, Vertretung, Klassenbuch und Elternkommunikation sind der übliche Einstieg.",
+   "eyebrow": "Vorschlag",
+   "h2": "Ein Pilot mit einer Grundschule – das Gymnasium kann folgen",
+   "zeitleiste": [
+    {
+     "zeit": "1",
+     "titel": "Vorführung",
+     "text": "am Testsystem mit Schule und IT, [Termin]"
+    },
+    {
+     "zeit": "2",
+     "titel": "Pilotschule",
+     "text": "gemeinsam auswählen, Abläufe aufnehmen"
+    },
+    {
+     "zeit": "3",
+     "titel": "Betrieb",
+     "text": "im Rechenzentrum einrichten, Datenschutz-Folgenabschätzung"
+    },
+    {
+     "zeit": "4",
+     "titel": "Erprobung",
+     "text": "ein Halbjahr im Alltag, [Zeitraum]"
+    },
+    {
+     "zeit": "5",
+     "titel": "Ausweitung",
+     "text": "weitere Schulen nach Auswertung"
+    }
+   ],
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "weiter",
+   "hintergrund": "tief",
+   "notiz": "Abschluss. Eckige Klammern vor dem Termin füllen.",
+   "eyebrow": "Nächste Schritte",
+   "aussage": [
+    {
+     "text": "Lassen Sie uns mit einer Schule anfangen. "
+    },
+    {
+     "text": "Für die Kinder.",
+     "fett": false,
+     "gelb": true
+    }
+   ],
+   "karten": [
+    {
+     "marke": "1 · Vorführung",
+     "zahl": null,
+     "titel": null,
+     "text": "am Testsystem, [Termin]"
+    },
+    {
+     "marke": "2 · Pilotschule",
+     "zahl": null,
+     "titel": null,
+     "text": "gemeinsam auswählen"
+    },
+    {
+     "marke": "3 · Entscheidung",
+     "zahl": null,
+     "titel": null,
+     "text": "über Betrieb und Zeitplan, [Gremium]"
+    }
+   ],
+   "logo": "bilder/logo-hell.png",
+   "fuss": "Kontakt: Klaus · [E-Mail]"
+  }
+ ]
+}

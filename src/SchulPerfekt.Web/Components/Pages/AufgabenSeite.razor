@@ -1,0 +1,78 @@
+@page "/aufgaben"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Aufgaben
+@using SchulPerfekt.Application.Rechte
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Aufgaben – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Aufgaben</h1>
+        <p class="sc-unter">Aufgaben entstehen aus Regeln, schließen sich selbst, wenn ihr Anlass entfällt, und eskalieren nach Frist (FK-09).</p>
+    </div>
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (zeilen is null)
+{
+    <p class="sc-leise">Wird geladen …</p>
+}
+else if (zeilen.Count == 0)
+{
+    <div class="sc-leer">Alles erledigt. Leere Körbe – schöne Sache.</div>
+}
+else
+{
+    @foreach (var korb in zeilen.GroupBy(z => z.Aufgabe.KorbPersonId is null ? Berechtigungen.Text(z.Aufgabe.KorbRolle) : "persönlich"))
+    {
+        <section class="sc-karte">
+            <h2>Korb: @korb.Key <span class="sc-zaehler">@korb.Count()</span></h2>
+            <table class="sc-tabelle">
+                <thead><tr><th>Aufgabe</th><th>Fällig</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var z in korb)
+                    {
+                        <tr>
+                            <td><a href="@z.Aufgabe.Sprungziel">@z.Aufgabe.Titel</a></td>
+                            <td>@Schulzeit.Lokal(z.Aufgabe.Faelligkeit).ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                @if (z.Eskaliert)
+                                {
+                                    <span class="sc-pille krit">eskaliert</span>
+                                }
+                                else
+                                {
+                                    <span class="sc-pille">@z.Status.Anzeigetext()</span>
+                                }
+                            </td>
+                            <td class="sc-zeile">
+                                <RadzenButton Text="Übernehmen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Uebernehmen(z.Aufgabe.Id))" />
+                                <RadzenButton Text="Erledigt" Size="ButtonSize.Small" Click="@(() => Erledigen(z.Aufgabe.Id))" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<Aufgabenzeile>? zeilen;
+    private NaechsteSchritte? folge;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private async Task Laden() => zeilen = await Arbeit.MitAsync<AufgabenDienst, IReadOnlyList<Aufgabenzeile>>(d => d.MeineAsync());
+
+    private async Task Uebernehmen(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<AufgabenDienst>().UebernehmenAsync(id); return true; });
+        await Laden();
+    }
+
+    private async Task Erledigen(Guid id)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufgabenDienst>().ErledigenAsync(id));
+        await Laden();
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "krankmeldungen-verstehen",
+  "titel": "Krankmeldungen verstehen",
+  "rollen": [
+    "Lehrkraft",
+    "Sekretariat"
+  ],
+  "minuten": 2,
+  "start": "krankmeldungen",
+  "pfad": 3,
+  "schritte": [
+    {
+      "ziel": "Krankmeldungen",
+      "text": "Eltern melden in der App; jede Meldung wirkt sofort im Klassenbuch. Mit „Gesehen“ sehen Eltern, dass die Schule Bescheid weiß.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Anruf: Kind krank melden",
+      "text": "Ruft jemand an, erfassen Sie hier für die Eltern – der Kanal „Telefon“ wird protokolliert.",
+      "weiter": "weiter"
+    }
+  ]
+}

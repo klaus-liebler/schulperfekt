@@ -1,0 +1,161 @@
+@page "/gremien"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Mitwirkung
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Mitwirkung
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Gremien und Wahlen – SchulPerfekt</PageTitle>
+<h1>Gremien und Wahlen</h1>
+<p class="sc-unter">Klassenpflegschaft je Klasse: Wahlberechtigte und Wählbare werden aus dem Familienmodell abgeleitet (je Kind eine Stimme ⚑ prüfen). Präsenzwahl
+    erfassen; wer gewählt ist und annimmt, schreibt bis Schuljahresende an die Eltern der Klasse, ohne Adressen zu sehen.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+@if (uebersicht is not null)
+{
+    <section class="sc-karte">
+        <h2>Jahresübersicht der Wahlen</h2>
+        <p class="sc-leise">Vorsitz und Stellvertretung der Klassenpflegschaften im laufenden Schuljahr; gewählt sein soll bis @uebersicht.FirstOrDefault()?.WaehlenBis.ToString("dd.MM.yyyy") ⚑.
+            @uebersicht.Count(u => u.Inhaber is null) von @uebersicht.Count Ämtern sind offen.</p>
+        <div class="sc-zeile" style="flex-wrap:wrap">
+            @foreach (var g in uebersicht.GroupBy(u => (u.KlasseId, u.Klasse)))
+            {
+                var offen = g.Count(u => u.Inhaber is null);
+                <button type="button" class="sc-knopf leicht klein" title="@string.Join(", ", g.Select(u => $"{u.Amt.Anzeigetext()}: {u.Inhaber ?? "offen"}"))"
+                        @onclick="@(async () => { klasse = g.Key.KlasseId; await Laden(); })">
+                    @g.Key.Klasse <span class="sc-pille @(offen == 0 ? "" : g.Any(u => u.Ueberfaellig(Spieluhr.HeuteDatum)) ? "krit" : "warn")">@(offen == 0 ? "✓" : $"{offen} offen")</span>
+                </button>
+            }
+        </div>
+    </section>
+}
+
+<section class="sc-karte">
+    <RadzenDropDown TValue="Guid" Value="@klasse" ValueChanged="@(async (Guid k) => { klasse = k; await Laden(); })" Data="@klassen" TextProperty="Name" ValueProperty="Id"
+                    Placeholder="Klasse" aria-label="Klasse" />
+</section>
+
+@if (klasse != Guid.Empty)
+{
+    <section class="sc-karte">
+        <h2>Ämter der Klassenpflegschaft</h2>
+        @if (aemter.Count == 0) { <p class="sc-leise">Noch niemand gewählt.</p> }
+        @foreach (var a in aemter)
+        {
+            <div class="sc-zeile"><b>@a.Amt.Anzeigetext():</b> @a.Name <span class="sc-leise">seit @a.Seit.ToString("dd.MM.yyyy")</span>
+                @if (a.Akklamation) { <span class="sc-pille">per Akklamation</span> }
+                @if (a.Protokoll is { } p) { <a href="@($"pruefen/{p}")">Protokoll</a> }</div>
+        }
+        @foreach (var w in offeneWahlen)
+        {
+            <div class="sc-zeile"><span class="sc-pille warn">Ergebnis noch nicht übernommen</span> @w.Amt.Anzeigetext(): <b>@w.Gewaehlt</b> (@w.Stimmen Stimmen, @w.Datum.ToString("dd.MM."))
+                <button type="button" class="sc-knopf klein" @onclick="() => Uebernehmen(w)">Ergebnis übernehmen</button>
+                @if (w.Protokoll is { } p) { <a href="@($"pruefen/{p}")">Wahlprotokoll</a> }</div>
+        }
+        <Anlegen Objekt="Amt" Titel="Amt direkt zuweisen (Akklamation)" OkText="Zuweisen" Breite="560px" Ok="Zuweisen"
+                 Geoeffnet="@(() => { zuAmt = Amt.Vorsitz; zuPerson = null; zuBemerkung = ""; })" Grund="@(zuPerson is null ? "Bitte die Person wählen." : null)"
+                 Hinweis="Ohne Wahl im System, z. B. wenn sich in der Versammlung alle einig waren. Es entsteht ein kurzes Protokoll; ein bisheriges Amt endet.">
+            <RadzenDropDown TValue="Amt" @bind-Value="zuAmt" Data="@Aemter" TextProperty="Text" ValueProperty="Wert" aria-label="Amt" />
+            <Personenauswahl @bind-Value="zuPerson" Platzhalter="Sorgeberechtigte Person der Klasse …"
+                             Suche="@((sp, t) => Task.FromResult<IReadOnlyList<Personenkurz>>(berechtigte.Where(b => SchulPerfekt.Fachregeln.Unscharf.Passt(t, b.Name))
+                                 .Select(b => new Personenkurz(b.PersonId, "", "", b.Name, null, string.Join(", ", b.Kinder), null)).ToList()))" />
+            <input class="rz-textbox" @bind="zuBemerkung" @bind:event="oninput" placeholder="Bemerkung (optional), z. B. Elternabend 2b" aria-label="Bemerkung" />
+        </Anlegen>
+    </section>
+
+    <section class="sc-karte">
+        <h2>Wahl erfassen</h2>
+        <div class="sc-zeile">
+            <RadzenDropDown TValue="Amt" @bind-Value="amt" Data="@Aemter" TextProperty="Text" ValueProperty="Wert" aria-label="Amt" />
+            <label for="anwesend">Stimmen anwesend</label><RadzenNumeric TValue="int" @bind-Value="anwesend" Name="anwesend" Min="0" Style="width:80px" />
+            <label for="enthaltungen">Enthaltungen</label><RadzenNumeric TValue="int" @bind-Value="enthaltungen" Name="enthaltungen" Min="0" Style="width:80px" />
+        </div>
+        <table class="sc-tabelle">
+            <thead><tr><th>Wählbar</th><th>Kinder</th><th>Stimmen</th><th>nimmt an</th></tr></thead>
+            @foreach (var b in berechtigte)
+            {
+                <tr>
+                    <td>@b.Name</td><td>@string.Join(", ", b.Kinder)</td>
+                    <td><RadzenNumeric TValue="int" Value="@stimmen.GetValueOrDefault(b.PersonId)" ValueChanged="@(v => stimmen[b.PersonId] = v)" Min="0" Style="width:80px" aria-label="@($"Stimmen {b.Name}")" /></td>
+                    <td><input type="checkbox" checked="@annahme.Contains(b.PersonId)" @onchange="@(() => { if (!annahme.Remove(b.PersonId)) annahme.Add(b.PersonId); })" aria-label="@($"{b.Name} nimmt an")" /></td>
+                </tr>
+            }
+        </table>
+        <div class="sc-zeile">
+            <label><input type="checkbox" @bind="gleichUebernehmen" /> Ergebnis gleich als Amt übernehmen</label>
+            <RadzenButton Text="Ergebnis erfassen" Icon="how_to_vote" Click="Erfassen" />
+        </div>
+    </section>
+}
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Amt>> Aemter = Anzeige.Liste([Amt.Vorsitz, Amt.Stellvertretung]);
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Guid klasse;
+    private IReadOnlyList<Wahlberechtigte> berechtigte = [];
+    private IReadOnlyList<Amtszeile> aemter = [];
+    private readonly Dictionary<Guid, int> stimmen = [];
+    private readonly HashSet<Guid> annahme = [];
+    private Amt amt = Amt.Vorsitz;
+    private int anwesend, enthaltungen;
+    private NaechsteSchritte? folge;
+
+    private IReadOnlyList<Wahlfaelligkeit>? uebersicht;
+    private IReadOnlyList<OffeneWahl> offeneWahlen = [];
+    private bool gleichUebernehmen = true;
+    private Amt zuAmt = Amt.Vorsitz;
+    private Personenkurz? zuPerson;
+    private string zuBemerkung = "";
+
+    private async Task<bool> Zuweisen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MitwirkungDienst>().DirektZuweisenAsync(klasse, zuAmt, zuPerson!.Id, Spieluhr.HeuteDatum, zuBemerkung));
+        await Laden();
+        StateHasChanged(); // Ok des Dialogs ist kein EventCallback
+        return folge is not null;
+    }
+
+    private async Task Uebernehmen(OffeneWahl w)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MitwirkungDienst>().ErgebnisUebernehmenAsync(w.Id));
+        await Laden();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        await UebersichtLaden();
+    }
+
+    private async Task UebersichtLaden()
+    {
+        uebersicht = await Arbeit.MitAsync(async sp =>
+        {
+            try
+            {
+                return await sp.GetRequiredService<MitwirkungDienst>().JahresuebersichtAsync();
+            }
+            catch (FachlicherFehler)
+            {
+                return null;
+            }
+        });
+    }
+
+    private async Task Laden()
+    {
+        berechtigte = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MitwirkungDienst>().BerechtigteAsync(klasse)) ?? [];
+        aemter = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MitwirkungDienst>().AemterAsync(klasse)) ?? [];
+        offeneWahlen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MitwirkungDienst>().OffeneWahlenAsync(klasse)) ?? [];
+        stimmen.Clear();
+        annahme.Clear();
+        await UebersichtLaden();
+    }
+
+    private async Task Erfassen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MitwirkungDienst>().WahlErfassenAsync(klasse, amt, Spieluhr.HeuteDatum, anwesend, enthaltungen,
+            stimmen.Where(s => s.Value > 0).Select(s => new Stimmen(s.Key, s.Value, annahme.Contains(s.Key))).ToList(), default, gleichUebernehmen));
+        await Laden();
+    }
+}

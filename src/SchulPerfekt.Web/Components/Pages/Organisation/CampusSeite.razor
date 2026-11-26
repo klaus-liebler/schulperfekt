@@ -1,0 +1,208 @@
+@page "/campus"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Campus
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Empfang und Campus – SchulPerfekt</PageTitle>
+<h1>Empfang und Campus</h1>
+<p class="sc-unter">Besucher an- und abmelden (sie erscheinen im Notfall-Lagebild, Löschung nach @CampusDienst.BesuchLoeschfristTage Tagen ⚑), digitale Ausweise mit Sperre
+    und Prüfung, Schließfächer mit Warteliste (Modul 25).</p>
+
+<RadzenTabs>
+    <Tabs>
+        <RadzenTabsItem Text="@($"Besucher ({besuche.Count(b => b.ImHaus)} im Haus)")">
+            <section class="sc-karte">
+                <Anlegen Objekt="Besuch" Ok="BesuchAnlegen" Breite="600px" Geoeffnet="@(() => { bName = bAnlass = ""; gastgeber = null; bTag = Spieluhr.Heute; jetztDa = true; bAusweis = null; })"
+                         Grund="@(string.IsNullOrWhiteSpace(bName) ? "Bitte den Namen angeben." : string.IsNullOrWhiteSpace(bAnlass) ? "Bitte den Anlass angeben." : null)">
+                    <input class="rz-textbox" @bind="bName" @bind:event="oninput" placeholder="Name (und Firma)" aria-label="Name" />
+                    <input class="rz-textbox" @bind="bAnlass" @bind:event="oninput" placeholder="Anlass, z. B. Wartung Heizung, Gespräch" aria-label="Anlass" />
+                    <Personenauswahl @bind-Value="gastgeber" Suche="@((sp, t) => sp.GetRequiredService<CampusDienst>().PersonenSuchenAsync(t, true))" Platzhalter="Besucht wen? (optional)" />
+                    <label><input type="checkbox" @bind="jetztDa" /> ist jetzt da (Ankunft erfassen)</label>
+                    @if (jetztDa)
+                    {
+                        <div class="sc-zeile"><label>Besucherausweis Nr.</label><RadzenNumeric TValue="int?" @bind-Value="bAusweis" Min="1" Max="99" Style="width:90px" /></div>
+                    }
+                    else
+                    {
+                        <div class="sc-zeile"><label>Angemeldet für</label><RadzenDatePicker TValue="DateTime" @bind-Value="bTag" DateFormat="dd.MM.yyyy" /></div>
+                    }
+                </Anlegen>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Tag</th><th>Name</th><th>Anlass</th><th>bei</th><th>Status</th><th></th></tr></thead>
+                    @foreach (var b in besuche)
+                    {
+                        <tr>
+                            <td>@b.Tag.ToString("ddd dd.MM.")</td><td><b>@b.Name</b></td><td>@b.Anlass</td><td>@b.Gastgeber</td>
+                            <td>@if (b.ImHaus) { <span class="sc-pille warn">im Haus seit @Schulzeit.Lokal(b.Ankunft!.Value).ToString("HH:mm")@(b.Besucherausweis is { } n ? $" · Ausweis {n}" : "")</span> }
+                                else if (b.Abschied is { } ab) { <span class="sc-leise">gegangen @Schulzeit.Lokal(ab).ToString("HH:mm")</span> }
+                                else { <span class="sc-leise">angekündigt</span> }</td>
+                            <td>@if (b.ImHaus) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Abschied(b)">Abmelden</button> }
+                                else if (b.Ankunft is null && b.Tag == Spieluhr.HeuteDatum) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Ankunft(b)">Ist da</button> }</td>
+                        </tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Ausweise">
+            <section class="sc-karte">
+                <div class="sc-zeile">
+                    <Anlegen Objekt="Ausweis" OkText="Ausstellen" Ok="AusweisAusstellen" Geoeffnet="@(() => { ausweisPerson = null; neuGrund = ""; })"
+                             Grund="@(ausweisPerson is null ? "Bitte die Person wählen." : null)" Hinweis="Ein vorhandener Ausweis der Person wird dabei gesperrt (Neuausstellung).">
+                        <Personenauswahl @bind-Value="ausweisPerson" Suche="@((sp, t) => sp.GetRequiredService<CampusDienst>().PersonenSuchenAsync(t))" />
+                        <input class="rz-textbox" @bind="neuGrund" @bind:event="oninput" placeholder="Grund bei Neuausstellung, z. B. verloren (optional)" aria-label="Grund" />
+                    </Anlegen>
+                    <input class="rz-textbox" @bind="pruefKennung" placeholder="Ausweis prüfen: Kennung scannen" aria-label="Kennung prüfen" style="width:240px" />
+                    <button type="button" class="sc-knopf leicht" @onclick="Pruefen">Prüfen</button>
+                    @if (pruefung is { } pr) { <span class="sc-pille @(pr.Gueltig ? "" : "krit")">@(pr.Gueltig ? $"✓ {pr.Name} {pr.Klasse}" : pr.Grund)</span> }
+                </div>
+                @if (neueKennung is { } nk)
+                {
+                    <p class="sc-info">Ausgestellt. Kennung für QR-Code bzw. Karte: <b>@nk</b></p>
+                }
+                <table class="sc-tabelle">
+                    <thead><tr><th>Name</th><th>Klasse</th><th>Kennung</th><th>gültig bis</th><th></th></tr></thead>
+                    @foreach (var a in ausweise)
+                    {
+                        <tr><td>@a.Name</td><td>@a.Klasse</td><td><code>@a.Kennung</code></td><td>@a.GueltigBis.ToString("dd.MM.yyyy")</td>
+                            <td><button type="button" class="sc-knopf leicht klein" @onclick="() => Sperren(a)">Sperren …</button></td></tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Schließfächer">
+            <section class="sc-karte">
+                <div class="sc-zeile">
+                    <Anlegen Objekt="Schließfach" Ok="FachAnlegen" Geoeffnet="@(() => { fNummer = fOrt = fSchloss = ""; })"
+                             Grund="@(string.IsNullOrWhiteSpace(fNummer) || string.IsNullOrWhiteSpace(fOrt) ? "Bitte Nummer und Ort angeben." : null)">
+                        <input class="rz-textbox" @bind="fNummer" @bind:event="oninput" placeholder="Nummer, z. B. 17" aria-label="Nummer" />
+                        <input class="rz-textbox" @bind="fOrt" @bind:event="oninput" placeholder="Ort, z. B. Flur Erdgeschoss" aria-label="Ort" />
+                        <input class="rz-textbox" @bind="fSchloss" @bind:event="oninput" placeholder="Schlüsselnummer oder Code (optional)" aria-label="Schloss" />
+                    </Anlegen>
+                    <Anlegen Objekt="Wunsch auf der Warteliste" Ok="Wunsch" Geoeffnet="@(() => wunschPerson = null)" Grund="@(wunschPerson is null ? "Bitte die Person wählen." : null)">
+                        <Personenauswahl @bind-Value="wunschPerson" Suche="@((sp, t) => sp.GetRequiredService<CampusDienst>().PersonenSuchenAsync(t))" />
+                    </Anlegen>
+                </div>
+                @if (warteliste.Count > 0)
+                {
+                    <p><b>Warteliste:</b> @string.Join(", ", warteliste.Select(w => $"{w.Name} ({w.Klasse}, seit {w.Eingang:dd.MM.})"))</p>
+                }
+                <table class="sc-tabelle">
+                    <thead><tr><th>Fach</th><th>Ort</th><th>Schloss</th><th>vergeben an</th><th></th></tr></thead>
+                    @foreach (var f in faecher)
+                    {
+                        <tr><td><b>@f.Nummer</b></td><td>@f.Ort</td><td>@f.Schloss</td>
+                            <td>@if (f.Person is { } p) { <span>@p <span class="sc-leise">@f.Klasse · seit @f.Seit?.ToString("dd.MM.yy")</span></span> } else { <span class="sc-leise">frei</span> }</td>
+                            <td>@if (f.VergabeId is { } v) { <button type="button" class="sc-knopf leicht klein" @onclick="() => Rueckgabe(f, v)">Rückgabe …</button> }
+                                else
+                                {
+                                    <Anlegen Objekt="Vergabe" Titel="@($"Fach {f.Nummer} vergeben")" OkText="Vergeben" Ok="@(() => Vergeben(f))"
+                                             Geoeffnet="@(() => vergabePerson = warteliste.Count > 0 ? new Personenkurz(warteliste[0].PersonId, "", "", warteliste[0].Name, null, warteliste[0].Klasse, null) : null)"
+                                             Grund="@(vergabePerson is null ? "Bitte die Person wählen." : null)" Hinweis="Vorschlag: die erste Person der Warteliste.">
+                                        <Personenauswahl @bind-Value="vergabePerson" Suche="@((sp, t) => sp.GetRequiredService<CampusDienst>().PersonenSuchenAsync(t))" />
+                                    </Anlegen>
+                                }</td></tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private IReadOnlyList<Besuchszeile> besuche = [];
+    private IReadOnlyList<Ausweiszeile> ausweise = [];
+    private IReadOnlyList<Schliessfachzeile> faecher = [];
+    private IReadOnlyList<Wartezeile> warteliste = [];
+    private string bName = "", bAnlass = "", neuGrund = "", pruefKennung = "", fNummer = "", fOrt = "", fSchloss = "";
+    private Personenkurz? gastgeber, ausweisPerson, wunschPerson, vergabePerson;
+    private DateTime bTag;
+    private bool jetztDa = true;
+    private int? bAusweis;
+    private string? neueKennung;
+    private Ausweispruefung? pruefung;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private async Task Laden()
+    {
+        var r = await Arbeit.VersuchenAsync(async sp =>
+        {
+            var d = sp.GetRequiredService<CampusDienst>();
+            return (await d.BesucheAsync(), await d.AusweiseAsync(), await d.SchliessfaecherAsync(), await d.WartelisteAsync());
+        });
+        if (r.Item1 is not null)
+        {
+            (besuche, ausweise, faecher, warteliste) = r;
+        }
+    }
+
+    private async Task<bool> BesuchAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<CampusDienst>().BesuchAsync(bName, bAnlass, gastgeber?.Id,
+            jetztDa ? Spieluhr.HeuteDatum : DateOnly.FromDateTime(bTag), jetztDa, bAusweis)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Ankunft(Besuchszeile b)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<CampusDienst>().AnkunftAsync(b.Id); return true; });
+        await Laden();
+    }
+
+    private async Task Abschied(Besuchszeile b)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<CampusDienst>().AbschiedAsync(b.Id); return true; });
+        await Laden();
+    }
+
+    private async Task<bool> AusweisAusstellen()
+    {
+        neueKennung = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<CampusDienst>().AusweisAusstellenAsync(ausweisPerson!.Id, neuGrund));
+        await Laden();
+        return neueKennung is not null;
+    }
+
+    private async Task Pruefen() => pruefung = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<CampusDienst>().PruefenAsync(pruefKennung));
+
+    private async Task Sperren(Ausweiszeile a)
+    {
+        if (await Dialoge.BestaetigenAsync($"Ausweis von {a.Name} sperren? Lesegeräte weisen ihn danach ab.", "Ausweis sperren?", "Sperren"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<CampusDienst>().AusweisSperrenAsync(a.Id, "gesperrt im Sekretariat"); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task<bool> FachAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<CampusDienst>().SchliessfachAsync(fNummer, fOrt, fSchloss)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Wunsch()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<CampusDienst>().WunschAsync(wunschPerson!.Id); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Vergeben(Schliessfachzeile f)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<CampusDienst>().VergebenAsync(f.Id, vergabePerson!.Id); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private async Task Rueckgabe(Schliessfachzeile f, Guid vergabe)
+    {
+        if (await Dialoge.BestaetigenAsync($"Fach {f.Nummer} von {f.Person} zurückgenommen?", "Rückgabe", "Zurückgenommen"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<CampusDienst>().RueckgabeAsync(vergabe); return true; });
+            await Laden();
+        }
+    }
+}

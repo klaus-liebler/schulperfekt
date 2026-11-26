@@ -1,0 +1,67 @@
+@page "/statistik"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Statistik
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Statistik – SchulPerfekt</PageTitle>
+<h1>Statistik</h1>
+<p class="sc-unter">Alles wird aus den Daten zum Stichtag berechnet, nichts kopiert. Die amtliche Meldung geht in NRW über SchILD-NRW ⚑ prüfen – hier stehen
+    Kontrollzahlen und Befunde, die vorher korrigiert werden sollten.</p>
+
+<section class="sc-karte">
+    <h2>Kontrollzahlen zum Stichtag</h2>
+    <div class="sc-zeile">
+        <RadzenDatePicker TValue="DateTime" @bind-Value="stichtag" DateFormat="dd.MM.yyyy" aria-label="Stichtag" />
+        <RadzenButton Text="Berechnen" Click="Amtlich" />
+        @if (csv is not null) { <a href="@($"data:text/csv;charset=utf-8,{Uri.EscapeDataString(csv)}")" download="@($"kontrollzahlen-{stichtag:yyyy-MM-dd}.csv")">CSV herunterladen</a> }
+        else { <RadzenButton Text="Als CSV" Variant="Variant.Text" Click="Exportieren" /> }
+    </div>
+    @if (amtlich is { } a)
+    {
+        @foreach (var b in a.Befunde) { <p class="sc-hinweis">@b.Anzahl × @b.Text – <a href="@b.Sprungziel">korrigieren</a></p> }
+        <table class="sc-tabelle">
+            <thead><tr><th>Jahrgang</th><th>gesamt</th><th>weiblich</th><th>männlich</th><th>divers</th><th>ohne Angabe</th><th>nicht deutsch</th><th>Ganztag</th></tr></thead>
+            @foreach (var z in a.Zeilen)
+            {
+                <tr><td>@(z.Jahrgang == 0 ? "ohne Klasse" : z.Jahrgang)</td><td>@z.Gesamt</td><td>@z.Weiblich</td><td>@z.Maennlich</td><td>@z.Divers</td><td>@z.OhneAngabe</td><td>@z.NichtDeutsch</td><td>@z.Ganztag</td></tr>
+            }
+        </table>
+    }
+</section>
+
+<section class="sc-karte">
+    <h2>Unterrichtsausfall</h2>
+    <div class="sc-zeile">
+        <label>von</label><RadzenDatePicker TValue="DateTime" @bind-Value="von" DateFormat="dd.MM.yyyy" aria-label="von" />
+        <label>bis</label><RadzenDatePicker TValue="DateTime" @bind-Value="bis" DateFormat="dd.MM.yyyy" aria-label="bis" />
+        <RadzenButton Text="Berechnen" Click="Ausfall" />
+    </div>
+    @if (ausfall.Count > 0)
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Zeitraum</th><th>geplant</th><th>vertreten</th><th>entfallen</th><th>verlegt</th><th>sonstige</th><th>Ausfall</th></tr></thead>
+            @foreach (var z in ausfall)
+            {
+                <tr><td>@z.Zeitraum</td><td>@z.Geplant</td><td>@z.Vertreten</td><td>@z.Entfallen</td><td>@z.Verlegt</td><td>@z.Sonstige</td><td>@z.AusfallQuote.ToString("0.0") %</td></tr>
+            }
+        </table>
+    }
+</section>
+
+@code {
+    private DateTime stichtag = Spieluhr.Heute, von = Spieluhr.Heute.AddDays(-28), bis = Spieluhr.Heute;
+    private Amtlich? amtlich;
+    private IReadOnlyList<Ausfallzeile> ausfall = [];
+    private string? csv;
+
+    private async Task Amtlich()
+    {
+        csv = null;
+        amtlich = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StatistikDienst>().AmtlichAsync(DateOnly.FromDateTime(stichtag)));
+    }
+
+    private async Task Exportieren() => csv = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StatistikDienst>().ExportAsync(DateOnly.FromDateTime(stichtag)));
+
+    private async Task Ausfall() =>
+        ausfall = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StatistikDienst>().AusfallAsync(DateOnly.FromDateTime(von), DateOnly.FromDateTime(bis))) ?? [];
+}

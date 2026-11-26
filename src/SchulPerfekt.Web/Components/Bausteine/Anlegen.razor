@@ -1,0 +1,83 @@
+@*
+    Einheitliches Anlegen (FA-3229): Schaltfläche „+ <Objekt> hinzufügen“ öffnet einen modalen Dialog mit den Feldern (ChildContent) und
+    OK/Abbrechen. Die Felder bleiben Teil der Seite (gleicher Zustand, gleiche Prüfungen); OK ruft die Aktion der Seite und schließt nur bei
+    Erfolg, sonst bleibt die Eingabe erhalten. Escape bricht ab. Ist Anlegen nicht erlaubt, erklärt die Schaltfläche warum (FA-3207).
+*@
+<Hinzufuegen Objekt="@Objekt" Klick="Oeffnen" Freigabe="@Freigabe" />
+@if (offen)
+{
+    <div class="sc-modal-hintergrund">
+        <div class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="@kennung" @onkeydown="Taste" style="@(Breite is { } b ? $"max-width:{b}" : null)">
+            <h2 id="@kennung">@(Titel ?? $"{Objekt} hinzufügen")</h2>
+            @if (Hinweis is { Length: > 0 })
+            {
+                <p class="sc-unter">@Hinweis</p>
+            }
+            <div class="sc-modal-inhalt">@ChildContent</div>
+            <div class="sc-dialogfuss">
+                <span class="sc-tastenhinweis"><kbd>Esc</kbd> bricht ab</span>
+                <button type="button" class="sc-knopf leicht" @onclick="Schliessen">Abbrechen</button>
+                @if (Grund is { Length: > 0 })
+                {
+                    <span class="sc-warum" tabindex="0" data-warum="@Grund"><button type="button" class="sc-knopf" disabled tabindex="-1">@OkText</button></span>
+                }
+                else
+                {
+                    <button type="button" class="sc-knopf" disabled="@laeuft" @onclick="OkAsync">@OkText</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Objekt { get; set; } = "";
+    [Parameter] public string? Titel { get; set; }
+    [Parameter] public string? Hinweis { get; set; }
+    [Parameter] public string OkText { get; set; } = "Hinzufügen";
+    /// <summary>Warum OK noch nicht geht (Pflichtfeld leer …); null = möglich.</summary>
+    [Parameter] public string? Grund { get; set; }
+    [Parameter] public Freigabe? Freigabe { get; set; }
+    /// <summary>Breite des Dialogs, z. B. „720px“ (Standard 560px).</summary>
+    [Parameter] public string? Breite { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Aktion der Seite; true = erfolgreich, Dialog schließt.</summary>
+    [Parameter, EditorRequired] public Func<Task<bool>> Ok { get; set; } = () => Task.FromResult(true);
+    /// <summary>Beim Öffnen (Felder zurücksetzen, Vorschläge laden).</summary>
+    [Parameter] public EventCallback Geoeffnet { get; set; }
+
+    private readonly string kennung = "dlg-" + Guid.NewGuid().ToString("N")[..8];
+    private bool offen, laeuft;
+
+    private async Task Oeffnen()
+    {
+        offen = true;
+        await Geoeffnet.InvokeAsync();
+    }
+
+    private void Schliessen() => offen = false;
+
+    private void Taste(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            offen = false;
+        }
+    }
+
+    private async Task OkAsync()
+    {
+        laeuft = true;
+        try
+        {
+            if (await Ok())
+            {
+                offen = false;
+            }
+        }
+        finally
+        {
+            laeuft = false;
+        }
+    }
+}

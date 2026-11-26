@@ -1,0 +1,613 @@
+[
+ {
+  "uhr": "2026-11-23T06:45:00+01:00",
+  "szenario": "prolog"
+ },
+ {
+  "datei": "p-aufnahme.png",
+  "konto": "Annette Brenner",
+  "pfad": "/aufnahme"
+ },
+ {
+  "datei": "p-wechsel.png",
+  "konto": "Annette Brenner",
+  "pfad": "/schuljahreswechsel"
+ },
+ {
+  "datei": "p-schuljahr.png",
+  "konto": "Annette Brenner",
+  "pfad": "/schuljahr"
+ },
+ {
+  "szenario": "geraete"
+ },
+ {
+  "datei": "p-geraete-massen.png",
+  "konto": "Leon Martens",
+  "pfad": "/geraete",
+  "scroll": "Massenaktionen",
+  "warte": 6000
+ },
+ {
+  "datei": "p-geraete-lieferung.png",
+  "konto": "Leon Martens",
+  "pfad": "/geraete",
+  "klick": [
+   "QR-Code für die Lieferung"
+  ],
+  "scroll": "Neue Geräte",
+  "warte": 5000
+ },
+ {
+  "datei": "p-stundenplaner.png",
+  "konto": "Annette Brenner",
+  "pfad": "/stundenplaner",
+  "klick": [
+   "Varianten rechnen"
+  ],
+  "klickwarte": 180000
+ },
+ {
+  "datei": "p-planung.png",
+  "konto": "Annette Brenner",
+  "pfad": "/planung"
+ },
+ {
+  "datei": "p-stundenplan.png",
+  "konto": "Tobias Kranz",
+  "pfad": "/stundenplan"
+ },
+ {
+  "datei": "p-personen.png",
+  "konto": "Birgit Hartmann",
+  "pfad": "/personen",
+  "klick": [
+   "2b"
+  ]
+ },
+ {
+  "datei": "p-rechte.png",
+  "konto": "Annette Brenner",
+  "pfad": "/rechte"
+ },
+ {
+  "uhr": "2026-11-23T07:20:00+01:00",
+  "szenario": "montag"
+ },
+ {
+  "datei": "m-krank-app.png",
+  "konto": "Sandra Schäfer",
+  "pfad": "/app/",
+  "app": true
+ },
+ {
+  "datei": "m-krankmeldungen.png",
+  "konto": "Birgit Hartmann",
+  "pfad": "/krankmeldungen"
+ },
+ {
+  "datei": "m-vertretung.png",
+  "konto": "Tobias Kranz",
+  "pfad": "/vertretung"
+ },
+ {
+  "datei": "m-tagesplan.png",
+  "konto": "Tobias Kranz",
+  "pfad": "/tagesplan"
+ },
+ {
+  "uhr": "2026-11-23T07:40:00+01:00"
+ },
+ {
+  "datei": "m-foyer.png",
+  "pfad": "/m/demo-foyer",
+  "breite": 1920,
+  "hoehe": 1080,
+  "dichte": 1,
+  "warte": 4000
+ },
+ {
+  "uhr": "2026-11-23T07:45:00+01:00"
+ },
+ {
+  "datei": "m-start.png",
+  "konto": "Annette Brenner",
+  "pfad": "/"
+ },
+ {
+  "uhr": "2026-11-23T08:10:00+01:00",
+  "szenario": "montag-stunde"
+ },
+ {
+  "datei": "m-lehrkraft-app.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/app/stunden",
+  "app": true
+ },
+ {
+  "datei": "m-klassenbuch.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/klassenbuch"
+ },
+ {
+  "datei": "m-stunde.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/klassenbuch",
+  "klick": [
+   "Anwesenheit erfassen"
+  ]
+ },
+ {
+  "datei": "m-bildschirme.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/bildschirme",
+  "scroll": "Unterrichtsprofil"
+ },
+ {
+  "datei": "m-nachrichten.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/nachrichten"
+ },
+ {
+  "datei": "m-eltern-nachricht.png",
+  "konto": "Julia Berger",
+  "pfad": "/app/nachrichten",
+  "app": true
+ },
+ {
+  "datei": "m-lernapps.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/lernapps"
+ },
+ {
+  "uhr": "2026-11-24T10:05:00+01:00",
+  "szenario": "dienstag"
+ },
+ {
+  "datei": "d-lagebild.png",
+  "konto": "Annette Brenner",
+  "pfad": "/notfall"
+ },
+ {
+  "datei": "d-lage-app.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/app/",
+  "app": true
+ },
+ {
+  "uhr": "2026-11-24T10:14:00+01:00",
+  "szenario": "dienstag-ende"
+ },
+ {
+  "datei": "d-uebungsbericht.png",
+  "konto": "Annette Brenner",
+  "pfad": "/notfall"
+ },
+ {
+  "datei": "d-verbandbuch.png",
+  "konto": "Birgit Hartmann",
+  "pfad": "/verbandbuch"
+ },
+ {
+  "datei": "d-maengel.png",
+  "konto": "Ralf Kuhn",
+  "pfad": "/maengel"
+ },
+ {
+  "datei": "d-pruefungen.png",
+  "konto": "Ralf Kuhn",
+  "pfad": "/pruefungen"
+ },
+ {
+  "datei": "d-schluessel.png",
+  "konto": "Ralf Kuhn",
+  "pfad": "/schluessel"
+ },
+ {
+  "datei": "d-raeume.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/raeume"
+ },
+ {
+  "datei": "d-ausleihe.png",
+  "konto": "Birgit Hartmann",
+  "pfad": "/ausleihe"
+ },
+ {
+  "uhr": "2026-11-24T14:30:00+01:00"
+ },
+ {
+  "datei": "d-ganztag.png",
+  "konto": "Tanja Roth",
+  "pfad": "/ganztag"
+ },
+ {
+  "datei": "d-ganztag-app.png",
+  "konto": "Julia Berger",
+  "pfad": "/app/",
+  "app": true
+ },
+ {
+  "uhr": "2026-11-25T07:40:00+01:00",
+  "szenario": "mittwoch"
+ },
+ {
+  "uhr": "2026-11-25T08:55:00+01:00"
+ },
+ {
+  "datei": "w-pruefungsvorschlag.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/bildschirme"
+ },
+ {
+  "datei": "w-notenbuch.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/leistung",
+  "klick": [
+   "liste:Klasse",
+   "wahl:2b",
+   "liste:Fach",
+   "wahl:Mathematik"
+  ]
+ },
+ {
+  "datei": "w-leistung.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/leistung",
+  "klick": [
+   "liste:Klasse",
+   "wahl:2b",
+   "liste:Fach",
+   "wahl:Mathematik",
+   "Kompetenzraster"
+  ]
+ },
+ {
+  "datei": "w-zeugnisse.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/zeugnisse",
+  "klick": [
+   "liste:Klasse",
+   "wahl:2b",
+   "Zeugnisse vorbereiten"
+  ],
+  "klickwarte": 8000
+ },
+ {
+  "datei": "w-dateien.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/dateien",
+  "klick": [
+   "2b",
+   "📁 Material Einmaleins"
+  ]
+ },
+ {
+  "datei": "w-video.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/video"
+ },
+ {
+  "datei": "w-veranstaltungen.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/veranstaltungen"
+ },
+ {
+  "datei": "w-finanzen.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/finanzen",
+  "klick": [
+   "Zoo Lindenbrück"
+  ]
+ },
+ {
+  "datei": "w-eltern-zahlung.png",
+  "konto": "Julia Berger",
+  "pfad": "/app/",
+  "app": true
+ },
+ {
+  "uhr": "2026-11-26T10:00:00+01:00",
+  "szenario": "podium-start"
+ },
+ {
+  "datei": "d-quiz.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/quiz"
+ },
+ {
+  "konto": "Katrin Lorenz",
+  "pfad": "/entwicklung/podium/leinwand",
+  "breite": 1920,
+  "hoehe": 1080,
+  "dichte": 1,
+  "klick": [
+   "▶ Leinwand starten"
+  ],
+  "datei": "d-podium-lobby.png",
+  "warte": 5000
+ },
+ {
+  "szenario": "podium-frage"
+ },
+ {
+  "konto": "Katrin Lorenz",
+  "pfad": "/entwicklung/podium/leinwand",
+  "breite": 1920,
+  "hoehe": 1080,
+  "dichte": 1,
+  "klick": [
+   "▶ Leinwand starten"
+  ],
+  "datei": "d-podium-frage.png",
+  "warte": 3000,
+  "klickwarte": 3000
+ },
+ {
+  "szenario": "podium-ende"
+ },
+ {
+  "konto": "Katrin Lorenz",
+  "pfad": "/entwicklung/podium/leinwand",
+  "breite": 1920,
+  "hoehe": 1080,
+  "dichte": 1,
+  "klick": [
+   "▶ Leinwand starten"
+  ],
+  "datei": "d-podium-sieger.png",
+  "warte": 3000,
+  "klickwarte": 10000
+ },
+ {
+  "szenario": "podium-schluss"
+ },
+ {
+  "datei": "d-podium-auswertung.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/entwicklung/podium/auswertung"
+ },
+ {
+  "uhr": "2026-11-26T11:00:00+01:00",
+  "szenario": "werkzeug"
+ },
+ {
+  "datei": "d-werkzeuge.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/werkzeuge",
+  "klick": [
+   "Abgaben"
+  ]
+ },
+ {
+  "datei": "d-zeichenflaeche.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/entwicklung/werkzeug",
+  "warte": 7000
+ },
+ {
+  "uhr": "2026-11-26T13:30:00+01:00",
+  "szenario": "donnerstag"
+ },
+ {
+  "datei": "t-sprechtag.png",
+  "konto": "Annette Brenner",
+  "pfad": "/sprechtag"
+ },
+ {
+  "datei": "t-sprechtag-app.png",
+  "konto": "Julia Berger",
+  "pfad": "/app/",
+  "app": true
+ },
+ {
+  "datei": "t-gremien.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/gremien",
+  "klick": [
+   "liste:Klasse",
+   "wahl:2b"
+  ]
+ },
+ {
+  "datei": "t-beurlaubung-app.png",
+  "konto": "Julia Berger",
+  "pfad": "/app/beurlaubung",
+  "app": true
+ },
+ {
+  "datei": "t-beurlaubungen.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/beurlaubungen"
+ },
+ {
+  "datei": "t-personal.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/personal"
+ },
+ {
+  "datei": "t-kasse.png",
+  "konto": "Katrin Lorenz",
+  "pfad": "/finanzen",
+  "klick": [
+   "Kassenbuch",
+   "liste:Kassenbuch",
+   "wahl:Klassenkasse 2b"
+  ]
+ },
+ {
+  "datei": "t-einwilligungen-app.png",
+  "konto": "Julia Berger",
+  "pfad": "/app/einwilligungen",
+  "app": true
+ },
+ {
+  "uhr": "2026-11-27T09:30:00+01:00",
+  "szenario": "freitag"
+ },
+ {
+  "datei": "f-was.png",
+  "konto": "Annette Brenner",
+  "pfad": "/"
+ },
+ {
+  "datei": "f-traeger.png",
+  "konto": "Doris Lehmann",
+  "pfad": "/traeger"
+ },
+ {
+  "datei": "f-aufsicht-schule.png",
+  "konto": "Annette Brenner",
+  "pfad": "/aufsicht"
+ },
+ {
+  "datei": "f-aufsicht.png",
+  "konto": "Markus Feld",
+  "pfad": "/aufsicht"
+ },
+ {
+  "datei": "f-statistik.png",
+  "konto": "Annette Brenner",
+  "pfad": "/statistik",
+  "klick": [
+   "Berechnen"
+  ]
+ },
+ {
+  "datei": "f-smartstatistik.png",
+  "konto": "Annette Brenner",
+  "pfad": "/smartstatistik",
+  "klick": [
+   "Ausführen"
+  ],
+  "scroll": "Statistik beschreiben"
+ },
+ {
+  "datei": "f-agenten.png",
+  "konto": "Annette Brenner",
+  "pfad": "/smartstatistik",
+  "scroll": "Live-Trigger"
+ },
+ {
+  "datei": "f-auslagen.png",
+  "konto": "Annette Brenner",
+  "pfad": "/finanzen",
+  "klick": [
+   "Auslagen"
+  ]
+ },
+ {
+  "datei": "f-wohlbefinden.png",
+  "konto": "Annette Brenner",
+  "pfad": "/wohlbefinden",
+  "scroll": "Ergebnisse"
+ },
+ {
+  "datei": "f-personal.png",
+  "konto": "Annette Brenner",
+  "pfad": "/personal"
+ },
+ {
+  "datei": "f-dokumente.png",
+  "konto": "Annette Brenner",
+  "pfad": "/dokumente"
+ },
+ {
+  "datei": "f-aufgaben.png",
+  "konto": "Annette Brenner",
+  "pfad": "/aufgaben"
+ },
+ {
+  "datei": "f-geraete.png",
+  "konto": "Leon Martens",
+  "pfad": "/geraete"
+ },
+ {
+  "datei": "f-betrieb.png",
+  "konto": "Leon Martens",
+  "pfad": "/betrieb"
+ },
+ {
+  "datei": "f-protokoll.png",
+  "konto": "Leon Martens",
+  "pfad": "/protokoll"
+ },
+ {
+  "datei": "f-hilfe.png",
+  "konto": "Annette Brenner",
+  "pfad": "/hilfe"
+ },
+ {
+  "szenario": "zeugnis-entwurf"
+ },
+ {
+  "datei": "f-zeugnis-entwurf.png",
+  "konto": "Carina Vogel",
+  "pfad": "/zeugnisse",
+  "klick": [
+   "liste:Klasse",
+   "wahl:4d",
+   "Lena Vogt"
+  ],
+  "klickwarte": 6000,
+  "scroll": "Lena Vogt"
+ },
+ {
+  "szenario": "zeugnis-fertig"
+ },
+ {
+  "datei": "f-zeugnis-konferenz.png",
+  "konto": "Annette Brenner",
+  "pfad": "/zeugnisse",
+  "klick": [
+   "liste:Klasse",
+   "wahl:4d"
+  ],
+  "klickwarte": 6000
+ },
+ {
+  "szenario": "zeugnis-frei"
+ },
+ {
+  "datei": "f-zeugnis-eltern.png",
+  "konto": "Katharina Vogt",
+  "pfad": "/app/",
+  "app": true
+ },
+ {
+  "datei": "o-stand.png",
+  "konto": "Jan Kowalski",
+  "pfad": "/kurswahl",
+  "klick": [
+   "Stand EF"
+  ]
+ },
+ {
+  "datei": "o-bogen.png",
+  "konto": "Can Reinelt",
+  "pfad": "/kurswahl",
+  "klick": [
+   "Mein Wahlbogen"
+  ]
+ },
+ {
+  "datei": "o-klausurplan.png",
+  "konto": "Sabine Oberhaus",
+  "pfad": "/kurswahl",
+  "klick": [
+   "Stand Q1",
+   "Vorschlag rechnen"
+  ],
+  "klickwarte": 6000,
+  "scroll": "Klausurplan"
+ },
+ {
+  "datei": "o-wahlen.png",
+  "konto": "Sabine Oberhaus",
+  "pfad": "/wahlen",
+  "klick": [
+   "Zuteilung"
+  ],
+  "klickwarte": 6000
+ }
+]

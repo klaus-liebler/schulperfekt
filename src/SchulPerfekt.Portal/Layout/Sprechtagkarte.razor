@@ -1,0 +1,58 @@
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+@* Elternsprechtag (FA-807): Termine wünschen bis zur Frist, nach der Veröffentlichung Uhrzeit und Raum *@
+@if (tag is not null)
+{
+    <div class="karte">
+        <b>Elternsprechtag am @tag.Datum.ToString("dddd, dd.MM.") (@tag.Zeit)</b>
+        @if (!tag.Veroeffentlicht) { <span class="leise">Wünsche bis @tag.Frist.ToString("dd.MM.") – die Schule plant dann die Uhrzeiten, Geschwister direkt hintereinander.</span> }
+        @foreach (var k in tag.Kinder)
+        {
+            <span><b>@k.Kind</b></span>
+            @foreach (var l in k.Lehrkraefte)
+            {
+                <div class="zeile">
+                    <span>@l.Name@(l.Raum is { } r ? $" ({r})" : "")</span>
+                    @if (l.Termin is { } t) { <span class="pille">@t</span> }
+                    else if (l.Gewuenscht) { <span class="leise">✔ gewünscht</span> }
+                    else if (!tag.Veroeffentlicht) { <button class="knopf" @onclick="@(() => Wuenschen(k.KindId, l.PersonId))">Termin wünschen</button> }
+                </div>
+            }
+        }
+        @if (meldung is not null) { <span class="hinweis">@meldung</span> }
+    </div>
+}
+
+@code {
+    private Sprechtagansicht? tag;
+    private string? meldung;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        try
+        {
+            tag = await Api.SprechtagAsync();
+        }
+        catch (Exception e) when (e is HttpRequestException or Ablehnung)
+        {
+            tag = null;
+        }
+    }
+
+    private async Task Wuenschen(Guid kind, Guid lehrkraft)
+    {
+        try
+        {
+            await Api.SendenAsync("sprechtag/wunsch", new Sprechwunschanfrage(tag!.SprechtagId, kind, lehrkraft, false));
+            meldung = null;
+            await Laden();
+        }
+        catch (Ablehnung a)
+        {
+            meldung = a.Fehler.Text;
+        }
+    }
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Server: Verwaltung (Blazor), REST-API, SignalR, Geräte-Endpunkt, Monitore, Auslieferung der PWA unter /app. -->
+  <PropertyGroup>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- JS-Aufrufe laufen nur nach Benutzeraktionen in aktiven Verbindungen; Abbrüche meldet Blazor selbst. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+    <UserSecretsId>schulperfekt-web</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Radzen.Blazor" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SchulPerfekt.Application\SchulPerfekt.Application.csproj" />
+    <ProjectReference Include="..\SchulPerfekt.Infrastructure\SchulPerfekt.Infrastructure.csproj" />
+    <ProjectReference Include="..\SchulPerfekt.Adapters.Mocks\SchulPerfekt.Adapters.Mocks.csproj" />
+    <ProjectReference Include="..\SchulPerfekt.Portal\SchulPerfekt.Portal.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\touren\*.json" Link="Touren\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Beispielfolien für den Foyer-Monitor der Demoschule (erfunden) -->
+    <EmbeddedResource Include="Startdaten\Folien\*.png" LogicalName="Demofolie.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchulPerfekt.Web.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+@* Dialog „Schlüssel hinzufügen“ (FA-3229): Nummer und Schließbereich; OK legt an. *@
+@using SchulPerfekt.Application.Organisation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<label class="sc-feldname" for="schluessel-nummer">Nummer (wie auf dem Schlüssel eingeschlagen)</label>
+<input id="schluessel-nummer" class="rz-textbox sc-dialogfeld" @bind="nummer" @bind:event="oninput" placeholder="z. B. GS-014" />
+<label class="sc-feldname" for="schluessel-bereich">Schließbereich</label>
+<input id="schluessel-bereich" class="rz-textbox sc-dialogfeld" @bind="bereich" @bind:event="oninput" placeholder="z. B. Hauptgebäude, Turnhalle" />
+<Dialogknoepfe OkText="Hinzufügen" Grund="@Grund" Ok="Anlegen" />
+
+@code {
+    private string nummer = "", bereich = "";
+
+    private string? Grund => string.IsNullOrWhiteSpace(nummer) ? "Bitte die Nummer eintragen."
+        : string.IsNullOrWhiteSpace(bereich) ? "Bitte den Schließbereich eintragen." : null;
+
+    private async Task<bool> Anlegen() =>
+        await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GebaeudeDienst>().SchluesselAnlegenAsync(nummer, bereich)) is not null;
+}

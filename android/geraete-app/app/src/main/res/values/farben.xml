@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Werte aus dem Designschema (src/SchulPerfekt.Web/wwwroot/design/schulperfekt.css) -->
+<resources>
+    <color name="sc_tanne">#1F5F45</color>
+    <color name="sc_krit">#B3261E</color>
+    <color name="sc_sonne">#F2B33D</color>
+    <color name="sc_nebel">#F5F7F4</color>
+    <color name="sc_tinte">#17241E</color>
+</resources>

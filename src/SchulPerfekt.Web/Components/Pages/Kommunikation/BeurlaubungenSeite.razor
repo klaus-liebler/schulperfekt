@@ -1,0 +1,77 @@
+@page "/beurlaubungen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Kommunikation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject SchulPerfekt.Web.Sicherheit.BrowserSignatur Signatur
+
+<PageTitle>Beurlaubungen – SchulPerfekt</PageTitle>
+<h1>Beurlaubungen</h1>
+<p class="sc-unter">Zuständigkeit wird beim Antrag berechnet: Klassenleitung bis zur Schulregel-Grenze, Schulleitung darüber und an Ferienrändern (⚑ prüfen). Der Bescheid wird persönlich signiert und an alle Zustellberechtigten versandt.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        <thead><tr><th>Kind</th><th>Klasse</th><th>Zeitraum</th><th>Anlass</th><th>zuständig</th><th>Entscheidung</th></tr></thead>
+        @foreach (var (a, kind, klasse, genehmigt) in antraege)
+        {
+            <tr><td>@kind</td><td>@klasse</td><td>@a.Von.ToString("dd.MM.") – @a.Bis.ToString("dd.MM.yyyy")</td><td>@a.Anlass</td>
+                <td title="@a.Zustaendigkeitsgrund">@a.ZustaendigeRolle</td>
+                <td>
+                    @if (genehmigt is { } g)
+                    {
+                        <span class="sc-pille @(g ? "gut" : "krit")">@(g ? "genehmigt" : "abgelehnt")</span>
+                    }
+                    else
+                    {
+                        <div class="sc-zeile">
+                            <RadzenTextBox @bind-Value="begruendung" Placeholder="Begründung" Style="width:200px" />
+                            <BegruendeterButton Text="Genehmigen" Size="ButtonSize.Small" Click="@(() => Entscheiden(a.Id, true))" Freigabe="@bereit" />
+                            <BegruendeterButton Text="Ablehnen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Entscheiden(a.Id, false))" Freigabe="@bereit" />
+                        </div>
+                    }
+                </td></tr>
+        }
+    </table>
+    @if (antraege.Count == 0)
+    {
+        <p class="sc-leer">Keine Anträge. Eltern beantragen in der App unter „Beurlaubung beantragen“.</p>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<(SchulPerfekt.Domain.Kommunikation.Beurlaubungsantrag, string, string?, bool?)> antraege = [];
+    private string begruendung = "";
+    private Freigabe? bereit;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync() => antraege = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<(SchulPerfekt.Domain.Kommunikation.Beurlaubungsantrag, string, string?, bool?)>>(d => d.BeurlaubungenAsync());
+
+    protected override async Task OnAfterRenderAsync(bool erstes)
+    {
+        if (erstes)
+        {
+            var f = await Signatur.BereitAsync();
+            bereit = f.Erlaubt ? null : f;
+            StateHasChanged();
+        }
+    }
+
+    private async Task Entscheiden(Guid antrag, bool genehmigt)
+    {
+        var text = string.IsNullOrWhiteSpace(begruendung) ? (genehmigt ? "Dem Antrag wird entsprochen." : "Ein wichtiger Grund liegt nicht vor.") : begruendung;
+        var vorbereitet = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().BeurlaubungBescheidVorbereitenAsync(antrag, genehmigt, text));
+        if (vorbereitet is var (dok, pruefwert) && dok != Guid.Empty)
+        {
+            try
+            {
+                var (zert, sig) = await Signatur.SignierenAsync(pruefwert);
+                folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().BeurlaubungEntscheidenAsync(antrag, genehmigt, text, dok, zert, sig));
+            }
+            catch (FachlicherFehler f)
+            {
+                bereit = f.AlsFreigabe;
+            }
+        }
+
+        await OnInitializedAsync();
+    }
+}

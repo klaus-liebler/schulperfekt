@@ -1,0 +1,154 @@
+@page "/schulprogramm"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Organisation
+@using SchulPerfekt.Domain.Organisation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Schulprogramm und Fortbildung – SchulPerfekt</PageTitle>
+<h1>Schulprogramm und Fortbildung</h1>
+<p class="sc-unter">Schulprogramm und Konzepte in Fassungen: Ein Entwurf wird überarbeitet, bis ein Gremium ihn beschließt; danach ist die Fassung unveränderlich und
+    jede Änderung eine neue Fassung. Wiedervorlage erinnert an die Überprüfung. Der Fortbildungsplan zeigt Bedarf, Budget und die passenden Anträge (Modul 29).</p>
+
+<RadzenTabs>
+    <Tabs>
+        <RadzenTabsItem Text="Konzepte">
+            <section class="sc-karte">
+                <Anlegen Objekt="Konzept" Ok="KonzeptAnlegen" Breite="760px" Geoeffnet="@(() => { kTitel = kInhalt = ""; kArt = Konzeptart.Medienkonzept; })"
+                         Grund="@(string.IsNullOrWhiteSpace(kTitel) ? "Bitte einen Titel eintragen." : null)" Hinweis="Die erste Fassung ist ein Entwurf.">
+                    <RadzenDropDown TValue="Konzeptart" @bind-Value="kArt" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+                    <input class="rz-textbox" @bind="kTitel" @bind:event="oninput" placeholder="Titel, z. B. Medienkonzept der Grundschule am Lindenhof" aria-label="Titel" />
+                    <RadzenTextArea @bind-Value="kInhalt" Rows="10" Placeholder="Inhalt (Markdown möglich)" aria-label="Inhalt" />
+                </Anlegen>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Konzept</th><th>gültige Fassung</th><th>Wiedervorlage</th><th></th></tr></thead>
+                    @foreach (var k in konzepte)
+                    {
+                        <tr class="@(gewaehlt?.Id == k.Id ? "sc-aktiv" : "")">
+                            <td><a href="" @onclick="() => Waehlen(k)" @onclick:preventDefault><b>@k.Titel</b></a> <span class="sc-leise">@k.Art.Anzeigetext()</span></td>
+                            <td>@(k.BeschlosseneFassung is { } n ? $"Fassung {n}, {k.BeschlossenDurch} {k.BeschlossenAm:dd.MM.yyyy}" : "noch nicht beschlossen")
+                                @if (k.EntwurfOffen) { <span class="sc-pille warn">Entwurf offen</span> }</td>
+                            <td><span class="sc-pille @(k.Faellig ? "warn" : "")">@k.Wiedervorlage.ToString("dd.MM.yyyy")</span></td>
+                            <td class="sc-zeilenaktionen">
+                                <button type="button" class="sc-knopf leicht klein" @onclick="() => Ueberarbeiten(k)">Überarbeiten …</button>
+                                @if (k.EntwurfOffen) { <button type="button" class="sc-knopf klein" @onclick="() => Beschliessen(k)">Beschluss vermerken …</button> }
+                            </td>
+                        </tr>
+                    }
+                </table>
+            </section>
+            @if (gewaehlt is { } g)
+            {
+                <section class="sc-karte">
+                    <h2>@g.Titel – Fassungen</h2>
+                    @foreach (var f in fassungen)
+                    {
+                        <details open="@(f == fassungen.First())">
+                            <summary>Fassung @f.Nummer · @(f.BeschlossenAm is { } am ? $"beschlossen von {f.BeschlossenDurch} am {am:dd.MM.yyyy}" : "Entwurf") · @f.Von, @Schulzeit.Lokal(f.Erstellt).ToString("dd.MM.yyyy")</summary>
+                            <pre class="sc-fliesstext">@f.Inhalt</pre>
+                        </details>
+                    }
+                </section>
+            }
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Fortbildungsplan">
+            <section class="sc-karte">
+                <Anlegen Objekt="Fortbildungsbedarf" Ok="BedarfAnlegen" Geoeffnet="@(() => { bThema = ""; bPrio = 2; bBudget = 0; })" Grund="@(string.IsNullOrWhiteSpace(bThema) ? "Bitte das Thema eintragen." : null)">
+                    <input class="rz-textbox" @bind="bThema" @bind:event="oninput" placeholder="Thema, z. B. Lesen fördern" aria-label="Thema" />
+                    <div class="sc-zeile"><label>Priorität</label><RadzenNumeric TValue="int" @bind-Value="bPrio" Min="1" Max="3" Style="width:70px" />
+                        <label>Budget (€)</label><RadzenNumeric TValue="decimal" @bind-Value="bBudget" Min="0" Style="width:110px" /></div>
+                </Anlegen>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Thema</th><th>Priorität</th><th>Budget</th><th>Anträge</th><th>genehmigt</th><th>Kosten</th></tr></thead>
+                    @foreach (var b in plan)
+                    {
+                        <tr><td>@b.Thema <Zurueckziehen Was="@($"Fortbildungsbedarf „{b.Thema}“")"
+                                Aktion="@(async g => { var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SchulprogrammDienst>().BedarfZurueckziehenAsync(b.Id, g); return true; }); await Laden(); return ok; })" /></td><td>@b.Prioritaet</td><td>@b.Budget.ToString("0") €</td><td>@b.Antraege</td><td>@b.Genehmigt</td>
+                            <td><span class="sc-pille @(b.Kosten > b.Budget ? "krit" : "")">@b.Kosten.ToString("0") €</span></td></tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Konzeptart>> Arten = Anzeige.Liste<Konzeptart>();
+    private IReadOnlyList<Konzeptzeile> konzepte = [];
+    private IReadOnlyList<Fassungszeile> fassungen = [];
+    private IReadOnlyList<Fortbildungsplanzeile> plan = [];
+    private Konzeptzeile? gewaehlt;
+    private Konzeptart kArt;
+    private string kTitel = "", kInhalt = "", bThema = "", text = "", gremium = "Schulkonferenz";
+    private int bPrio = 2;
+    private decimal bBudget;
+    private DateTime beschlussAm = Spieluhr.Heute;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        konzepte = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulprogrammDienst>().KonzepteAsync()) ?? [];
+        plan = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<SchulprogrammDienst>().FortbildungsplanAsync(); } catch (FachlicherFehler) { return []; } });
+        if (gewaehlt is { } g)
+        {
+            gewaehlt = konzepte.FirstOrDefault(k => k.Id == g.Id);
+            fassungen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulprogrammDienst>().FassungenAsync(g.Id)) ?? [];
+        }
+    }
+
+    private async Task Waehlen(Konzeptzeile k)
+    {
+        gewaehlt = k;
+        await Laden();
+    }
+
+    private async Task<bool> KonzeptAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SchulprogrammDienst>().KonzeptAsync(kArt, kTitel, kInhalt, 24)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Ueberarbeiten(Konzeptzeile k)
+    {
+        text = (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulprogrammDienst>().FassungenAsync(k.Id)))?.FirstOrDefault()?.Inhalt ?? "";
+        var res = await Dialoge.OpenAsync($"{k.Titel} überarbeiten", ds =>
+            @<div>
+                <p class="sc-unter">@(k.EntwurfOffen ? "Der offene Entwurf wird ersetzt." : "Die beschlossene Fassung bleibt; es entsteht eine neue Fassung als Entwurf.")</p>
+                <textarea class="rz-textarea" style="width:100%" rows="14" @bind="text" @bind:event="oninput" aria-label="Inhalt"></textarea>
+                <div class="sc-dialogfuss"><button type="button" class="sc-knopf leicht" @onclick="() => ds.Close(false)">Abbrechen</button>
+                    <button type="button" class="sc-knopf" @onclick="() => ds.Close(true)">Speichern</button></div>
+            </div>, new DialogOptions { Width = "820px" });
+        if (res is true)
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SchulprogrammDienst>().UeberarbeitenAsync(k.Id, text); return true; });
+            gewaehlt = k;
+            await Laden();
+        }
+    }
+
+    private async Task Beschliessen(Konzeptzeile k)
+    {
+        var res = await Dialoge.OpenAsync($"Beschluss für {k.Titel}", ds =>
+            @<div>
+                <p class="sc-unter">Die aktuelle Fassung wird als beschlossen vermerkt und ist danach unveränderlich.</p>
+                <input class="rz-textbox" style="width:100%" @bind="gremium" @bind:event="oninput" aria-label="Gremium" />
+                <div class="sc-zeile"><label>am</label><RadzenDatePicker TValue="DateTime" @bind-Value="beschlussAm" DateFormat="dd.MM.yyyy" /></div>
+                <div class="sc-dialogfuss"><button type="button" class="sc-knopf leicht" @onclick="() => ds.Close(false)">Abbrechen</button>
+                    <button type="button" class="sc-knopf" @onclick="() => ds.Close(true)">Beschluss vermerken</button></div>
+            </div>, new DialogOptions { Width = "520px" });
+        if (res is true)
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SchulprogrammDienst>().BeschliessenAsync(k.Id, gremium, DateOnly.FromDateTime(beschlussAm), 24); return true; });
+            await Laden();
+        }
+    }
+
+    private async Task<bool> BedarfAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SchulprogrammDienst>().BedarfAsync(bThema, bPrio, bBudget)) is not null;
+        await Laden();
+        return ok;
+    }
+}

@@ -1,0 +1,41 @@
+@using SchulPerfekt.Application.Stundenplan
+@* Stunden eines Tages als Liste mit Symbol für Änderung, Entfall, Vertretung (FK-04 „Bedienung“). *@
+@if (Stunden.Count == 0)
+{
+    <div class="sc-leer">@LeerText</div>
+}
+else
+{
+    <table class="sc-tabelle">
+        <thead><tr><th>Std.</th><th>Zeit</th><th>Lerngruppe</th><th>Fach</th><th>Lehrkraft</th><th>Raum</th><th>Änderung</th>@if (Verweis) { <th></th> }</tr></thead>
+        <tbody>
+            @foreach (var s in Stunden)
+            {
+                <tr style="@(s.Entfaellt ? "text-decoration:line-through;color:var(--sc-krit)" : "")">
+                    <td>@s.Stunde</td>
+                    <td>@s.Beginn.ToString("HH:mm")–@s.Ende.ToString("HH:mm")</td>
+                    <td>@s.Lerngruppentext</td>
+                    <td title="@s.FachName">@s.Fach</td>
+                    <td>@s.LehrkraftKuerzel</td>
+                    <td>@s.Raum</td>
+                    <td>
+                        @if (s.Massnahme is { } m)
+                        {
+                            <span class="sc-pille @(m == SchulPerfekt.Domain.Vertretung.Massnahmenart.Entfall ? "krit" : "warn")">@s.Hinweis</span>
+                        }
+                    </td>
+                    @if (Verweis)
+                    {
+                        <td><a href="@($"klassenbuch/stunde/{s.StundeninstanzId}?tag={s.Datum:yyyy-MM-dd}")">Klassenbuch</a></td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Planstunde> Stunden { get; set; } = [];
+    [Parameter] public bool Verweis { get; set; }
+    [Parameter] public string LeerText { get; set; } = "An diesem Tag findet kein Unterricht statt.";
+}

@@ -1,0 +1,144 @@
+@page "/krankmeldungen"
+@page "/klassenbuch/entschuldigungen"
+@page "/kontaktaenderungen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Kommunikation
+@using SchulPerfekt.Application.Klassenbuch
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+
+<PageTitle>Krankmeldungen – SchulPerfekt</PageTitle>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (Nav.Uri.Contains("entschuldigungen"))
+{
+    <h1>Entschuldigungen prüfen</h1>
+    <p class="sc-unter">Die Klassenleitung nimmt an oder lehnt mit Grund ab (UC-505). Nach Fristablauf werden Fehlzeiten unentschuldigt (berechnet).</p>
+    <section class="sc-karte">
+        @if (entschuldigungen.Count == 0)
+        {
+            <p class="sc-leer">Keine offenen Entschuldigungen.</p>
+        }
+        <table class="sc-tabelle">
+            @foreach (var (e, name, klasse) in entschuldigungen)
+            {
+                <tr><td>@name (@klasse)</td><td>@e.Von.ToString("dd.MM.") – @e.Bis.ToString("dd.MM.")</td><td>@(e.Attest ? "mit Attest" : "")</td><td class="sc-leise">@e.Bemerkung</td>
+                    <td class="sc-zeile">
+                        <RadzenButton Text="Annehmen" Size="ButtonSize.Small" Click="@(() => Entscheiden(e.Id, true))" />
+                        <RadzenTextBox @bind-Value="ablehnungsgrund" Placeholder="Grund für Ablehnung" Style="width:180px" />
+                        <BegruendeterButton Text="Ablehnen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Entscheiden(e.Id, false))"
+                                            Freigabe="@(string.IsNullOrWhiteSpace(ablehnungsgrund) ? Freigabe.Nein("GRUND_FEHLT", "Bitte einen Grund angeben.") : null)" />
+                    </td></tr>
+            }
+        </table>
+    </section>
+}
+else if (Nav.Uri.Contains("kontaktaenderungen"))
+{
+    <h1>Kontaktänderungen aus dem Elternportal</h1>
+    <p class="sc-unter">Anträge der Eltern (UC-809); nach Übernahme gilt die Änderung an allen Schulen der Kinder (F1).</p>
+    <section class="sc-karte">
+        @foreach (var (a, name) in kontakt)
+        {
+            <div class="sc-zeile"><b>@name</b> @a.Art.Anzeigetext(): @a.NeuerWert (@a.Verwendung.Anzeigetext())
+                <RadzenButton Text="Übernehmen" Size="ButtonSize.Small" Click="@(() => Kontakt(a.Id, true))" />
+                <RadzenButton Text="Ablehnen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Kontakt(a.Id, false))" /></div>
+        }
+        @if (kontakt.Count == 0)
+        {
+            <p class="sc-leer">Keine offenen Anträge.</p>
+        }
+    </section>
+}
+else
+{
+    <div class="sc-kopf">
+        <div>
+            <h1>Krankmeldungen @tag.ToString("dd.MM.yyyy")</h1>
+            <p class="sc-unter">Meldungen wirken sofort: Klassenbuch vorbelegt, Nachfrage entfällt (FK-08). Kenntnisnahme ist für Eltern sichtbar.</p>
+        </div>
+    </div>
+    <section class="sc-karte">
+        <table class="sc-tabelle">
+            <thead><tr><th>Kind</th><th>Klasse</th><th>Zeitraum</th><th>Art</th><th>Bemerkung</th><th>gemeldet</th><th></th></tr></thead>
+            @foreach (var m in meldungen)
+            {
+                <tr><td><a href="@($"personen/{m.KindId}")">@m.Kind</a></td><td>@m.Klasse</td><td>@m.Zeitraum</td><td>@m.Art</td><td class="sc-leise">@m.Bemerkung</td><td>@m.GemeldetUm</td>
+                    <td>@if (m.Kenntnis) { <span class="sc-pille gut">gesehen</span> } else { <RadzenButton Text="Gesehen" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Kenntnis(m.Id))" /> }</td></tr>
+            }
+        </table>
+        @if (meldungen.Count == 0)
+        {
+            <p class="sc-leer">Heute keine Krankmeldungen.</p>
+        }
+    </section>
+    <section class="sc-karte" style="max-width:760px">
+        <h2>Anruf: Kind krank melden (für Eltern, Kanal Telefon)</h2>
+        <div class="sc-zeile">
+            <div style="min-width:280px"><Personenauswahl Value="@kindAuswahl" ValueChanged="@((Personenkurz? p) => { kindAuswahl = p; kind = p?.Id ?? Guid.Empty; })"
+                             Suche="@((sp, t) => sp.GetRequiredService<Personenakte>().SchuelerSuchenAsync(t))" Platzhalter="Name des Kindes eintippen …" /></div>
+        </div>
+        <div class="sc-zeile">
+            <label>bis einschließlich</label><RadzenDatePicker @bind-Value="bis" DateFormat="dd.MM.yyyy" />
+            <label>ab Stunde</label><RadzenNumeric TValue="int?" @bind-Value="abStunde" Min="1" Max="8" Style="width:80px" />
+            <RadzenTextBox @bind-Value="bemerkung" Placeholder="Bemerkung (keine Diagnosen)" />
+            <RadzenButton Text="Krank melden" Click="Melden" />
+        </div>
+    </section>
+}
+
+@code {
+    private DateOnly tag = Spieluhr.HeuteDatum;
+    private IReadOnlyList<Meldungszeile> meldungen = [];
+    private IReadOnlyList<(SchulPerfekt.Domain.Klassenbuch.Entschuldigung E, string Name, string? Klasse)> entschuldigungen = [];
+    private IReadOnlyList<(SchulPerfekt.Domain.Kommunikation.Kontaktaenderungsantrag Antrag, string Name)> kontakt = [];
+    private NaechsteSchritte? folge;
+    private string bemerkung = "", ablehnungsgrund = "";
+    private Personenkurz? kindAuswahl;
+    private Guid kind;
+    private DateTime bis = Spieluhr.Heute;
+    private int? abStunde;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private async Task Laden()
+    {
+        if (Nav.Uri.Contains("entschuldigungen"))
+        {
+            entschuldigungen = await Arbeit.MitAsync<KlassenbuchDienst, IReadOnlyList<(SchulPerfekt.Domain.Klassenbuch.Entschuldigung, string, string?)>>(d => d.OffeneEntschuldigungenAsync());
+        }
+        else if (Nav.Uri.Contains("kontaktaenderungen"))
+        {
+            kontakt = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<(SchulPerfekt.Domain.Kommunikation.Kontaktaenderungsantrag, string)>>(d => d.KontaktaenderungenAsync());
+        }
+        else
+        {
+            meldungen = await Arbeit.MitAsync<KommunikationDienst, IReadOnlyList<Meldungszeile>>(d => d.MeldungenAsync(tag, false));
+        }
+    }
+
+    private async Task Kenntnis(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<KommunikationDienst>().KenntnisnehmenAsync(id); return true; });
+        await Laden();
+    }
+
+
+    private async Task Melden()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().KrankmeldenAsync([kind], tag, DateOnly.FromDateTime(bis), abStunde, bemerkung));
+        await Laden();
+    }
+
+    private async Task Entscheiden(Guid id, bool annehmen)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KlassenbuchDienst>().EntschuldigungEntscheidenAsync(id, annehmen, ablehnungsgrund));
+        await Laden();
+    }
+
+    private async Task Kontakt(Guid id, bool ja)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KommunikationDienst>().KontaktaenderungEntscheidenAsync(id, ja, sp.GetRequiredService<PersonenDienst>()));
+        await Laden();
+    }
+}

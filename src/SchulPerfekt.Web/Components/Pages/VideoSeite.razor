@@ -1,0 +1,46 @@
+@page "/video"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Video
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject IJSRuntime Js
+
+<PageTitle>Videoräume – SchulPerfekt</PageTitle>
+<h1>Videoräume</h1>
+<p class="sc-unter">Ein fester Videoraum je Lerngruppe beim angebundenen Dienst (Jitsi). Lehrkräfte der Gruppe moderieren, Mitglieder und ihre Eltern treten bei.
+    SchulPerfekt speichert nur, wer eine Konferenz eröffnet hat – keine Teilnahmen, keine Aufzeichnung.</p>
+
+@if (!angebunden)
+{
+    <p class="sc-hinweis">Es ist kein Videodienst angebunden. Die Systemverwaltung trägt die Adresse eines Jitsi-Servers ein (Einstellung „Video:Adresse“, optional App-Kennung und Geheimnis für Zugänge per Token).</p>
+}
+
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        @foreach (var r in raeume)
+        {
+            <tr><td>@r.Lerngruppe</td><td>@(r.Moderation ? "moderieren" : "teilnehmen")</td>
+                <td><BegruendeterButton Text="Betreten" Icon="videocam" Click="@(() => Betreten(r.LerngruppeId))"
+                                        Freigabe="@(angebunden ? null : Freigabe.Nein("NICHT_ANGEBUNDEN", "Kein Videodienst angebunden."))" /></td></tr>
+        }
+    </table>
+    @if (raeume.Count == 0) { <p class="sc-leise">Keine Lerngruppe mit Videoraum für Sie.</p> }
+</section>
+
+@code {
+    private IReadOnlyList<Videoraumzeile> raeume = [];
+    private bool angebunden;
+
+    protected override async Task OnInitializedAsync()
+    {
+        angebunden = await Arbeit.MitAsync<VideoDienst, bool>(d => Task.FromResult(d.Angebunden));
+        raeume = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VideoDienst>().RaeumeAsync()) ?? [];
+    }
+
+    private async Task Betreten(Guid lerngruppe)
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<VideoDienst>().BetretenAsync(lerngruppe)) is { } z)
+        {
+            await Js.InvokeVoidAsync("open", z.Adresse, "_blank", "noopener");
+        }
+    }
+}

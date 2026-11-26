@@ -1,0 +1,119 @@
+@*
+    Eingabe mit fehlertoleranter Vorschlagsliste für Zuordnungen von Personen (FA-3227): tippen, Vorschläge erscheinen nach kurzer Pause,
+    auch bei Tippfehlern und Umlauten („Brener“, „Muller“). Pfeiltasten und Eingabe wählen, Escape schließt. Gesucht wird nur, was die
+    angemeldete Person lesen darf (Personenakte prüft das Recht).
+*@
+@using SchulPerfekt.Application.Personen
+@implements IDisposable
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<div class="sc-auswahl" @onfocusout="ZuklappenSpaeter">
+    @if (Value is { } gewaehlt)
+    {
+        <div class="sc-auswahl-gewaehlt">
+            <span><b>@gewaehlt.Anzeigename</b>@if (gewaehlt.Klasse is { } k) { <span class="sc-leise"> · @k</span> }</span>
+            <button type="button" class="sc-knopf leicht klein" @onclick="Leeren" aria-label="Auswahl aufheben">ändern</button>
+        </div>
+    }
+    else
+    {
+        <input id="@Id" class="rz-textbox sc-auswahl-eingabe" type="search" @bind="text" @bind:event="oninput" @bind:after="SuchenVerzoegert" @onkeydown="Taste"
+               placeholder="@Platzhalter" aria-label="@Platzhalter" autocomplete="off" role="combobox" aria-expanded="@(offen ? "true" : "false")" />
+        @if (offen)
+        {
+            <div class="sc-auswahl-liste" role="listbox">
+                @if (treffer.Count == 0)
+                {
+                    <div class="sc-leise sc-auswahl-leer">@(fertig ? "Niemand gefunden – Schreibweise prüfen oder weniger tippen." : "Suche …")</div>
+                }
+                @for (var i = 0; i < treffer.Count; i++)
+                {
+                    var t = treffer[i];
+                    var nr = i;
+                    <button type="button" role="option" aria-selected="@(nr == markiert ? "true" : "false")" class="@(nr == markiert ? "markiert" : "")"
+                            @onmousedown="() => Waehlen(t)" @onmousedown:preventDefault>
+                        <span>@t.Anzeigename</span><small>@(t.Klasse ?? "")@(t.Geburtsdatum is { } g ? $" · {g:dd.MM.yyyy}" : "")</small>
+                    </button>
+                }
+                @if (treffer.Count > 0)
+                {
+                    <div class="sc-tastenhinweis" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> wählen · <kbd>Enter</kbd> übernimmt · <kbd>Esc</kbd> schließt</div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public Personenkurz? Value { get; set; }
+    [Parameter] public EventCallback<Personenkurz?> ValueChanged { get; set; }
+    [Parameter] public string Platzhalter { get; set; } = "Name eintippen …";
+    [Parameter] public string? Id { get; set; }
+    /// <summary>Andere Suche als die Personenakte (z. B. nur Beschäftigte); Standard: alle Personen der Schule mit Leserecht.</summary>
+    [Parameter] public Func<IServiceProvider, string, Task<IReadOnlyList<Personenkurz>>>? Suche { get; set; }
+
+    private string text = "";
+    private bool offen, fertig;
+    private int markiert;
+    private IReadOnlyList<Personenkurz> treffer = [];
+    private CancellationTokenSource? verzoegerung;
+
+    private async Task SuchenVerzoegert()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung = new CancellationTokenSource();
+        var token = verzoegerung.Token;
+        fertig = false;
+        offen = !string.IsNullOrWhiteSpace(text);
+        if (!offen)
+        {
+            treffer = [];
+            return;
+        }
+
+        try
+        {
+            await Task.Delay(200, token);
+            var eingabe = text;
+            treffer = await Arbeit.VersuchenAsync(sp => Suche is null ? sp.GetRequiredService<Personenakte>().SuchenAsync(eingabe) : Suche(sp, eingabe)) ?? [];
+            markiert = 0;
+            fertig = true;
+        }
+        catch (TaskCanceledException)
+        {
+            // es wird noch getippt
+        }
+    }
+
+    private async Task Taste(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown": markiert = Math.Min(markiert + 1, treffer.Count - 1); break;
+            case "ArrowUp": markiert = Math.Max(markiert - 1, 0); break;
+            case "Escape": offen = false; break;
+            case "Enter" when offen && treffer.Count > 0: await Waehlen(treffer[Math.Clamp(markiert, 0, treffer.Count - 1)]); break;
+        }
+    }
+
+    private async Task Waehlen(Personenkurz p)
+    {
+        offen = false;
+        text = "";
+        await ValueChanged.InvokeAsync(p);
+    }
+
+    private async Task Leeren() => await ValueChanged.InvokeAsync(null);
+
+    private async Task ZuklappenSpaeter()
+    {
+        await Task.Delay(150);
+        offen = false;
+    }
+
+    public void Dispose()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung?.Dispose();
+    }
+}

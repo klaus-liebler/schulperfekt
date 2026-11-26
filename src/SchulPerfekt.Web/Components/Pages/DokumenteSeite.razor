@@ -1,0 +1,73 @@
+@page "/dokumente"
+@page "/dokumente/neu"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Dokumente
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject SchulPerfekt.Web.Sicherheit.BrowserSignatur Signatur
+
+<PageTitle>Dokumente – SchulPerfekt</PageTitle>
+<h1>Dokumente</h1>
+<p class="sc-unter">Dokumente werden einmal erzeugt und eingefroren (PDF, SHA-256). Ein Nachdruck liefert das Original; Neuausstellung nur bewusst mit Grund (FK-09 R5). Jedes Dokument trägt den QR-Code zur Prüf- und Übersetzungsseite.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte" style="max-width:760px">
+    <h2>Schulbescheinigung</h2>
+    <div class="sc-zeile">
+        <div style="min-width:280px"><Personenauswahl Value="@personAuswahl" ValueChanged="@((Personenkurz? p) => { personAuswahl = p; person = p?.Id ?? Guid.Empty; })"
+                             Suche="@((sp, t) => sp.GetRequiredService<Personenakte>().SchuelerSuchenAsync(t))" Platzhalter="Schülerin bzw. Schüler eintippen …" /></div>
+        <BegruendeterButton Text="Erzeugen und signieren" Click="Bescheinigung" Freigabe="@bereit" />
+    </div>
+</section>
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        <thead><tr><th>Titel</th><th>Art</th><th>Stichtag</th><th>Signatur</th><th></th></tr></thead>
+        @foreach (var d in liste)
+        {
+            <tr><td>@d.Titel @if (d.Kontext != Ausfuehrungskontext.Echtbetrieb) { <span class="sc-pille warn">@d.Kontext</span> } @if (d.NeuausstellungVonId is not null) { <span class="sc-pille">Neuausstellung</span> }</td>
+                <td>@d.Art.Anzeigetext()</td><td>@d.Stichtag.ToString("dd.MM.yyyy")</td><td>@(d.Signiert ? "✔" : "–")</td>
+                <td><a href="@($"pruefen/{d.Pruefcode}/pdf")" target="_blank">PDF</a> · <a href="@($"pruefen/{d.Pruefcode}")" target="_blank">Prüfen</a></td></tr>
+        }
+    </table>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "person")] public Guid? PersonVorgabe { get; set; }
+    private IReadOnlyList<Dokumentzeile> liste = [];
+    private Personenkurz? personAuswahl;
+    private Guid person;
+    private Freigabe? bereit;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync()
+    {
+        liste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Bescheinigungen>().ListeAsync()) ?? [];
+        if (PersonVorgabe is { } p)
+        {
+            personAuswahl = await Arbeit.MitAsync(sp => sp.GetRequiredService<Personenverzeichnis>().KurzAsync(p, Spieluhr.HeuteDatum));
+            person = p;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erstes)
+    {
+        if (erstes)
+        {
+            var f = await Signatur.BereitAsync();
+            bereit = f.Erlaubt ? null : f;
+            StateHasChanged();
+        }
+    }
+
+
+    private async Task Bescheinigung()
+    {
+        var v = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Bescheinigungen>().SchulbescheinigungAsync(person));
+        if (v.DokumentId != Guid.Empty)
+        {
+            var (zert, sig) = await Signatur.SignierenAsync(v.Pruefwert);
+            folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Signaturdienst>().DokumentSignierenAsync(v.DokumentId, zert, sig, "Sekretariat"));
+        }
+
+        await OnInitializedAsync();
+    }
+}

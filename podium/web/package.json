@@ -1,0 +1,24 @@
+{
+  "name": "schulperfekt-podium",
+  "version": "1.0.0",
+  "description": "Podium (Leinwand und Handy) in SchulPerfekt – übernommen aus klaus-liebler/podium (MIT)",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@microsoft/signalr": "11.0.0",
+    "lit": "^3.3.2",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "0.170.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

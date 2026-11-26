@@ -1,0 +1,38 @@
+@using SchulPerfekt.Application.Wuensche
+@using SchulPerfekt.Domain.Planung
+@if (Regeln.Count == 0)
+{
+    <p class="sc-leer">Keine Regeln.</p>
+}
+<table class="sc-tabelle">
+    @foreach (var r in Regeln)
+    {
+        <tr>
+            <td>@if (r.KiVorschlag) { <span class="sc-pille ki" title="von der KI vorgeschlagen (FK-10 R5)">KI-Vorschlag</span> } @r.Klartext</td>
+            <td>@r.Person</td>
+            <td><span class="sc-pille">@r.Haerte.Anzeigetext()</span> <span class="sc-pille">@r.Gewicht.Anzeigetext()</span></td>
+            <td><span class="sc-pille @(r.Status is Regelstatus.Angenommen or Regelstatus.Abgeschwaecht ? "gut" : r.Status == Regelstatus.Verworfen ? "krit" : "warn")">@r.Status.Anzeigetext()</span></td>
+            <td class="sc-leise">@r.Quelle</td>
+            <td class="sc-zeile">
+                @if (Eigene && r.Status == Regelstatus.Vorgeschlagen)
+                {
+                    <RadzenButton Text="Bestätigen" Size="ButtonSize.ExtraSmall" Click="@(() => Bestaetigen.InvokeAsync((r.RegelId, true)))" />
+                    <RadzenButton Text="Verwerfen" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Bestaetigen.InvokeAsync((r.RegelId, false)))" />
+                }
+                @if (!Eigene && r.Status is Regelstatus.Bestaetigt or Regelstatus.Angenommen or Regelstatus.Abgeschwaecht)
+                {
+                    <RadzenButton Text="Annehmen" Size="ButtonSize.ExtraSmall" Click="@(() => Entscheiden.InvokeAsync((r.RegelId, Regelstatus.Angenommen, null)))" />
+                    <RadzenButton Text="Abschwächen" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Entscheiden.InvokeAsync((r.RegelId, Regelstatus.Abgeschwaecht, "nur als weiches Ziel")))" />
+                    <RadzenButton Text="Verwerfen" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Entscheiden.InvokeAsync((r.RegelId, Regelstatus.Verworfen, "nicht vereinbar mit der Unterrichtsversorgung")))" />
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Regelzeile> Regeln { get; set; } = [];
+    [Parameter] public bool Eigene { get; set; }
+    [Parameter] public EventCallback<(Guid, bool)> Bestaetigen { get; set; }
+    [Parameter] public EventCallback<(Guid, Regelstatus, string?)> Entscheiden { get; set; }
+}

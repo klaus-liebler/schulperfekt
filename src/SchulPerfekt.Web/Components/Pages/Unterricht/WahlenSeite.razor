@@ -1,0 +1,117 @@
+@page "/wahlen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Oberstufe
+@using SchulPerfekt.Domain.Oberstufe
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Wahlen (Wahlpflicht, AG, Projekt) – SchulPerfekt</PageTitle>
+<h1>Wahlen: Wahlpflicht, AGs, Projekte</h1>
+<p class="sc-unter">Wünsche in Reihenfolge abgeben; die Zuteilung ist fair (lieber alle den zweiten als einige den vierten Wunsch), hält Höchstzahlen ein und lässt
+    Angebote unter der Mindestzahl ausfallen. Die Stufen- bzw. Klassenleitung sieht den Stand, prüft den Vorschlag und übernimmt ihn als Lerngruppen.</p>
+
+<section class="sc-karte">
+    @if (wahlen.Count == 0)
+    {
+        <p class="sc-leise">Keine Wahl für Sie sichtbar.</p>
+    }
+    else
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Wahl</th><th>Art</th><th>Gruppe</th><th>bis</th><th>Wünsche abgegeben</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var w in wahlen)
+                {
+                    <tr>
+                        <td><b>@w.Titel</b> @if (w.Uebernommen) { <span class="sc-pille gut">zugeteilt</span> }</td>
+                        <td>@w.Art.Anzeigetext()</td><td>@w.Zielgruppe</td><td>@w.WahlBis.ToString("dd.MM.yyyy")</td><td>@(w.Leitung ? w.Wuensche.ToString() : "")</td>
+                        <td><RadzenButton Text="@(w.Leitung ? "Zuteilung" : "Meine Wünsche")" Size="ButtonSize.ExtraSmall" Variant="Variant.Outlined" Click="@(() => Oeffnen(w))" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@if (bogen is not null)
+{
+    <section class="sc-karte">
+        <h2>@bogen.Titel</h2>
+        @for (var i = 0; i < bogen.Wuensche; i++)
+        {
+            var rang = i;
+            <div class="sc-zeile">
+                <label>@(rang + 1). Wunsch
+                    <select value="@auswahl[rang]" @onchange="@(e => auswahl[rang] = (string)e.Value!)" disabled="@(!bogen.Offen)" aria-label="@($"{rang + 1}. Wunsch")">
+                        <option value="">–</option>
+                        @foreach (var a in bogen.Angebote) { <option value="@a.Id">@a.Name</option> }
+                    </select>
+                </label>
+            </div>
+        }
+        @if (bogen.Offen) { <RadzenButton Text="Wünsche abgeben" Click="Abgeben" /> } else { <p class="sc-leise">Die Wahl ist geschlossen.</p> }
+    </section>
+}
+
+@if (vorschau is not null && aktiv is not null)
+{
+    <section class="sc-karte">
+        <h2>Zuteilung – @aktiv.Titel</h2>
+        <p>@vorschau.Abgegeben von @vorschau.Mitglieder haben gewählt. @string.Join(" · ", vorschau.JeRang.OrderBy(r => r.Key).Select(r => r.Key switch { -1 => $"ohne Platz: {r.Value}", 0 => $"fest: {r.Value}", _ => $"{r.Key}. Wunsch: {r.Value}" }))</p>
+        @foreach (var b in vorschau.Befunde) { <p class="sc-info">@b</p> }
+        <table class="sc-tabelle">
+            <thead><tr><th>Angebot</th><th>Teilnehmende</th><th>Rahmen</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var a in vorschau.Angebote)
+                {
+                    <tr><td>@a.Angebot</td><td>@a.Teilnehmende</td><td>@a.Mindestens–@a.Hoechstens</td><td>@if (a.Faellt) { <span class="sc-pille warn">fällt aus</span> }</td></tr>
+                }
+            </tbody>
+        </table>
+        @if (!aktiv.Uebernommen) { <RadzenButton Text="Zuteilung übernehmen" Click="Uebernehmen" /> }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Wahlzeile> wahlen = [];
+    private Wahlzeile? aktiv;
+    private Wahlbogen? bogen;
+    private string[] auswahl = [];
+    private Zuteilungsvorschau? vorschau;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden() => wahlen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WahlDienst>().WahlenAsync()) ?? [];
+
+    private async Task Oeffnen(Wahlzeile w)
+    {
+        (aktiv, bogen, vorschau) = (w, null, null);
+        if (w.Leitung)
+        {
+            vorschau = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WahlDienst>().ZuteilenAsync(w.Id));
+        }
+        else
+        {
+            bogen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WahlDienst>().BogenAsync(w.Id));
+            auswahl = Enumerable.Range(0, bogen?.Wuensche ?? 0).Select(i => i < bogen!.MeineWuensche.Count ? bogen.MeineWuensche[i].ToString() : "").ToArray();
+        }
+    }
+
+    private async Task Abgeben()
+    {
+        var liste = auswahl.Where(a => Guid.TryParse(a, out _)).Select(Guid.Parse).ToList();
+        if (await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WahlDienst>().WuenschenAsync(bogen!.Id, liste); return true; }))
+        {
+            Arbeit.Erfolg("Wünsche gespeichert");
+        }
+    }
+
+    private async Task Uebernehmen()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (int?)await sp.GetRequiredService<WahlDienst>().UebernehmenAsync(aktiv!.Id)) is { } n)
+        {
+            Arbeit.Erfolg($"{n} Gruppen angelegt");
+            await Laden();
+            aktiv = wahlen.First(w => w.Id == aktiv!.Id);
+        }
+    }
+}

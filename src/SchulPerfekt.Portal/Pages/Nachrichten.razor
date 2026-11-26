@@ -1,0 +1,75 @@
+@page "/nachrichten"
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+<PageTitle>Nachrichten – SchulPerfekt</PageTitle>
+<h1>Nachrichten</h1>
+@if (meldung is not null)
+{
+    <p class="ok" role="status">@meldung</p>
+}
+@if (liste.Count == 0)
+{
+    <p class="leise">Noch keine Nachrichten.</p>
+}
+@foreach (var n in liste)
+{
+    <div class="karte">
+        <div class="zeile">
+            @if (n.Nachfrage) { <span class="pille krit">Nachfrage</span> }
+            <b>@n.Titel</b>
+        </div>
+        <span class="leise">für @n.Kind @(n.Versandt is { } v ? $"· {v.ToLocalTime():dd.MM. HH:mm}" : "")</span>
+        <div class="brief">@((MarkupString)n.Inhalt)</div>
+        @if (n.Pflichtig)
+        {
+            @if (n.MeineAntwort is { } a)
+            {
+                <span class="ok">✔ Ihre Antwort: @a</span>
+            }
+            else if (n.Optionen.Count > 0)
+            {
+                <div class="wahl">
+                    @foreach (var o in n.Optionen)
+                    {
+                        <button @onclick="@(() => Antworten(n, o.Text))">@o.Text</button>
+                    }
+                </div>
+                @if (n.Nachfrage) { <a href="krankmeldung">oder direkt krankmelden</a> }
+            }
+            else if (n.Art == "ZusageAbsage")
+            {
+                <div class="wahl"><button @onclick="@(() => Antworten(n, "zusage"))">Zusage</button><button @onclick="@(() => Antworten(n, "absage"))">Absage</button></div>
+            }
+            else
+            {
+                <button class="knopf" @onclick="@(() => Antworten(n, "gelesen"))">Gelesen – bestätigen</button>
+            }
+        }
+        @foreach (var a in n.AndereAntworten)
+        {
+            <span class="leise">@a</span>
+        }
+    </div>
+}
+
+@code {
+    private List<Posteingang> liste = [];
+    private string? meldung;
+
+    protected override async Task OnInitializedAsync() => liste = await Api.HolenAsync<List<Posteingang>>("nachrichten");
+
+    private async Task Antworten(Posteingang n, string antwort)
+    {
+        try
+        {
+            meldung = (await Api.SendenAsync<Folge>("bestaetigung", new Bestaetigungsanfrage(n.NachrichtId, n.KindId, antwort))).Meldung;
+        }
+        catch (Ablehnung a)
+        {
+            meldung = a.Fehler.Text;
+        }
+
+        liste = await Api.HolenAsync<List<Posteingang>>("nachrichten");
+    }
+}

@@ -1,0 +1,264 @@
+@page "/finanzen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Finanzen
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Finanzen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Finanzen – SchulPerfekt</PageTitle>
+<h1>Finanzen</h1>
+<p class="sc-unter">Geld einsammeln mit Vorschau je Kind (Geschwisterermäßigung, Befreiung – sieht nur, wer die Aktion verwaltet), Kassenbuch mit Vier-Augen-Prinzip
+    ab @FinanzDienst.VierAugenAb.ToString("0") €, Auslagen mit Beleg zur Erstattung.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<RadzenTabs>
+    <Tabs>
+        <RadzenTabsItem Text="Einsammeln">
+            <section class="sc-karte">
+                <Anlegen Objekt="Einsammlung" OkText="Anlegen" Ok="Anlegen" Breite="760px" Geoeffnet="@(() => { vorschau = []; befreit.Clear(); })"
+                         Grund="@(klasse == Guid.Empty ? "Bitte eine Klasse wählen." : string.IsNullOrWhiteSpace(zweck) ? "Bitte den Zweck eintragen." : vorschau.Count == 0 ? "Bitte zuerst die Vorschau je Kind ansehen." : null)"
+                         Hinweis="Die Vorschau zeigt den Betrag je Kind mit Geschwisterermäßigung; einzelne Kinder lassen sich befreien. Gestartet (Elternbrief) wird danach.">
+                    <div class="sc-zeile">
+                        <RadzenDropDown TValue="Guid" @bind-Value="klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse" aria-label="Klasse" />
+                        <RadzenTextBox @bind-Value="zweck" Placeholder="Zweck, z. B. Theaterbesuch" aria-label="Zweck" />
+                    </div>
+                    <div class="sc-zeile">
+                        <label for="betrag">Betrag (€)</label><RadzenNumeric TValue="decimal" @bind-Value="betrag" Name="betrag" Min="0" Style="width:90px" />
+                        <label for="prozent">Geschwister −%</label><RadzenNumeric TValue="int" @bind-Value="prozent" Name="prozent" Min="0" Max="100" Style="width:80px" />
+                        <label>Frist</label><RadzenDatePicker TValue="DateTime" @bind-Value="frist" DateFormat="dd.MM.yyyy" aria-label="Frist" />
+                        <RadzenButton Text="Vorschau" Variant="Variant.Outlined" Click="Vorschau" />
+                    </div>
+                    @if (vorschau.Count > 0)
+                    {
+                        <table class="sc-tabelle">
+                            @foreach (var p in vorschau)
+                            {
+                                <tr><td>@p.Kind</td><td>@p.Betrag.ToString("0.00") €</td><td class="sc-leise">@p.Begruendung</td>
+                                    <td><input type="checkbox" checked="@befreit.Contains(p.KindId)" @onchange="@(async () => { if (!befreit.Remove(p.KindId)) befreit.Add(p.KindId); await Vorschau(); })" aria-label="@($"{p.Kind} befreit")" /> befreit</td></tr>
+                            }
+                        </table>
+                    }
+                </Anlegen>
+            </section>
+            <section class="sc-karte">
+                @foreach (var e in einsammlungen)
+                {
+                    <div class="sc-zeile"><a href="" @onclick="@(() => Oeffnen(e.Id))" @onclick:preventDefault>@e.Zweck</a> <span class="sc-leise">bis @e.Frist.ToString("dd.MM.yyyy")</span>
+                        <span class="sc-pille @(e.AbgeschlossenUm is not null ? "" : e.GestartetUm is not null ? "gut" : "warn")">@(e.AbgeschlossenUm is not null ? "abgeschlossen" : e.GestartetUm is not null ? "läuft" : "Entwurf")</span></div>
+                }
+                @if (stand is { } st)
+                {
+                    <h2>@st.Einsammlung.Zweck: @st.Eingegangen.ToString("0.00") von @st.Soll.ToString("0.00") €</h2>
+                    <div class="sc-zeile">
+                        @if (st.Einsammlung.GestartetUm is null) { <RadzenButton Text="Starten (Elternbrief)" Click="Starten" /> }
+                        <label for="ausgaben">Ausgaben (€)</label><RadzenNumeric TValue="decimal" @bind-Value="ausgaben" Name="ausgaben" Style="width:90px" />
+                        <RadzenButton Text="Abschließen" Variant="Variant.Outlined" Click="Abschliessen" />
+                        <RadzenTextBox @bind-Value="quittung" Placeholder="Quittung Nr." aria-label="Quittungsnummer" />
+                    </div>
+                    <table class="sc-tabelle">
+                        @foreach (var p in st.Posten)
+                        {
+                            <tr><td>@p.Kind</td><td>@p.Soll.ToString("0.00") €</td><td>@p.Bezahlt.ToString("0.00") €</td>
+                                <td><span class="sc-pille @(p.Status is "bezahlt" or "befreit" ? "gut" : p.Status == "Überzahlung" ? "krit" : "warn")">@p.Status</span></td>
+                                <td>@if (p.Status is "offen" or "teilweise") { <RadzenButton Text="bar bezahlt" Size="ButtonSize.ExtraSmall" Click="@(() => Bar(p))" /> }</td></tr>
+                        }
+                    </table>
+                }
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Kassenbuch">
+            <section class="sc-karte">
+                <div class="sc-zeile">
+                    <RadzenDropDown TValue="Guid" Value="@kasse" ValueChanged="@(async (Guid k) => { kasse = k; await KasseLaden(); })" Data="@kassen" TextProperty="Bezeichnung" ValueProperty="Id" Placeholder="Kassenbuch" aria-label="Kassenbuch" />
+                    <Anlegen Objekt="Kassenbuch" Ok="KasseAnlegen" Geoeffnet="@(() => neueKasse = "")" Grund="@(string.IsNullOrWhiteSpace(neueKasse) ? "Bitte eine Bezeichnung eintragen." : null)"
+                             Hinweis="Ist oben eine Klasse gewählt, wird es die Klassenkasse dieser Klasse.">
+                        <label class="sc-feldname" for="kasse-name">Bezeichnung</label>
+                        <input id="kasse-name" class="rz-textbox" @bind="neueKasse" @bind:event="oninput" placeholder="z. B. Klassenkasse 2b" />
+                    </Anlegen>
+                </div>
+                @if (kassenstand is { } ks)
+                {
+                    <h2>Bestand @ks.Bestand.ToString("0.00") €</h2>
+                    <Anlegen Objekt="Buchung" OkText="Buchen" Ok="Buchen" Geoeffnet="@(() => { buchBetrag = 0; buchText = buchBeleg = ""; })"
+                             Grund="@(buchBetrag == 0 ? "Bitte einen Betrag eintragen (Ausgaben negativ)." : string.IsNullOrWhiteSpace(buchText) ? "Bitte einen Buchungstext eintragen." : null)"
+                             Hinweis="@($"Buchung mit heutigem Datum. Ab {FinanzDienst.VierAugenAb:0} € bestätigt eine zweite Person.")">
+                        <label class="sc-feldname" for="buch-betrag">Betrag in € (Ausgabe negativ)</label>
+                        <RadzenNumeric id="buch-betrag" TValue="decimal" @bind-Value="buchBetrag" Style="width:140px" />
+                        <label class="sc-feldname" for="buch-text">Text</label>
+                        <input id="buch-text" class="rz-textbox" @bind="buchText" @bind:event="oninput" placeholder="z. B. Bastelmaterial" />
+                        <label class="sc-feldname" for="buch-beleg">Beleg Nr.</label>
+                        <input id="buch-beleg" class="rz-textbox" @bind="buchBeleg" @bind:event="oninput" />
+                    </Anlegen>
+                    <table class="sc-tabelle">
+                        @foreach (var b in ks.Buchungen)
+                        {
+                            <tr><td>@b.Datum.ToString("dd.MM.yyyy")</td><td>@b.Text</td><td>@b.Betrag.ToString("+0.00;-0.00") €</td><td>@b.Belegnummer</td>
+                                <td>@if (ks.OffeneFreigaben.Contains(b.Id)) { <RadzenButton Text="bestätigen (2. Person)" Size="ButtonSize.ExtraSmall" Click="@(() => Freigeben(b.Id))" /> }</td></tr>
+                        }
+                    </table>
+                }
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Auslagen">
+            <section class="sc-karte">
+                <Anlegen Objekt="Auslage" OkText="Einreichen" Ok="Einreichen" Grund="@(auslBetrag <= 0 ? "Bitte den Betrag eintragen." : string.IsNullOrWhiteSpace(auslZweck) ? "Bitte den Zweck eintragen." : beleg is null ? "Bitte den Beleg anhängen." : null)"
+                         Hinweis="Auslage mit Beleg zur Erstattung; die Schulleitung prüft und gibt frei.">
+                    <div class="sc-zeile"><label>Belegdatum</label><RadzenDatePicker TValue="DateTime" @bind-Value="belegdatum" DateFormat="dd.MM.yyyy" aria-label="Belegdatum" />
+                        <label>Betrag (€)</label><RadzenNumeric TValue="decimal" @bind-Value="auslBetrag" Style="width:100px" aria-label="Betrag" /></div>
+                    <RadzenTextBox @bind-Value="haendler" Placeholder="Händler" aria-label="Händler" />
+                    <RadzenTextBox @bind-Value="auslZweck" Placeholder="Zweck" aria-label="Zweck der Auslage" />
+                    <RadzenTextBox @bind-Value="kostenstelle" Placeholder="Kostenstelle" aria-label="Kostenstelle" />
+                    <div class="sc-zeile"><label for="beleg">Beleg (Foto oder PDF)</label><InputFile id="beleg" accept="image/*,application/pdf" OnChange="BelegGewaehlt" /></div>
+                </Anlegen>
+            </section>
+            <section class="sc-karte">
+                <table class="sc-tabelle">
+                    @foreach (var a in auslagen)
+                    {
+                        <tr><td>@a.Person</td><td>@a.Belegdatum.ToString("dd.MM.")</td><td>@a.Betrag.ToString("0.00") €</td><td>@a.Zweck <span class="sc-leise">@a.Kostenstelle</span></td>
+                            <td><span class="sc-pille">@a.Status.Anzeigetext()</span> @a.Bemerkung</td>
+                            <td>@foreach (var naechster in Naechste(a.Status)) { <RadzenButton Text="@naechster.Anzeigetext()" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Auslagestatus(a.Id, naechster))" /> }</td></tr>
+                    }
+                </table>
+                @if (export is not null) { <a href="@($"data:text/csv;charset=utf-8,{Uri.EscapeDataString(export)}")" download="auslagen.csv">Sammelexport (CSV)</a> }
+                else { <RadzenButton Text="Sammelexport" Variant="Variant.Text" Click="Exportieren" /> }
+                <RadzenTextBox @bind-Value="bemerkung" Placeholder="Bemerkung (Rückfrage, Ablehnung)" aria-label="Bemerkung" />
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Guid klasse, kasse;
+    private string zweck = "", quittung = "", neueKasse = "", buchText = "", buchBeleg = "", haendler = "", auslZweck = "", kostenstelle = "", bemerkung = "";
+    private decimal betrag = 10m, ausgaben, buchBetrag, auslBetrag;
+    private int prozent;
+    private DateTime frist = Spieluhr.Heute.AddDays(14), belegdatum = Spieluhr.Heute;
+    private readonly HashSet<Guid> befreit = [];
+    private IReadOnlyList<Postenvorschau> vorschau = [];
+    private IReadOnlyList<Einsammlung> einsammlungen = [];
+    private Einsammlungsstand? stand;
+    private IReadOnlyList<Kassenbuch> kassen = [];
+    private Kassenstand? kassenstand;
+    private IReadOnlyList<Auslagenzeile> auslagen = [];
+    private byte[]? beleg;
+    private string belegArt = "application/pdf";
+    private string? export;
+    private NaechsteSchritte? folge;
+
+    private static IEnumerable<Auslagenstatus> Naechste(Auslagenstatus s) => s switch
+    {
+        Auslagenstatus.Eingereicht => [Auslagenstatus.Freigegeben, Auslagenstatus.Rueckfrage, Auslagenstatus.Abgelehnt],
+        Auslagenstatus.Rueckfrage => [Auslagenstatus.Eingereicht],
+        Auslagenstatus.Freigegeben => [Auslagenstatus.Angewiesen],
+        Auslagenstatus.Angewiesen => [Auslagenstatus.Erstattet],
+        _ => [],
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        einsammlungen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().EinsammlungenAsync()) ?? [];
+        kassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().KassenbuecherAsync()) ?? [];
+        auslagen = await Arbeit.MitAsync(async sp =>
+        {
+            var f = sp.GetRequiredService<FinanzDienst>();
+            try { return await f.AuslagenAsync(false); } catch (FachlicherFehler) { return await f.AuslagenAsync(true); }
+        });
+    }
+
+    private async Task Vorschau() => vorschau = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().VorschauAsync(klasse, betrag, prozent, befreit)) ?? [];
+
+    private async Task<bool> Anlegen()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FinanzDienst>().AnlegenAsync(klasse, zweck, betrag, prozent, DateOnly.FromDateTime(frist), befreit)) is { } id)
+        {
+            vorschau = [];
+            await Laden();
+            await Oeffnen(id);
+            return true;
+        }
+
+        return false;
+    }
+
+    private async Task Oeffnen(Guid id) => stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().StandAsync(id));
+
+    private async Task Starten()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().StartenAsync(stand!.Einsammlung.Id));
+        await Laden();
+        await Oeffnen(stand!.Einsammlung.Id);
+    }
+
+    private async Task Bar(Postenstand p)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<FinanzDienst>().ZahlungAsync(stand!.Einsammlung.Id, p.KindId, p.Soll - p.Bezahlt, Zahlungsart.Bar, quittung); return true; });
+        await Oeffnen(stand!.Einsammlung.Id);
+    }
+
+    private async Task Abschliessen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().AbschliessenAsync(stand!.Einsammlung.Id, ausgaben));
+        await Laden();
+    }
+
+    private async Task<bool> KasseAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FinanzDienst>().KassenbuchAsync(neueKasse, klasse == Guid.Empty ? null : klasse)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task KasseLaden() => kassenstand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().KassenstandAsync(kasse));
+
+    private async Task<bool> Buchen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FinanzDienst>().BuchenAsync(kasse, Spieluhr.HeuteDatum, buchBetrag, buchText, buchBeleg)) is not null;
+        await KasseLaden();
+        return ok;
+    }
+
+    private async Task Freigeben(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<FinanzDienst>().FreigebenAsync(id); return true; });
+        await KasseLaden();
+    }
+
+    private async Task BelegGewaehlt(InputFileChangeEventArgs e)
+    {
+        using var ms = new MemoryStream();
+        await e.File.OpenReadStream(10_000_000).CopyToAsync(ms);
+        beleg = ms.ToArray();
+        belegArt = e.File.ContentType;
+    }
+
+    private async Task<bool> Einreichen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<FinanzDienst>().AuslageEinreichenAsync(DateOnly.FromDateTime(belegdatum), auslBetrag, haendler,
+            auslZweck, kostenstelle, beleg ?? [], belegArt)) is not null;
+        if (ok)
+        {
+            Arbeit.Erfolg("Eingereicht");
+            beleg = null;
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task Auslagestatus(Guid id, Auslagenstatus s)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<FinanzDienst>().AuslageStatusAsync(id, s, bemerkung.Length > 0 ? bemerkung : null); return true; });
+        bemerkung = "";
+        await Laden();
+    }
+
+    private async Task Exportieren() => export = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<FinanzDienst>().AuslagenExportAsync());
+}

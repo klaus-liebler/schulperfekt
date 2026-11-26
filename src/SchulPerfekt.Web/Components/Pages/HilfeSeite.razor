@@ -1,0 +1,146 @@
+@page "/hilfe"
+@attribute [Authorize]
+@using SchulPerfekt.Web.Api
+@using SchulPerfekt.Application.Rechte
+@using SchulPerfekt.Domain.Querschnitt
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Hilfe und Touren – SchulPerfekt</PageTitle>
+<h1>Hilfe und Touren</h1>
+<p class="sc-unter">Touren laufen an der echten Oberfläche, tastaturbedienbar und ohne Zeitlimit. Zum Üben ohne Folgen gibt es oben rechts „Üben“: eine Beispielschule mit erfundenen Daten, in der nichts das System verlässt (FK-11).</p>
+<section class="sc-karte">
+    <h2>Ihr Einarbeitungspfad</h2>
+    <table class="sc-tabelle">
+        @foreach (var t in touren)
+        {
+            <tr>
+                <td>@t.Pfad.</td>
+                <td><b>@t.Titel</b> <span class="sc-leise">(@t.Minuten min, für @string.Join(", ", t.Rollen))</span></td>
+                <td>@(stand.TryGetValue(t.Id, out var s) ? s switch { Tourstatus.Abgeschlossen => "✔ abgeschlossen", Tourstatus.Uebersprungen => "übersprungen", _ => "begonnen" } : "")</td>
+                <td><a href="@($"{t.Start}?tour={t.Id}")">Tour starten</a></td>
+            </tr>
+        }
+    </table>
+    @if (touren.Count > 0 && touren.All(t => stand.GetValueOrDefault(t.Id) == Tourstatus.Abgeschlossen))
+    {
+        <p class="sc-info">Das können Sie jetzt: Stunden erfassen, Krankmeldungen verstehen, Elternbriefe mit Rücklauf senden und signieren.</p>
+    }
+</section>
+@if (plan is not null)
+{
+    <section class="sc-karte">
+        <h2>Schulung im Kollegium</h2>
+        <p class="sc-leise">Zugewiesene Touren erscheinen bei allen Beschäftigten mit passender Rolle unter „Was als Nächstes?“. Sie sehen nur Anzahlen, und erst ab
+            @(plan.FirstOrDefault()?.Mindestgroesse ?? 5) Personen; wer welche Tour gemacht hat, sieht nur die Person selbst (FA-3215).</p>
+        <Anlegen Objekt="Tourzuweisung" OkText="Zuweisen" Ok="Zuweisen" Geoeffnet="@(() => { tourWahl = alleTouren.FirstOrDefault()?.Id ?? ""; frist = Spieluhr.Heute.AddDays(14); })"
+                 Grund="@(string.IsNullOrEmpty(tourWahl) ? "Bitte eine Tour wählen." : null)">
+            <RadzenDropDown TValue="string" @bind-Value="tourWahl" Data="@alleTouren" TextProperty="Titel" ValueProperty="Id" aria-label="Tour" />
+            <div class="sc-zeile"><label>Frist</label><RadzenDatePicker TValue="DateTime" @bind-Value="frist" DateFormat="dd.MM.yyyy" /></div>
+        </Anlegen>
+        <table class="sc-tabelle">
+            <thead><tr><th>Tour</th><th>für</th><th>Frist</th><th>abgeschlossen</th><th></th></tr></thead>
+            @foreach (var z in plan)
+            {
+                <tr><td><b>@z.Titel</b></td><td>@z.Zielgruppe</td><td>@z.Frist.ToString("dd.MM.yyyy")</td>
+                    <td>@(z.Abgeschlossen is { } a ? $"{a} von {z.Personen}" : $"Gruppe unter {z.Mindestgroesse} Personen – keine Anzeige")</td>
+                    <td><button type="button" class="sc-knopf leicht klein" @onclick="() => Aufheben(z)">Aufheben …</button></td></tr>
+            }
+        </table>
+    </section>
+}
+<section class="sc-karte">
+    <h2>Tastenkürzel</h2>
+    <table class="sc-tabelle">
+        <tr><td><kbd>Strg</kbd>+<kbd>K</kbd> oder <kbd>/</kbd></td><td>Alles-Suche: Personen, Klassen, Räume, Schlüssel, Funktionen</td></tr>
+        <tr><td><kbd>F8</kbd></td><td>Schnellauswahl für Anrufe und Anliegen am Tresen (Sekretariat, Schulleitung); dann Ziffer <kbd>1</kbd> … wählen</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> und <kbd>Enter</kbd></td><td>Vorschläge in Suchfeldern und Personenauswahl wählen und übernehmen</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Dialog, Vorschlagsliste oder Tour schließen; in der roten Sicherheitsabfrage heißt <kbd>Esc</kbd> „Nein“</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>zur nächsten Schaltfläche; bei gesperrten Schaltflächen erscheint der Grund</td></tr>
+        <tr><td><kbd>Enter</kbd> in einer Tour</td><td>nächster Schritt</td></tr>
+        <tr><td><kbd>F11</kbd></td><td>Vollbild im Browser (Leinwand, Monitor)</td></tr>
+    </table>
+</section>
+<section class="sc-karte">
+    <h2>Grundprinzipien</h2>
+    <ul>
+        <li><b>Änderung ab Datum oder Korrektur:</b> Ändert sich etwas ab einem Tag (Umzug), bleibt die Vergangenheit stehen. War etwas schon immer falsch, ist es eine Korrektur – mit Grund.</li>
+        <li><b>Gesperrte Schaltflächen erklären sich:</b> Maus darauf oder <kbd>Tab</kbd> zeigt, warum, wer es darf und was zuerst zu tun ist.</li>
+        <li><b>Beobachtung und Erklärung getrennt:</b> Im Klassenbuch nur „da“ oder „fehlt“; Krankmeldungen und Beurlaubungen kommen aus eigenen Abläufen.</li>
+        <li><b>Bestätigungsregeln:</b> „mindestens ein“ oder „alle“ Sorgeberechtigten; der Stand je Kind wird berechnet, nichts wird überschrieben.</li>
+        <li><b>Trockenlauf:</b> Massenvorgänge zeigen vorher, was sich ändern und was versendet würde.</li>
+        <li><b>KI schlägt nur vor:</b> Vorschläge sind gekennzeichnet; wirksam wird erst Ihre Bestätigung.</li>
+    </ul>
+</section>
+<section class="sc-karte" style="max-width:640px">
+    <h2>Hier komme ich nicht weiter</h2>
+    <p class="sc-leise">Gespeichert werden nur Seite, Rolle und Zeitpunkt – keine Inhalte der Seite.</p>
+    <RadzenTextBox @bind-Value="seite" Placeholder="Seite (z. B. Vertretung)" />
+    <RadzenTextArea @bind-Value="text" Placeholder="Was ist unklar?" Rows="2" Style="width:100%" />
+    <RadzenButton Text="Rückmeldung senden" ButtonStyle="ButtonStyle.Light" Click="Senden" />
+    @if (gesendet)
+    {
+        <p class="sc-info">Danke!</p>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<Tour> touren = [];
+    private Dictionary<string, Tourstatus> stand = [];
+    private string seite = "", text = "";
+    private bool gesendet;
+    private IReadOnlyList<SchulPerfekt.Application.Bedienhilfen.Zuweisungsstand>? plan;
+    private IReadOnlyList<Tour> alleTouren = [];
+    private string tourWahl = "";
+    private DateTime frist;
+
+    private async Task PlanLaden()
+    {
+        var leitung = await Arbeit.MitAsync(sp => sp.GetRequiredService<Rechtepruefer>().HatRolleAsync(SchulPerfekt.Domain.Identitaet.Rolle.Schulleitung,
+            SchulPerfekt.Domain.Identitaet.Rolle.Systemverwaltung));
+        plan = leitung ? await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchulPerfekt.Application.Bedienhilfen.SchulungsplanDienst>().UebersichtAsync()) ?? [] : null;
+        alleTouren = Tourkatalog.Alle();
+    }
+
+    private async Task<bool> Zuweisen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<SchulPerfekt.Application.Bedienhilfen.SchulungsplanDienst>()
+            .ZuweisenAsync(tourWahl, DateOnly.FromDateTime(frist))) is not null;
+        await PlanLaden();
+        return ok;
+    }
+
+    private async Task Aufheben(SchulPerfekt.Application.Bedienhilfen.Zuweisungsstand z)
+    {
+        if (await Dialoge.BestaetigenAsync($"Zuweisung „{z.Titel}“ aufheben? Die Tour verschwindet dann aus „Was als Nächstes?“.", "Zuweisung aufheben?", "Aufheben"))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<SchulPerfekt.Application.Bedienhilfen.SchulungsplanDienst>().AufhebenAsync(z.Id); return true; });
+            await PlanLaden();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var (rollen, lernstand) = await Arbeit.MitAsync(async sp =>
+        {
+            var r = (await sp.GetRequiredService<Rechtepruefer>().EigeneRollenAsync()).Select(x => Berechtigungen.Text(x.Rolle)).ToHashSet();
+            var l = await Bedienhilfen.LernstandAsync(sp.GetRequiredService<SchulPerfekt.Application.Daten.Datenbank>(), sp.GetRequiredService<Ausfuehrung>().Person);
+            return (r, l);
+        });
+        stand = lernstand;
+        touren = Tourkatalog.Alle().Where(t => t.Rollen.Any(rollen.Contains)).ToList();
+        await PlanLaden();
+    }
+
+    private async Task Senden()
+    {
+        await Arbeit.MitAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<SchulPerfekt.Application.Daten.Datenbank>();
+            db.Add(new Rueckmeldung { Seite = seite, Text = text, Rolle = "Verwaltung", Zeitpunkt = sp.GetRequiredService<Ausfuehrung>().Jetzt });
+            await db.SaveChangesAsync();
+            return true;
+        });
+        gesendet = true;
+    }
+}

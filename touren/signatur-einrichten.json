@@ -1,0 +1,24 @@
+{
+  "id": "signatur-einrichten",
+  "titel": "Signatur auf diesem Gerät einrichten",
+  "rollen": [
+    "Lehrkraft",
+    "Sekretariat",
+    "Schulleitung"
+  ],
+  "minuten": 1,
+  "start": "signatur",
+  "pfad": 1,
+  "schritte": [
+    {
+      "ziel": "Signaturzertifikat",
+      "text": "Alles, was die Schule verlässt, wird signiert. Ihr Schlüssel entsteht hier im Browser und verlässt ihn nie.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Zertifikat für dieses Gerät erzeugen",
+      "text": "Ein Klick erzeugt den Schlüssel und das Zertifikat. Danach können Sie eine Probesignatur ausführen.",
+      "weiter": "weiter"
+    }
+  ]
+}

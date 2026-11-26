@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- EF Core/Npgsql, Ereignis-Ausgang, Zeitplaner, PDF, Landesprofile, Startdaten. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Quartz.Extensions.Hosting" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="Bogus" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SchulPerfekt.Application\SchulPerfekt.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\landesprofile\**\*.json" Link="Landesprofile\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Migrationsskripte „<ist>_<soll>.sql“ (Persistenz/Migrationen/LIESMICH.md); landen im Programmordner unter Migrationen/ -->
+    <Content Include="Persistenz\Migrationen\*.sql" Link="Migrationen\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Liberation Sans (SIL OFL 1.1, Schriften/LICENSE) für PDFs -->
+    <EmbeddedResource Include="Schriften\*.ttf" LogicalName="SchulPerfekt.Schriften.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchulPerfekt.Infrastructure.Tests" />
+    <InternalsVisibleTo Include="SchulPerfekt.Application.Tests" />
+  </ItemGroup>
+</Project>

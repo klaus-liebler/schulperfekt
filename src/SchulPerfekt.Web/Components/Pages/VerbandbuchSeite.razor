@@ -1,0 +1,209 @@
+@page "/verbandbuch"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Notfall
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Verbandbuch und Unfallanzeigen – SchulPerfekt</PageTitle>
+<h1>Verbandbuch und Unfallanzeigen</h1>
+<p class="sc-unter">Erste Hilfe kurz eintragen. Musste ein Arzt oder der Rettungsdienst kommen, ist die Unfallanzeige vorausgefüllt; das Sekretariat prüft und
+    übermittelt sie (Frist @UnfallDienst.FristTage Tage ⚑ prüfen). Die Eltern werden informiert. Hergang und Verletzung sind verschlüsselt gespeichert.
+    Wer eingetragen hat, kann @UnfallDienst.Korrekturfenster.TotalMinutes.ToString("0") Minuten lang ohne Begründung berichtigen; danach mit Begründung – der
+    ursprüngliche Eintrag bleibt durchgestrichen erhalten.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<section class="sc-karte">
+    <h2>Erste Hilfe eintragen</h2>
+    <div class="sc-zeile">
+        <div style="flex:1;max-width:420px">
+            <Personenauswahl @bind-Value="person" Suche="@((sp, t) => sp.GetRequiredService<UnfallDienst>().PersonenSuchenAsync(t, beschaeftigt))"
+                             Platzhalter="@(beschaeftigt ? "Name der beschäftigten Person …" : "Name des Kindes eintippen …")" />
+        </div>
+        <label><input type="checkbox" @bind="beschaeftigt" @bind:after="() => person = null" /> Beschäftigte/r verletzt</label>
+    </div>
+    @if (person is not null)
+    {
+        @Felder
+        <RadzenButton Text="Eintragen" Icon="medical_services" Click="Eintragen" />
+    }
+</section>
+
+<section class="sc-karte">
+    <h2>Einträge der letzten 90 Tage</h2>
+    @if (zeilen is null)
+    {
+        <p class="sc-leise">Das Verbandbuch sehen Sekretariat, Schulleitung und wer Erste Hilfe leistet.</p>
+    }
+    else
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Zeit</th><th>Person</th><th>Ort</th><th>Hergang und Maßnahme</th><th>Ersthelfer</th><th>Unfallanzeige</th><th></th></tr></thead>
+            @foreach (var z in zeilen)
+            {
+                <tr class="@(z.Storniert ? "sc-leise" : "")" style="@(z.Storniert ? "text-decoration:line-through" : null)">
+                    <td>@Schulzeit.Lokal(z.Zeitpunkt).ToString("dd.MM. HH:mm")</td>
+                    <td>@z.Name</td>
+                    <td>@z.Ort</td>
+                    <td>@z.Hergang<br /><span class="sc-leise">@z.Verletzung · @z.Massnahme</span>
+                        @if (z.Rettungsdienst) { <span class="sc-pille krit">Rettungsdienst</span> }
+                        @if (z.Medikament) { <span class="sc-pille krit">Notfallmedikament</span> }
+                        @if (z.Arzt) { <span class="sc-pille warn">Arzt</span> }
+                        @if (z.Berichtigung) { <span class="sc-pille">berichtigt</span> }
+                    </td>
+                    <td>@z.Ersthelfer</td>
+                    <td>
+                        @if (z.Storniert)
+                        {
+                            <span style="text-decoration:none" title="@z.Stornogrund">zurückgezogen bzw. ersetzt: @z.Stornogrund</span>
+                        }
+                        else if (z.Anzeige is { } a)
+                        {
+                            <a href="@($"pruefen/{z.Pruefcode}/pdf")" target="_blank">PDF</a>
+                            @if (a.UebermitteltUm is { } u)
+                            {
+                                <span class="sc-pille gut">übermittelt @Schulzeit.Lokal(u).ToString("dd.MM.")</span>
+                            }
+                            else
+                            {
+                                <span class="sc-pille @(a.Frist < Spieluhr.HeuteDatum ? "krit" : "warn")">Frist @a.Frist.ToString("dd.MM.")</span>
+                                <RadzenButton Text="Übermittelt" Size="ButtonSize.ExtraSmall" Variant="Variant.Outlined" Click="@(() => Uebermitteln(a.Id))" />
+                            }
+                        }
+                        else
+                        {
+                            <span class="sc-leise">nicht nötig</span>
+                        }
+                    </td>
+                    <td>
+                        @if (z.Aenderbar)
+                        {
+                            var ohneGrund = z.OhneGrundBis is not null;
+                            <Anlegen Objekt="Berichtigung" Titel="@($"Eintrag berichtigen: {z.Name}")" OkText="Berichtigen" Breite="680px" Ok="@(() => Berichtigen(z))"
+                                     Geoeffnet="@(() => Vorbelegen(z))"
+                                     Grund="@(!ohneGrund && string.IsNullOrWhiteSpace(grund) ? "Bitte begründen, was korrigiert wird." : null)"
+                                     Hinweis="@(ohneGrund ? $"Ohne Begründung möglich bis {Schulzeit.Lokal(z.OhneGrundBis!.Value):HH:mm} Uhr." : "Der bisherige Eintrag bleibt durchgestrichen erhalten.")">
+                                <label class="sc-feldname">Person</label>
+                                <Personenauswahl @bind-Value="person" Suche="@((sp, t) => sp.GetRequiredService<UnfallDienst>().PersonenSuchenAsync(t, beschaeftigt))" />
+                                @Felder
+                                <input class="rz-textbox" @bind="grund" @bind:event="oninput" placeholder="@(ohneGrund ? "Begründung (optional)" : "Begründung, z. B. falsches Kind ausgewählt")"
+                                       aria-label="Begründung" />
+                            </Anlegen>
+                            <Anlegen Objekt="Rücknahme" Titel="@($"Eintrag zurückziehen: {z.Name}")" OkText="Zurückziehen" Ok="@(() => Zurueckziehen(z))"
+                                     Geoeffnet="@(() => grund = "")" Grund="@(!ohneGrund && string.IsNullOrWhiteSpace(grund) ? "Bitte begründen." : null)"
+                                     Hinweis="Der Eintrag bleibt durchgestrichen erhalten; eine noch nicht übermittelte Unfallanzeige wird aufgehoben. Eine schon versandte Elterninformation lässt sich nicht zurückholen.">
+                                <input class="rz-textbox" @bind="grund" @bind:event="oninput" placeholder="Begründung" aria-label="Begründung" />
+                            </Anlegen>
+                        }
+                    </td>
+                </tr>
+            }
+        </table>
+    }
+</section>
+
+@code {
+    private string ort = "", hergang = "", verletzung = "", massnahme = "", grund = "";
+    private DateTime zeit = Spieluhr.Jetzt;
+    private bool arzt, rettung, medikament, beschaeftigt;
+    private Personenkurz? person;
+    private IReadOnlyList<Verbandbuchzeile>? zeilen;
+    private NaechsteSchritte? folge;
+
+    private RenderFragment Felder => @<div>
+        <div class="sc-zeile">
+            <label for="ort">Ort</label><RadzenTextBox @bind-Value="ort" Name="ort" Placeholder="z. B. Schulhof, Turnhalle" />
+            <label for="zeit">Uhrzeit</label><RadzenDatePicker TValue="DateTime" @bind-Value="zeit" Name="zeit" ShowTime="true" TimeOnly="true" DateFormat="HH:mm" />
+        </div>
+        <RadzenTextArea @bind-Value="hergang" Rows="2" Style="width:100%" Placeholder="Hergang (ein Satz genügt)" aria-label="Hergang" />
+        <RadzenTextBox @bind-Value="verletzung" Style="width:100%" Placeholder="Verletzung bzw. Beschwerden" aria-label="Verletzung" />
+        <RadzenTextBox @bind-Value="massnahme" Style="width:100%" Placeholder="Maßnahme (gekühlt, Pflaster, Eltern angerufen …)" aria-label="Maßnahme" />
+        <div class="sc-zeile">
+            <label><input type="checkbox" @bind="arzt" /> Arzt nötig bzw. abgeholt zum Arzt</label>
+            <label><input type="checkbox" @bind="rettung" /> Rettungsdienst gerufen</label>
+            <label><input type="checkbox" @bind="medikament" /> Notfallmedikament gegeben</label>
+        </div>
+    </div>;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden() =>
+        zeilen = await Arbeit.MitAsync(async sp =>
+        {
+            try
+            {
+                return await sp.GetRequiredService<UnfallDienst>().VerbandbuchAsync();
+            }
+            catch (FachlicherFehler)
+            {
+                return null;
+            }
+        });
+
+    private void Leeren()
+    {
+        person = null;
+        hergang = verletzung = massnahme = ort = grund = "";
+        arzt = rettung = medikament = false;
+        zeit = Spieluhr.Jetzt;
+    }
+
+    private async Task Eintragen()
+    {
+        var e = new ErsteHilfe(person!.Id, Schulzeit.AlsUtc(Spieluhr.HeuteDatum, TimeOnly.FromDateTime(zeit)), ort, hergang, verletzung, massnahme, medikament, rettung, arzt);
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnfallDienst>().ErsteHilfeAsync(e));
+        if (folge is not null)
+        {
+            Leeren();
+        }
+
+        await Laden();
+    }
+
+    private void Vorbelegen(Verbandbuchzeile z)
+    {
+        person = new Personenkurz(z.PersonId, "", "", z.Name, null, z.Klasse, null);
+        ort = z.Ort;
+        hergang = z.Hergang;
+        verletzung = z.Verletzung;
+        massnahme = z.Massnahme;
+        arzt = z.Arzt;
+        rettung = z.Rettungsdienst;
+        medikament = z.Medikament;
+        zeit = Schulzeit.Lokal(z.Zeitpunkt);
+        grund = "";
+    }
+
+    private async Task<bool> Berichtigen(Verbandbuchzeile z)
+    {
+        if (person is null)
+        {
+            Arbeit.Fehler("Bitte die Person wählen.");
+            return false;
+        }
+
+        var e = new ErsteHilfe(person.Id, Schulzeit.AlsUtc(DateOnly.FromDateTime(Schulzeit.Lokal(z.Zeitpunkt)), TimeOnly.FromDateTime(zeit)), ort, hergang, verletzung,
+            massnahme, medikament, rettung, arzt);
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnfallDienst>().BerichtigenAsync(z.Id, e, grund));
+        var ok = folge is not null;
+        if (ok)
+        {
+            Leeren();
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Zurueckziehen(Verbandbuchzeile z)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnfallDienst>().ZurueckziehenAsync(z.Id, grund));
+        await Laden();
+        return folge is not null;
+    }
+
+    private async Task Uebermitteln(Guid id)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnfallDienst>().UebermittelnAsync(id, "Online-Portal der Unfallkasse"));
+        await Laden();
+    }
+}

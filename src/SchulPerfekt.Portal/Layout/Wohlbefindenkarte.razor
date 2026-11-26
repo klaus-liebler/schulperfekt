@@ -1,0 +1,154 @@
+@inject HttpClient Http
+
+@* Wohlbefinden (Modul 24): Stimmungsabfrage der eigenen Klasse (anonym) und Kummerkasten an das Beratungsteam *@
+@foreach (var a in offen.Where(a => !a.Beantwortet))
+{
+    <div class="karte">
+        <b>@a.Frage</b>
+        <span class="leise">Anonym – niemand sieht, was du antwortest. Offen bis @a.Ende.ToString("dd.MM.")</span>
+        <div class="zeile">
+            <button class="knopf" @onclick="@(() => Antworten(a.Id, 1))">😊 gut</button>
+            <button class="knopf" @onclick="@(() => Antworten(a.Id, 2))">😐 es geht</button>
+            <button class="knopf" @onclick="@(() => Antworten(a.Id, 3))">☹ nicht gut</button>
+        </div>
+    </div>
+}
+@foreach (var f in feedback.Where(f => !f.Beantwortet))
+{
+    <div class="karte">
+        <b>Feedback für @f.Lehrkraft</b>
+        <span class="leise">Anonym – @f.Lehrkraft sieht nur, was alle zusammen geantwortet haben. 1 = stimmt gar nicht, 4 = stimmt genau. Offen bis @f.Ende.ToString("dd.MM.")</span>
+        @foreach (var (wert, text) in Aussagen)
+        {
+            <div class="zeile"><span style="flex:1">@text</span>
+                @for (var i = 1; i <= 4; i++)
+                {
+                    var n = i;
+                    <button class="knopf @(werte.GetValueOrDefault(wert) == n ? "" : "leicht")" @onclick="@(() => werte[wert] = n)" aria-label="@($"{text}: {n}")">@n</button>
+                }
+            </div>
+        }
+        <input @bind="wunsch" placeholder="Das wünsche ich mir (freiwillig)" aria-label="Wunsch" maxlength="300" />
+        <button class="knopf" disabled="@(werte.Count < Aussagen.Length)" @onclick="@(() => FeedbackSenden(f.Id))">Anonym senden</button>
+    </div>
+}
+@if (danke)
+{
+    <div class="karte"><b>Danke für deine Antwort!</b></div>
+}
+<div class="karte">
+    <b>Kummerkasten</b>
+    @if (Eltern)
+    {
+        <span class="leise">Sie machen sich Sorgen um Ihr Kind oder ein anderes Kind (Mobbing, Gewalt, Zuhause)? Schreiben Sie anonym an das Beratungsteam der Schule. Elterntelefon der Nummer gegen Kummer: 0800 111 0 550. In Gefahr: 110 oder 112.</span>
+    }
+    else
+    {
+        <span class="leise">Hier kannst du anonym schreiben, wenn dich etwas bedrückt. Das Beratungsteam deiner Schule (Schulsozialarbeit, Vertrauenslehrkraft) liest es. In Gefahr: sofort einer Lehrkraft Bescheid sagen oder 116 111 anrufen (Nummer gegen Kummer).</span>
+    }
+    @if (fallcode is { } c)
+    {
+        <span>Gesendet. Dein Fallcode: <b>@c</b> – schreib ihn dir auf, damit kannst du die Antwort lesen.</span>
+    }
+    else
+    {
+        <select @bind="art" aria-label="Worum geht es?">
+            <option value="0">Streit oder Mobbing</option>
+            <option value="1">Sorge um ein anderes Kind</option>
+            <option value="2">Zuhause</option>
+            <option value="3">Sonstiges</option>
+        </select>
+        <textarea @bind="text" rows="3" placeholder="Was ist los?" aria-label="Nachricht"></textarea>
+        <button class="knopf" @onclick="Senden" disabled="@string.IsNullOrWhiteSpace(text)">Anonym senden</button>
+    }
+    <div class="zeile">
+        <input @bind="code" placeholder="Fallcode" aria-label="Fallcode" style="width:9em" />
+        <button class="knopf leicht" @onclick="Abrufen">Antwort lesen</button>
+    </div>
+    @if (antwort is { } t)
+    {
+        <span>@t</span>
+    }
+</div>
+
+@code {
+    [Parameter] public bool Eltern { get; set; }
+
+    private sealed record Rueckmeldung(Guid Id, string Lehrkraft, DateOnly Ende, bool Beantwortet);
+
+    private static readonly (int Wert, string Text)[] Aussagen =
+    [
+        (1, "Ich verstehe die Erklärungen."), (2, "Ich werde fair behandelt."), (3, "Ich traue mich, Fragen zu stellen."), (4, "Der Unterricht ist abwechslungsreich."),
+    ];
+
+    private static readonly string[] Namen = ["Erklaeren", "Fairness", "Fragen", "Abwechslung"];
+
+    private List<Rueckmeldung> feedback = [];
+    private readonly Dictionary<int, int> werte = [];
+    private string wunsch = "";
+
+    private sealed record Offen(Guid Id, string Frage, string Klasse, DateOnly Ende, bool Beantwortet);
+
+    private List<Offen> offen = [];
+    private bool danke;
+    private int art;
+    private string text = "", code = "";
+    private string? fallcode, antwort;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Eltern)
+        {
+            return;
+        }
+
+        try
+        {
+            offen = await Http.GetFromJsonAsync<List<Offen>>("api/wohlbefinden/offen") ?? [];
+            feedback = await Http.GetFromJsonAsync<List<Rueckmeldung>>("api/wohlbefinden/feedback") ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            // offline: nichts anzeigen
+        }
+    }
+
+    private async Task Antworten(Guid abfrage, int stimmung)
+    {
+        var r = await Http.PostAsJsonAsync("api/wohlbefinden/antwort", new { abfrage, stimmung });
+        danke = r.IsSuccessStatusCode;
+        offen = await Http.GetFromJsonAsync<List<Offen>>("api/wohlbefinden/offen") ?? [];
+    }
+
+    private async Task FeedbackSenden(Guid runde)
+    {
+        var r = await Http.PostAsJsonAsync("api/wohlbefinden/feedback", new { runde, werte = werte.ToDictionary(w => Namen[w.Key - 1], w => w.Value), wunsch });
+        danke = r.IsSuccessStatusCode;
+        werte.Clear();
+        wunsch = "";
+        feedback = await Http.GetFromJsonAsync<List<Rueckmeldung>>("api/wohlbefinden/feedback") ?? [];
+    }
+
+    private async Task Senden()
+    {
+        var r = await Http.PostAsJsonAsync("api/wohlbefinden/kummer", new { art, text });
+        if (r.IsSuccessStatusCode)
+        {
+            fallcode = (await r.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("fallcode").GetString();
+            text = "";
+        }
+    }
+
+    private async Task Abrufen()
+    {
+        var r = await Http.GetAsync($"api/wohlbefinden/kummer/{Uri.EscapeDataString(code.Trim())}");
+        if (!r.IsSuccessStatusCode)
+        {
+            antwort = "Diesen Fallcode gibt es nicht.";
+            return;
+        }
+
+        var j = await r.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        antwort = j.GetProperty("antwort").ValueKind == System.Text.Json.JsonValueKind.String ? "Antwort: " + j.GetProperty("antwort").GetString() : "Noch keine Antwort – schau später wieder rein.";
+    }
+}

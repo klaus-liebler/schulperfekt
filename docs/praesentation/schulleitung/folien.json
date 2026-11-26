@@ -1,0 +1,1295 @@
+{
+ "titel": "SchulPerfekt für die Schulleitung",
+ "folien": [
+  {
+   "id": "titel",
+   "hintergrund": "dunkel",
+   "notiz": "Begrüßung. SchulPerfekt ist ein offenes Schulmanagement-System. Alle Bilder sind echte Bildschirmfotos der laufenden Anwendung mit erfundenen Daten der fiktiven Grundschule am Lindenhof und des Gymnasiums Lindenbrück (NRW). Die Geschichte einer ganzen Woche zeigt die Präsentation „Eine turbulente Schulwoche“.",
+   "eyebrow": "Für die Schulleitung",
+   "h1": "Der ganze Schulalltag. Digital und in einer Hand.",
+   "lead": "Damit Ihre Zeit dorthin geht, wo sie hingehört: zu den Kindern.",
+   "logo": "bilder/logo-hell.png",
+   "fuss": "Pilot: Grundschule am Lindenhof, Lindenbrück (fiktiv)",
+   "fuss_rechts": "[Datum · Vortragende/r]"
+  },
+  {
+   "id": "technik-kapitel",
+   "hintergrund": "tief",
+   "eyebrow": "Für Technik · zum Überspringen",
+   "kapitel": "Sicherheit und Betrieb",
+   "lead": "Zwei Folien für IT, Datenschutz und die Schulleitung: was heute im Code steckt und was noch fehlt. Wer nur die Abläufe sehen will, überspringt die nächsten zwei Folien.",
+   "szenen": [
+    "Was heute umgesetzt ist",
+    "Was noch fehlt – ehrlich"
+   ],
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten",
+   "notiz": "Technischer Block, bewusst früh: Wer aus IT oder Datenschutz kommt, soll seine Fragen zuerst beantwortet bekommen. Ohne Technikpublikum die nächsten zwei Folien überspringen. Alle Aussagen sind mit dem Code abgeglichen (docs/sicherheit-und-betrieb.md, Stand 26.11.2026)."
+  },
+  {
+   "id": "technik-stand",
+   "hintergrund": "hell",
+   "eyebrow": "Sicherheit und Betrieb · Ist-Stand",
+   "h2": "Was heute umgesetzt ist",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Netz und Webserver",
+     "titel": "Nur das Nötige ist offen",
+     "text": "TLS 1.2/1.3 mit HSTS, Firewall nur 80/443. Anwendung und PostgreSQL lauschen nur lokal bzw. im Docker-Netz."
+    },
+    {
+     "marke": "Anwendung",
+     "titel": "Rechte zweimal geprüft",
+     "text": "Rechteprüfung in jedem Dienst, dazu Row-Level Security je Schule in der Datenbank. Antiforgery, parametrisierte Abfragen."
+    },
+    {
+     "marke": "Anmeldung",
+     "titel": "Passwort plus zweiter Faktor",
+     "text": "PBKDF2-Passwörter, TOTP als zweiter Faktor; Freigaben (z. B. Vertretungsplan) nur mit zweitem Faktor."
+    },
+    {
+     "marke": "Daten",
+     "titel": "Besonderes bleibt verschlüsselt",
+     "text": "AES-256-GCM für Gesundheit, Verbandbuch, Förderung und Beratung. Schlüssel außerhalb der Datenbank. Protokoll nur anhängend, verkettet."
+    }
+   ],
+   "lead": "Gerätezertifikate (mTLS) sind vorbereitet, Sicherungen laufen nächtlich mit Rücksicherungsprobe.",
+   "notiz": "Wichtig für Datenschutzfragen: Wer nur eine Datenbankkopie oder Sicherung hat, kann die besonders geschützten Felder nicht lesen. Root auf dem Server kann es – die Verschlüsselung schützt gegen Daten-, nicht gegen Serverdiebstahl."
+  },
+  {
+   "id": "technik-offen",
+   "hintergrund": "minze",
+   "eyebrow": "Sicherheit und Betrieb · offen",
+   "h2": "Was noch fehlt – ehrlich",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten",
+   "karten": [
+    {
+     "marke": "Webschutz",
+     "titel": "CSP und Rate-Limits",
+     "text": "Content-Security-Policy, Bremse bei Fehlanmeldungen und Rate-Limits kommen nach dem Muster der Schwesterprojekte."
+    },
+    {
+     "marke": "Anmeldung",
+     "titel": "Single Sign-on",
+     "text": "OIDC/SAML (Landesportal, Entra ID) neben Passwort + TOTP, je Installation frei schaltbar."
+    },
+    {
+     "marke": "Daten",
+     "titel": "Mehr verschlüsseln",
+     "text": "Krankmeldungen und sonderpädagogische Angaben, Schlüsselrotation, verschlüsselte Sicherungen."
+    },
+    {
+     "marke": "Betrieb",
+     "titel": "Anschluss an den IT-Betrieb",
+     "text": "Datenbank-Migrationen, Logs an den zentralen Log-Server, Metriken, Betrieb auch ohne Docker."
+    }
+   ],
+   "lead": "Vor dem Echtbetrieb zusätzlich: Penetrationstest und Abstimmung mit der oder dem Datenschutzbeauftragten.",
+   "notiz": "Bewusst offen benennen: Das ist der Stand eines Piloten. Jeder Punkt hat eine Fundstelle in docs/sicherheit-und-betrieb.md."
+  },
+  {
+   "id": "alltag",
+   "hintergrund": "hell",
+   "notiz": "Der Schulalltag besteht aus vielen kleinen Abläufen, die alle zusammenhängen. Eine Krankmeldung betrifft Klassenbuch, Mensa, Vertretung und Eltern. Heute laufen diese Fäden getrennt.",
+   "eyebrow": "Ein ganz normaler Montag",
+   "h2": "Zwischen 7 und 16 Uhr hängt alles zusammen",
+   "lead": "Heute verteilt sich das auf viele Programme, Listen und Telefonate. Jede Minute davon fehlt bei den Kindern.",
+   "karten": [
+    {
+     "marke": null,
+     "zahl": "7:05",
+     "titel": "Krankmeldungen",
+     "text": "Kinder und Kollegium melden sich per Telefon, Mail und Zettel. Wer vertritt?"
+    },
+    {
+     "marke": null,
+     "zahl": "9:00",
+     "titel": "Elternbrief",
+     "text": "Rückläufe einsammeln, nachfragen, übersetzen, Geld zählen."
+    },
+    {
+     "marke": null,
+     "zahl": "11:30",
+     "titel": "Feueralarm",
+     "text": "Sind alle Klassen draußen? Wer fehlt, und wo ist es?"
+    },
+    {
+     "marke": null,
+     "zahl": "14:00",
+     "titel": "OGS",
+     "text": "Wer holt heute ab? Wer isst mit? Was hat sich geändert?"
+    }
+   ],
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "botschaft",
+   "hintergrund": "tief",
+   "notiz": "Die Kernbotschaft. Was einmal erfasst ist, wirkt überall. Routinen laufen automatisch und sind jederzeit nachvollziehbar. Die KI schlägt vor, ob etwas zulässig ist, prüft festes Regelwerk, entscheiden tun Menschen. Open Source unter EUPL-1.2, betrieben beim Schulträger.",
+   "eyebrow": "Unser Versprechen",
+   "aussage": [
+    {
+     "text": "Egal, was los ist: SchulPerfekt hilft Ihnen, den Fokus auf das Wesentliche zu legen. "
+    },
+    {
+     "text": "Auf die Kinder.",
+     "fett": false,
+     "gelb": true
+    }
+   ],
+   "pillen": [
+    "Alles verbunden",
+    "Routinen laufen von selbst, mit Protokoll",
+    "Vorschläge vom System, Entscheidungen von Menschen",
+    "Daten gehen nie durch ein KI-Modell",
+    "Offen und selbst betrieben"
+   ],
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "tag",
+   "hintergrund": "hell",
+   "notiz": "Die echte Startseite der Schulleitung. Alle Zahlen werden beim Öffnen berechnet; Kennzahlen sehen nur Schulleitung und Sekretariat, Hinweise zu Kindern nur Zuständige, ohne Gründe. Die Stimmung kommt aus anonymen Abfragen ab Klasse 3; den Kummerkasten liest nur das Beratungsteam, die Schulleitung sieht nur die Zahl neuer Meldungen.",
+   "eyebrow": "Mein Schultag",
+   "h2": "Ein Blick, und Sie wissen, was heute zählt",
+   "schritte": [
+    [
+     {
+      "text": "Die Lage des Tages:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Kinder, fehlende Lehrkräfte, Ausfall, Rücklauf – aus echten Daten."
+     }
+    ],
+    [
+     {
+      "text": "Was als Nächstes?",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Aufgaben nach Dringlichkeit; daneben, was die Automatik erledigt hat."
+     }
+    ],
+    [
+     {
+      "text": "Im Haus:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Buchungen, Ganztag, Termine."
+     }
+    ],
+    [
+     {
+      "text": "Kinder und Stimmung:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Fehltage, Förderpläne – und wie es den Kindern geht, anonym."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Der Morgen beginnt mit Überblick statt mit Suchen."
+   },
+   "bild": "bilder/m-start.jpg",
+   "bildrahmen": true,
+   "bildalt": "Startseite „Guten Morgen, Frau Brenner“",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "krank",
+   "hintergrund": "hell",
+   "notiz": "Der Optimierer prüft Lehrbefähigung, Aufsichten, Belastung und die Regeln der Schule, die in Klartext formuliert werden können, z. B. „In Klasse 1 bis 4 fällt kein Unterricht aus“. Jeder Vorschlag ist begründet. Die KI hilft nur beim Formulieren; ob ein Vorschlag zulässig ist, entscheidet festes Regelwerk.",
+   "eyebrow": "Ablauf 1 · Krankmeldung",
+   "h2": "Ein Kind ist krank, eine Lehrkraft auch",
+   "schritte": [
+    [
+     {
+      "text": "Noahs Mutter",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " meldet ihn in der App krank. Klassenbuch, Ganztag und Mensa wissen es sofort."
+     }
+    ],
+    [
+     {
+      "text": "Herr Hansen",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " meldet sich krank. SchulPerfekt schlägt Vertretungen vor, die alle Regeln einhalten – mit Begründung je Stunde."
+     }
+    ],
+    [
+     {
+      "text": "Sie geben frei,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit einem Klick."
+     }
+    ],
+    [
+     {
+      "text": "Kollegium, Monitor im Foyer und Eltern",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " sind informiert."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Die 2b bekommt eine Lehrerin, die sie kennt. Kein Unterricht fällt aus."
+   },
+   "bild": "bilder/m-vertretung.jpg",
+   "bildrahmen": true,
+   "bildalt": "Vertretungsvorschläge",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "eltern",
+   "hintergrund": "hell",
+   "notiz": "Eltern-App: Krankmeldung in drei Tipps, Elternbrief mit Bestätigung und Zahlung. Jede Familie liest in ihrer Sprache. Sorgerechtliche Besonderheiten wie Auskunftssperren berücksichtigt SchulPerfekt automatisch.",
+   "eyebrow": "Ablauf 2 · Elternbrief",
+   "h2": "Ein Brief, alle Familien, jede Sprache",
+   "schritte": [
+    [
+     {
+      "text": "Sie schreiben den Brief,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " die Assistenz bietet leichte Sprache und Übersetzungen an."
+     }
+    ],
+    [
+     {
+      "text": "Eltern bestätigen in der App,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " ein Tipp genügt – der Brief bleibt in SchulPerfekt."
+     }
+    ],
+    [
+     {
+      "text": "Wer nicht antwortet,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " wird automatisch erinnert."
+     }
+    ],
+    [
+     {
+      "text": "Sie sehen den Rücklauf",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " je Familie, ohne Zettel zu zählen."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Kein Zettel bleibt im Ranzen. Jedes Kind kann mit zum Schwimmen."
+   },
+   "bild": "bilder/m-nachrichten.jpg",
+   "bildrahmen": true,
+   "bildalt": "Elternbrief mit Rücklauf je Familie",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "kind",
+   "hintergrund": "hell",
+   "notiz": "Lernstand und Förderung an einem Ort. Sensible Daten sind besonders geschützt und nur für Zuständige sichtbar; Vorschläge entscheiden nichts.",
+   "eyebrow": "Ablauf 3 · Lernstand",
+   "h2": "Kompetenzen sehen, nicht nur Noten",
+   "schritte": [
+    [
+     {
+      "text": "Kompetenzraster",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " je Fach aus dem Lehrplan, mit Beobachtungen."
+     }
+    ],
+    [
+     {
+      "text": "Notenbuch",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit Gewichtung und Vorschlag – die Lehrkraft entscheidet."
+     }
+    ],
+    [
+     {
+      "text": "Nachteilsausgleich",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " ist bei jeder Lernzielkontrolle sichtbar."
+     }
+    ],
+    [
+     {
+      "text": "Zeugnisse",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " so, wie das Land sie vorgibt."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Elias sieht, was er schon kann – und alle wissen, wo sie helfen."
+   },
+   "bild": "bilder/w-leistung.jpg",
+   "bildrahmen": true,
+   "bildalt": "Kompetenzraster der 2b",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "unterricht",
+   "hintergrund": "hell",
+   "notiz": "Die Geräteverwaltung ist Teil von SchulPerfekt. Android, iPadOS und Windows werden gleichrangig verwaltet. Bildschirmübertragung geht in beide Richtungen, ohne Aufzeichnung, mit sichtbarem Hinweis auf dem Gerät. Den Prüfungsmodus startet nie das System von selbst: Pläne sind nicht immer aktuell, deshalb entscheidet die Lehrkraft und kann ihn jederzeit auch ohne Plan starten. Unter iOS startet das Kind die Übertragung selbst, das verlangt das Betriebssystem.",
+   "eyebrow": "Ablauf 4 · Unterricht mit Tablets",
+   "h2": "Bildschirme teilen, in beide Richtungen",
+   "schritte": [
+    [
+     {
+      "text": "Die Lehrkraft zeigt",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " ihren Bildschirm auf allen Tablets der Klasse."
+     }
+    ],
+    [
+     {
+      "text": "Lea zeigt ihre Lösung,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit einem Tipp für alle sichtbar."
+     }
+    ],
+    [
+     {
+      "text": "Prüfungsmodus:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " SchulPerfekt schlägt ihn aus dem Klausurplan vor, die Lehrkraft entscheidet."
+     }
+    ],
+    [
+     {
+      "text": "Android, iPad und Windows",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " gleichberechtigt, ohne fremde Verwaltungssoftware."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Die Technik tritt zurück. Im Mittelpunkt steht, was die Kinder gelernt haben."
+   },
+   "bild": "bilder/m-bildschirme.jpg",
+   "bildrahmen": true,
+   "bildalt": "Bildschirme und Unterrichtsprofil der 2b",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "notfall",
+   "hintergrund": "tief",
+   "notiz": "Das Lagebild funktioniert für Übungen und den Ernstfall. Grundlage ist die aktuelle Anwesenheit aus dem Klassenbuch. Bei Kindern im Wechselmodell stehen immer alle Kontakte da; hervorgehoben ist, wer laut Modell gerade zuständig ist.",
+   "eyebrow": "Ablauf 5 · Notfall",
+   "h2": "11:30 Uhr, Feueralarm. Sind alle draußen?",
+   "schritte": [
+    [
+     {
+      "text": "Ein Knopf",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " löst den Alarm aus."
+     }
+    ],
+    [
+     {
+      "text": "Jede Lehrkraft meldet",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " auf dem Handy ihre Klasse: vollzählig, wer fehlt, wer verletzt ist."
+     }
+    ],
+    [
+     {
+      "text": "Sie sehen in Echtzeit,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " welche Räume geräumt sind."
+     }
+    ],
+    [
+     {
+      "text": "Alle Kontakte",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " jeder Familie sind da, der gerade zuständige Elternteil ist hervorgehoben."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Nach wenigen Minuten wissen Sie: Jedes Kind ist in Sicherheit."
+   },
+   "bild": "bilder/d-lagebild.jpg",
+   "bildrahmen": true,
+   "bildalt": "Lagebild bei einer Räumungsübung",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "schnellauswahl",
+   "hintergrund": "hell",
+   "notiz": "Für Sekretariat und Schulleitung: alles, was beim Anruf oder am Tresen schnell gehen muss, liegt hinter F8. Krankmeldungen für Kinder, Lehrkräfte und Personal gehen über dieselbe Eingabe; SchulPerfekt erkennt selbst, ob ein Kind oder eine Lehrkraft gemeint ist. Hilferufe erreichen Ersthelfer, Schulleitung und Krisenteam per Push und roter Leiste; wer kommt, drückt „Ich komme“. Vor allem, was viele Menschen alarmiert, steht eine rote Sicherheitsabfrage. SchulPerfekt ersetzt keinen Notruf und keine Alarmanlage.",
+   "eyebrow": "Ablauf 6 · Schnellauswahl",
+   "h2": "Das Telefon klingelt – F8, Ziffer, fertig",
+   "schritte": [
+    [
+     {
+      "text": "Eine Taste, nummerierte Punkte:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Krankmeldung, medizinischer Notfall, Unterstützung im Raum, Einschließen, Räumung, Abholung."
+     }
+    ],
+    [
+     {
+      "text": "Krank ist krank:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Kind, Lehrkraft oder Personal – eine Eingabe, Tippfehler egal; Vertretung und Klassenbuch folgen von selbst."
+     }
+    ],
+    [
+     {
+      "text": "Hilferuf mit Rückmeldung:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Ersthelfer und Schulleitung bekommen ihn sofort, alle sehen, wer kommt – erst nach roter Sicherheitsabfrage."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Im Ernstfall zählen Sekunden – und niemand muss suchen, wo der Knopf ist."
+   },
+   "bild": "bilder/f-schnellauswahl.jpg",
+   "bildrahmen": true,
+   "bildalt": "Schnellauswahl mit sechs nummerierten Punkten",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "anmeldung",
+   "hintergrund": "hell",
+   "notiz": "Die Aufnahmekriterien kommen aus Landesrecht und Schulbeschluss und sind konfigurierbar. Über das Trägerportal werden Doppelanmeldungen an mehreren Schulen erkannt und freie Plätze angeboten.",
+   "eyebrow": "Ablauf 7 · Schulanmeldung",
+   "h2": "131 Anmeldungen für 112 Plätze",
+   "schritte": [
+    [
+     {
+      "text": "Eltern melden online an,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit allen Unterlagen."
+     }
+    ],
+    [
+     {
+      "text": "Die Kriterien der Schulkonferenz",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " werden automatisch angewendet."
+     }
+    ],
+    [
+     {
+      "text": "Das Losverfahren",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " läuft nachvollziehbar und protokolliert."
+     }
+    ],
+    [
+     {
+      "text": "Bescheide gehen in der App an die Familien,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Doppelanmeldungen löst der Schulträger auf."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Faire Entscheidungen, die Sie jeder Familie erklären können."
+   },
+   "bild": "bilder/p-aufnahme.jpg",
+   "bildrahmen": true,
+   "bildalt": "Schulanmeldung mit Losverfahren",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "stundenplan",
+   "hintergrund": "hell",
+   "notiz": "Optimierer (OR-Tools CP-SAT); ein unabhängiger Prüfer kontrolliert jede harte Regel. Reichen die Hallenzeiten nicht – etwa drei Hallen nur Mo, Di ab 10 Uhr und Fr für 16 Klassen –, nennt der Planer Bedarf und Hallenstunden und schlägt vor, beim Schulträger weitere Zeiten anzufragen. Die KI schlägt nur Regeln vor.",
+   "eyebrow": "Ablauf 8 · Stundenplan",
+   "h2": "Wünsche in eigenen Worten, der Planer rechnet",
+   "schritte": [
+    [
+     {
+      "text": "Ihr Konzept als Regeln:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Sport in Sporthallen als Doppelstunde, Deutsch und Mathe täglich."
+     }
+    ],
+    [
+     {
+      "text": "Hallenzeiten des Trägers",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " gelten hart, der Planer wählt die Halle."
+     }
+    ],
+    [
+     {
+      "text": "Wünsche in eigenen Worten:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " die KI übersetzt, die Planung bestätigt."
+     }
+    ],
+    [
+     {
+      "text": "Bericht je Variante:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Regeln, Springstunden, erfüllte Wünsche."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Keine Klasse mit Lücken im Plan, keine Lehrkraft dauerhaft benachteiligt."
+   },
+   "bild": "bilder/p-stundenplaner.jpg",
+   "bildrahmen": true,
+   "bildalt": "Stundenplaner mit Varianten",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "monitore",
+   "hintergrund": "hell",
+   "notiz": "Geheime, sperrbare Adresse je Monitor; kein Konto am Bildschirm.",
+   "eyebrow": "Ablauf 9 · Monitore",
+   "h2": "Der Vertretungsplan im Foyer – ohne Namen",
+   "schritte": [
+    [
+     {
+      "text": "Lehrerzimmer und Foyer",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " zeigen Änderungen und „Demnächst“, sobald sie freigegeben sind."
+     }
+    ],
+    [
+     {
+      "text": "Öffentliche Monitore",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " zeigen nur Klasse, Stunde, Fach, Raum – keine Gründe, Kürzel nur auf Wunsch."
+     }
+    ],
+    [
+     {
+      "text": "PowerPoint-Folien",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " laufen im Wechsel mit, oder die Ansicht wird in eine bestehende Präsentation eingebaut."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Morgens selbst nachsehen, was anders ist."
+   },
+   "bild": "bilder/m-foyer.jpg",
+   "bildrahmen": true,
+   "bildalt": "Monitor im Foyer",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "unterrichtsapps",
+   "hintergrund": "hell",
+   "notiz": "Unterrichts-Apps sind ein Rahmen, keine Sammlung einzelner Produkte. Eingebaut sind Quiz und Abstimmung (Podium, MIT-Lizenz), GeoGebra (Bundle der Schule, Lizenz ⚑ klären), H5P und eine Zeichenfläche – alles auf dem Schulserver. Externe Lern-Apps binden wir über LTI 1.3 oder einen Link an, nur mit Freigabe der Schule und mit Pseudonym.",
+   "eyebrow": "Ablauf 10 · Unterrichts-Apps",
+   "h2": "Eingebaut oder angebunden – die Daten der Kinder bleiben in der Schule",
+   "schritte": [
+    [
+     {
+      "text": "Eingebaut:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Quiz und Abstimmung, GeoGebra, H5P und Zeichenfläche laufen auf dem Schulserver – nichts geht an Dritte."
+     }
+    ],
+    [
+     {
+      "text": "Angebunden:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Lese- und Rechen-Apps externer Anbieter starten über LTI 1.3 mit Pseudonym, nur mit Freigabe der Schule."
+     }
+    ],
+    [
+     {
+      "text": "Ein Ablauf für alle:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " in der Stunde einsetzen, Kinder öffnen mit ihrem Konto, Ergebnisse auf Wunsch ins Notenbuch."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Üben und Entdecken mit guten Apps – ohne dass ihre Daten die Schule verlassen."
+   },
+   "bild": "bilder/f-unterrichtsapps.jpg",
+   "bildrahmen": true,
+   "bildalt": "Seite Unterrichts-Apps mit eingebauten und angebundenen Apps",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "werkzeuge",
+   "hintergrund": "hell",
+   "notiz": "Werkzeuge setzt die Lehrkraft für ihre Lerngruppe ein; der Stand jedes Kindes liegt in seinem Ordner. Das Quiz (Podium) wertet nur die exakt richtige Auswahl, Fehlende bekommen keine Note. GeoGebra mit dem Bundle der Schule (Lizenz klären ⚑).",
+   "eyebrow": "Ablauf 11 · Unterrichts-Apps im Einsatz",
+   "h2": "Quiz, GeoGebra, Zeichenfläche – ein Klick aus der Stunde",
+   "schritte": [
+    [
+     {
+      "text": "Aus der Stunde",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " für die Lerngruppe einsetzen, mit Auftrag und Vorlage."
+     }
+    ],
+    [
+     {
+      "text": "Der Stand jedes Kindes",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " liegt in seinem eigenen Ordner; Sie sehen die Abgaben."
+     }
+    ],
+    [
+     {
+      "text": "Quiz und Abstimmung:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " die Tablets öffnen die Runde selbst; das Ergebnis geht auf Wunsch als Lernzielkontrolle ins Notenbuch."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Ein Werkzeug, eine Klasse, ein Klick – und nichts verlässt die Schule."
+   },
+   "bild": "bilder/d-werkzeuge.jpg",
+   "bildrahmen": true,
+   "bildalt": "Werkzeuge im Unterricht",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "beratung",
+   "hintergrund": "hell",
+   "notiz": "Kinderschutz ist kein Formular, sondern ein Ablauf: Wer etwas bemerkt, meldet es – danach sehen nur Schulleitung und Beratungsteam den Vorgang. Die Schritte folgen dem Landesrecht (in NRW § 4 KKG, vor dem Einsatz prüfen); wer einen Schritt überspringt, begründet es. Beratungsfälle aus dem anonymen Kummerkasten sieht nur das Beratungsteam, ausdrücklich auch nicht die Schulleitung.",
+   "eyebrow": "Ablauf 12 · Beratung und Kinderschutz",
+   "h2": "Wer etwas bemerkt, meldet es – und der Ablauf trägt",
+   "schritte": [
+    [
+     {
+      "text": "Melden darf jede Lehrkraft,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " sehen und weiterführen nur Schulleitung und Beratungsteam."
+     }
+    ],
+    [
+     {
+      "text": "Fester Ablauf mit Protokoll:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Teamberatung, Gefährdungseinschätzung mit Fachkraft, Elterngespräch, Hilfen, Jugendamt."
+     }
+    ],
+    [
+     {
+      "text": "Kummerkasten wird Beratungsfall:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " anonym, mit Wiedervorlage – auch Eltern können schreiben."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Kein Hinweis geht verloren, und niemand muss allein entscheiden."
+   },
+   "bild": "bilder/f-beratung.jpg",
+   "bildrahmen": true,
+   "bildalt": "Seite Beratung und Kinderschutz mit Vorgang und Protokoll",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "sitzungen",
+   "hintergrund": "hell",
+   "notiz": "Konferenzen einladen, Tagesordnung, Anwesenheit per Klick, Beschlussfähigkeit wird angezeigt. Beschlüsse mit Umsetzung werden Aufgaben der zuständigen Person, bis sie erledigt sind. Termine haben Zielgruppen und landen im persönlichen Kalenderabo; Konflikte mit Klassenarbeiten oder unterrichtsfreien Tagen nennt SchulPerfekt beim Anlegen.",
+   "eyebrow": "Ablauf 13 · Konferenzen und Termine",
+   "h2": "Beschlossen heißt: jemand kümmert sich – bis es erledigt ist",
+   "schritte": [
+    [
+     {
+      "text": "Einladung mit Frist:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Teilnehmende aus Kollegium oder Gremium, Tagesordnung, Hinweis bei zu kurzer Frist."
+     }
+    ],
+    [
+     {
+      "text": "Beschlüsse werden Aufgaben:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Abstimmungsergebnis, Zuständige, Frist – und „umgesetzt“ schließt die Aufgabe."
+     }
+    ],
+    [
+     {
+      "text": "Ein Kalender für alle:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Termine nach Zielgruppe, Konflikte werden genannt, alles im persönlichen Abo."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Weniger Zettel im Fach, mehr Zeit für das, was beschlossen wurde."
+   },
+   "bild": "bilder/f-sitzungen.jpg",
+   "bildrahmen": true,
+   "bildalt": "Lehrerkonferenz mit Tagesordnung und Teilnehmenden",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "campus",
+   "hintergrund": "hell",
+   "notiz": "Mensa: Eltern bestellen in der App bis 8 Uhr am Tag; bei Krankmeldung oder genehmigtem Ausflug wird automatisch abbestellt und gutgeschrieben. Ausgabe per Ausweis. Empfang: Besucher an- und abmelden, sie erscheinen im Notfall-Lagebild und werden nach 14 Tagen gelöscht. Schließfächer mit Warteliste. Allergene sind gekennzeichnet; die Regeln (Fristen, Allergene) vor dem Einsatz prüfen.",
+   "eyebrow": "Ablauf 14 · Empfang, Mensa, Schließfächer",
+   "h2": "Krank gemeldet – das Essen ist schon abbestellt",
+   "schritte": [
+    [
+     {
+      "text": "Mensa in der Eltern-App:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " bestellen bis 8 Uhr, Guthaben, Allergene gekennzeichnet, Ausgabe per Ausweis."
+     }
+    ],
+    [
+     {
+      "text": "Automatisch abbestellt:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " bei Krankmeldung und genehmigtem Ausflug, mit Gutschrift."
+     }
+    ],
+    [
+     {
+      "text": "Wer ist im Haus?",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " Besucher an- und abmelden – im Notfall stehen sie im Lagebild."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Kein Essen umsonst gekocht, kein Gast im Ernstfall vergessen."
+   },
+   "bild": "bilder/f-mensa.jpg",
+   "bildrahmen": true,
+   "bildalt": "Mensa mit Speiseplan, Allergenen und Bestellzahlen",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "schulleben",
+   "hintergrund": "minze",
+   "notiz": "Die erste Fassung weiterer Bereiche steht: Fundbüro und Förderverein (eigener Bereich, auch nicht für die Schulleitung), Portfolio der Kinder, Schwimmnachweise und Sportfest, Arbeitsschutz und Ausbildung, Schulprogramm mit Beschlussständen, Neuigkeiten und Feeds, Telefonassistent, Feedback an Lehrkräfte (nur für die Lehrkraft) und Beschwerdemanagement mit Fristen. Alle mit Rechten, Protokoll und Demodaten.",
+   "eyebrow": "Schulleben",
+   "h2": "Auch das Drumherum hat seinen Platz",
+   "karten": [
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Feedback und Beschwerden",
+     "text": "Anonymes Feedback nur für die Lehrkraft; Beschwerden mit Zuständigkeit, Frist und Antwortvorlage."
+    },
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Portfolio und Sport",
+     "text": "Arbeiten und Urkunden im Portfolio des Kindes, Schwimmnachweise, Sportfest mit Urkunden."
+    },
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Schulprogramm und Arbeitsschutz",
+     "text": "Konzepte mit Beschlussstand, Fortbildungsplan, Gefährdungsbeurteilungen und Unterweisungen."
+    },
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Fundbüro, Förderverein, Telefon",
+     "text": "Fundstücke mit Foto, Förderverein als eigener Bereich, Telefonassistent für Krankmeldungen."
+    }
+   ],
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "oberstufe",
+   "hintergrund": "hell",
+   "notiz": "Belegregeln als Daten im Landesprofil (APO-GOSt NRW, ⚑ prüfen). Demo: Städtisches Gymnasium Lindenbrück (fiktiv).",
+   "eyebrow": "Für Gymnasien und Gesamtschulen",
+   "h2": "Oberstufe: Kurswahl, Kurse, Klausuren",
+   "schritte": [
+    [
+     {
+      "text": "Der Wahlbogen",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " prüft die Belegregeln sofort – mit der Regel und ihrer Quelle."
+     }
+    ],
+    [
+     {
+      "text": "Stufenleitung und Beratung",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " sehen, wer gewählt hat und wo es hakt."
+     }
+    ],
+    [
+     {
+      "text": "Kurse über Schienen und der Klausurplan",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " entstehen auf Knopfdruck, übernommen wird nach Prüfung."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Jugendlichen",
+    "satz": "Keine drei Klausuren in drei Tagen."
+   },
+   "bild": "bilder/o-bogen.jpg",
+   "bildrahmen": true,
+   "bildalt": "Wahlbogen mit Belegprüfung",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "smartstatistik",
+   "hintergrund": "hell",
+   "notiz": "Agenten verbinden sich über MCP mit Anmeldung über SchulPerfekt (nur freigegebene Clients). Ausprobieren darf die KI an der Übungsschule.",
+   "eyebrow": "SmartStatistics",
+   "h2": "Statistiken für das Amt – in Minuten, ohne Datenabfluss",
+   "schritte": [
+    [
+     {
+      "text": "Fragen per Formular oder KI-Agent:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " die Statistik entsteht aus einem Katalog von Kennzahlen."
+     }
+    ],
+    [
+     {
+      "text": "Zu kleine Zahlen",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " blendet SchulPerfekt aus (mindestens 5 Personen, bei Gesundheitsdaten 10)."
+     }
+    ],
+    [
+     {
+      "text": "Die KI sieht nie Werte der Schule,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " nur Katalog und Metadaten; das Ergebnis sehen nur Sie."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Daten gehen nie durch ein KI-Modell."
+   },
+   "bild": "bilder/f-smartstatistik.jpg",
+   "bildrahmen": true,
+   "bildalt": "SmartStatistics mit Ergebnis",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "inhand",
+   "hintergrund": "minze",
+   "notiz": "Jeder Bereich hat ein Symbol und einen Kurznamen, so finden sich alle schnell zurecht. Von Stundenplan und Vertretung über Elternkommunikation, Geräte und Schulkasse bis zu Notfall, Wohlbefinden und Schulanmeldung.",
+   "eyebrow": "Alles in einer Hand",
+   "h2": "34 Bereiche, eine Anwendung",
+   "schritte": [
+    [
+     {
+      "text": "Was zusammengehört,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " hängt zusammen: einmal erfasst, überall aktuell."
+     }
+    ],
+    [
+     {
+      "text": "Ein Konto",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " für Schulleitung, Kollegium, Sekretariat, OGS, Eltern und Kinder."
+     }
+    ],
+    [
+     {
+      "text": "Eltern-App und Lehrkräfte-App",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " sind dabei."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Ein System statt zehn. Mehr Zeit für den Unterricht."
+   },
+   "bild": "bilder/modulsymbole.png",
+   "bildalt": "Die 34 Bereiche von SchulPerfekt mit Symbolen",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "vertrauen",
+   "hintergrund": "tief",
+   "notiz": "Datenschutz ist eingebaut, nicht angeflanscht: Rechteprüfung bei jeder Aktion, Protokoll, Cloud-KI nur mit Pseudonymen. Nachrichten an Eltern und Kinder bleiben in SchulPerfekt (App und Portal) – keine Mails mit Anhängen, keine Messenger.",
+   "eyebrow": "Datenschutz und Nachvollziehbarkeit",
+   "h2": "Jeder Zugriff begründet, jede Änderung belegt",
+   "karten": [
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Rechte im Kern",
+     "text": "Geprüft wird bei jeder Aktion. „Warum darf X das (nicht)?“ beantwortet das System selbst."
+    },
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Lückenloses Protokoll",
+     "text": "Änderungen mit Grund und Urheber, Lesezugriffe auf sensible Daten werden mitgeschrieben."
+    },
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "Alles im System",
+     "text": "Nachrichten bleiben in SchulPerfekt – keine Mails mit Anhängen, keine Messenger-Gruppen."
+    },
+    {
+     "marke": null,
+     "zahl": null,
+     "titel": "KI mit Pseudonymen",
+     "text": "Eine Cloud-KI sieht nie echte Namen. Sie schlägt vor, entscheiden tun Menschen."
+    }
+   ],
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "bedienung",
+   "hintergrund": "hell",
+   "notiz": "Die Bedienregeln stammen aus VibeVHS, einem verwandten System für Volkshochschulen, und haben sich dort bewährt. Der Übungsmodus ist ideal für Fortbildungen im Kollegium.",
+   "eyebrow": "Bedienung",
+   "h2": "Gemacht für Menschen, die sich ums Wesentliche kümmern wollen",
+   "schritte": [
+    [
+     {
+      "text": "Folgeschritte",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " nach jeder Aktion: das System schlägt vor, was als Nächstes sinnvoll ist."
+     }
+    ],
+    [
+     {
+      "text": "Erklärte Sperren:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " „Bitte zuerst alle Zeugnisse fertigstellen.“"
+     }
+    ],
+    [
+     {
+      "text": "Geführte Touren",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " je Rolle."
+     }
+    ],
+    [
+     {
+      "text": "Übungsmodus",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " mit echten Abläufen, in dem nichts schiefgehen kann."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für die Kinder",
+    "satz": "Neue im Kollegium sind schnell sicher. Die Zeit bleibt für den Unterricht."
+   },
+   "bild": "bilder/f-hilfe.jpg",
+   "bildrahmen": true,
+   "bildalt": "Hilfe, Touren und Übungsschule",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "schulung",
+   "hintergrund": "hell",
+   "notiz": "Für Fortbildungen im Kollegium oder beim Schulträger: Jede Person bekommt ihre eigene Lindenhofschule mit eigener Datenbank, aufgesetzt in Sekunden. Die Kursleitung springt alle gemeinsam zu einem Zeitpunkt der turbulenten Woche, etwa Dienstag 10:10 mitten in der Räumungsübung. Countdowns von Podium-Runden und Anmeldungen laufen immer in echter Zeit.",
+   "eyebrow": "Schulung",
+   "h2": "Jede Person ihre eigene Schule – und die Zeit gehorcht",
+   "schritte": [
+    [
+     {
+      "text": "Bis zu 20 Instanzen,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " jede mit eigener Datenbank, in Sekunden aus einer Vorlage kopiert."
+     }
+    ],
+    [
+     {
+      "text": "Sprungmarken:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " „Montag 7:30 – Krankmeldungen da, Vertretung steht“ oder „Dienstag 10:10 – Räumungsübung läuft“."
+     }
+    ],
+    [
+     {
+      "text": "Anhalten, Zeitlupe, Zeitraffer:",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " üben im eigenen Tempo; die Woche läuft auf Wunsch von selbst weiter."
+     }
+    ],
+    [
+     {
+      "text": "Nur erfundene Daten,",
+      "fett": true,
+      "gelb": false
+     },
+     {
+      "text": " nichts verlässt das System."
+     }
+    ]
+   ],
+   "gewinn": {
+    "marke": "Für das Kollegium",
+    "satz": "Fortbildung am echten Ablauf – ohne Angst, etwas kaputtzumachen."
+   },
+   "bild": "bilder/f-spielzeit.jpg",
+   "bildrahmen": true,
+   "bildalt": "Seite Spielzeit einer Schulungsinstanz mit Sprungmarken",
+   "fuss": "SchulPerfekt · für die Schulleitung · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "weiter",
+   "hintergrund": "dunkel",
+   "notiz": "Abschluss und Einladung. Die eckigen Klammern vor dem Vortrag füllen: Termin, Zeitraum, Kontaktdaten.",
+   "eyebrow": "Nächste Schritte",
+   "aussage": [
+    {
+     "text": "Sehen Sie es sich an, "
+    },
+    {
+     "text": "mit Ihren eigenen Abläufen.",
+     "fett": false,
+     "gelb": true
+    }
+   ],
+   "karten": [
+    {
+     "marke": "1 · Vorführung",
+     "zahl": null,
+     "titel": null,
+     "text": "am Testsystem, [Termin]"
+    },
+    {
+     "marke": "2 · Ihre Abläufe",
+     "zahl": null,
+     "titel": null,
+     "text": "Was läuft bei Ihnen anders? Wir passen an."
+    },
+    {
+     "marke": "3 · Erprobung",
+     "zahl": null,
+     "titel": null,
+     "text": "eine Woche mit dem Kollegium, [Zeitraum]"
+    }
+   ],
+   "logo": "bilder/logo-hell.png",
+   "fuss": "Kontakt: Klaus · [E-Mail]"
+  }
+ ]
+}

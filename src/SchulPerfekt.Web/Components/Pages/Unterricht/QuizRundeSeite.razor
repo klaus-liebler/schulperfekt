@@ -1,0 +1,190 @@
+@page "/quiz/runde/{Id:guid}"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Leistung
+@using SchulPerfekt.Application.Podium
+@using SchulPerfekt.Domain.Podium
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Auswertung der Runde – SchulPerfekt</PageTitle>
+@if (a is null)
+{
+    <h1>Auswertung der Runde</h1>
+    <p class="sc-leise">Wird geladen …</p>
+}
+else
+{
+    <h1>Auswertung: @a.Titel</h1>
+    <p class="sc-unter">@Schulzeit.Lokal(a.Runde.Beginn).ToString("dddd, dd.MM.yyyy HH:mm") · @(a.Lerngruppe ?? "ohne Lerngruppe") · @a.Runde.Teilnahmeart.Anzeigetext()
+        @(a.Runde.Ende is null ? " · läuft noch" : "")</p>
+
+    @if (a.Fragen.Count > 0)
+    {
+        <section class="sc-karte">
+            <h2>Je Frage (anonym)</h2>
+            <table class="sc-tabelle">
+                <thead><tr><th>Frage</th><th>Antworten</th><th>richtig</th><th>Verteilung</th></tr></thead>
+                <tbody>
+                    @foreach (var f in a.Fragen)
+                    {
+                        <tr>
+                            <td>@f.Text</td><td>@f.Antworten</td>
+                            <td>@(f.Antworten == 0 ? "–" : $"{100 * f.Richtig / f.Antworten} %")</td>
+                            <td>@switch (f.Art)
+                                {
+                                    case Quizfragenart.Schaetzfrage:
+                                        <span class="sc-pille gut">richtig: @f.Wert@(f.Toleranz is > 0 ? $" ± {f.Toleranz}" : "") @f.Einheit</span>
+                                        @if (f.Median is { } m) { <span class="sc-pille">Median der Schätzungen: @m.ToString("0.##") @f.Einheit</span> }
+                                        break;
+                                    case Quizfragenart.Reihenfolge:
+                                        @for (var i = 0; i < f.Verteilung.Count; i++)
+                                        {
+                                            var v = f.Verteilung[i];
+                                            <span class="sc-pille" title="an die richtige Stelle gelegt">@(i + 1). @v.Option: @v.Anzahl</span>
+                                        }
+                                        break;
+                                    default:
+                                        @foreach (var v in f.Verteilung) { <span class="sc-pille @(v.Richtig ? "gut" : "")">@v.Option: @v.Anzahl</span> }
+                                        break;
+                                }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+
+    @if (a.Kinder.Count > 0)
+    {
+        <section class="sc-karte">
+            <h2>Je Kind</h2>
+            <p class="sc-leise">Notenvorschlag aus dem Anteil richtiger Antworten (Prozentskala ⚑ prüfen). Der Vorschlag entscheidet nichts – bitte prüfen und bei Bedarf ändern.
+                Wer nicht teilgenommen hat (abwesend, ohne Gerät), bekommt keine Note.</p>
+            <table class="sc-tabelle">
+                <thead><tr><th>Kind</th><th>richtig</th><th>Punkte</th><th>Note</th></tr></thead>
+                <tbody>
+                    @foreach (var k in a.Kinder)
+                    {
+                        <tr>
+                            <td>@k.Name</td>
+                            <td>@(k.Teilgenommen ? $"{k.Richtig} von {k.Fragen}" : "nicht teilgenommen")</td>
+                            <td>@(k.Teilgenommen ? k.Punkte.ToString() : "")</td>
+                            <td>
+                                @if (k.Teilgenommen && a.Runde.LeistungsnachweisId is null)
+                                {
+                                    <select @bind="noten[k.PersonId]" aria-label="Note für @k.Name">
+                                        @foreach (var n in Notenwahl)
+                                        {
+                                            <option value="@n.Wert">@n.Text</option>
+                                        }
+                                    </select>
+                                }
+                                else if (k.Teilgenommen) { @k.Note }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (a.Runde.LeistungsnachweisId is not null)
+            {
+                <p><span class="sc-pille gut">im Notenbuch</span> <a href="leistung">Zum Notenbuch</a></p>
+            }
+            else if (a.Runde.Ende is not null)
+            {
+                <div class="sc-zeile">
+                    <label>Fach
+                        <select @bind="fach" aria-label="Fach">
+                            @foreach (var f in faecher) { <option value="@f.Id">@f.Name</option> }
+                        </select>
+                    </label>
+                    <RadzenTextBox @bind-Value="titel" Placeholder="Titel im Notenbuch" aria-label="Titel im Notenbuch" />
+                    <RadzenButton Text="Als Lernzielkontrolle ins Notenbuch" Click="Uebernehmen" />
+                </div>
+            }
+        </section>
+    }
+
+    @foreach (var b in a.Blitzfragen)
+    {
+        <section class="sc-karte">
+            <h2>⚡ @b.Text</h2>
+            <p class="sc-leise">@b.Antworten.Count anonyme Antworten</p>
+            @switch (b.Art)
+            {
+                case Blitzfrageart.Auswahl:
+                    @for (var i = 0; i < b.Optionen.Count; i++)
+                    {
+                        var idx = i;
+                        <span class="sc-pille">@b.Optionen[idx]: @b.Antworten.Count(x => x.Wahl.Contains(idx))</span>
+                    }
+                    break;
+                case Blitzfrageart.Zahl:
+                    var werte = b.Antworten.Where(x => x.Zahl is not null).Select(x => x.Zahl!.Value).ToList();
+                    @if (werte.Count > 0) { <p>Mittelwert @werte.Average().ToString("0.##") @b.Einheit · kleinster @werte.Min() · größter @werte.Max()</p> }
+                    break;
+                default:
+                    <p>@string.Join(" · ", b.Antworten.Where(x => !string.IsNullOrWhiteSpace(x.Text)).GroupBy(x => x.Text!.Trim().ToLowerInvariant()).OrderByDescending(g => g.Count()).Select(g => $"{g.First().Text} ({g.Count()})"))</p>
+                    break;
+            }
+        </section>
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private sealed record Notenoption(string Wert, string Text);
+
+    private static readonly IReadOnlyList<Notenoption> Notenwahl =
+    [
+        new("", "keine"), .. Enumerable.Range(1, 6).SelectMany(n => n == 6 ? [new Notenoption("6/0", "6")] :
+            new[] { new Notenoption($"{n}/1", $"{n}+"), new Notenoption($"{n}/0", $"{n}"), new Notenoption($"{n}/-1", $"{n}−") }),
+    ];
+
+    private Rundenauswertung? a;
+    private readonly Dictionary<Guid, string> noten = [];
+    private IReadOnlyList<(Guid Id, string Kuerzel, string Name)> faecher = [];
+    private string fach = "", titel = "";
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        a = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().AuswertungAsync(Id));
+        if (a is null)
+        {
+            return;
+        }
+
+        foreach (var k in a.Kinder.Where(k => k.Teilgenommen))
+        {
+            noten[k.PersonId] = k.Note is { } n ? $"{n}/{k.Tendenz}" : "";
+        }
+
+        if (a.Runde.LerngruppeId is { } lg && a.Kinder.Count > 0)
+        {
+            faecher = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LeistungDienst>().FaecherAsync(lg, DateOnly.FromDateTime(Schulzeit.Lokal(a.Runde.Beginn)))) ?? [];
+            fach = faecher.FirstOrDefault().Id.ToString();
+        }
+
+        titel = $"Quiz: {a.Titel}";
+    }
+
+    private async Task Uebernehmen()
+    {
+        if (!Guid.TryParse(fach, out var f))
+        {
+            return;
+        }
+
+        var angaben = noten.Where(n => n.Value != "").Select(n =>
+        {
+            var t = n.Value.Split('/');
+            return new Notenangabe(n.Key, int.Parse(t[0]), int.Parse(t[1]));
+        }).ToList();
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<QuizDienst>().UebernehmenAsync(Id, f, titel, angaben)) is not null)
+        {
+            Arbeit.Erfolg("Ins Notenbuch übernommen");
+            await Laden();
+        }
+    }
+}

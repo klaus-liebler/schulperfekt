@@ -1,0 +1,95 @@
+@page "/ausleihe"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Organisation
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Organisation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Ausleihe – SchulPerfekt</PageTitle>
+<h1>Ausleihe</h1>
+<p class="sc-unter">Schulbücher und Medien per Code (QR-/Barcode-Scanner tippt den Code ein). Schulbücher bis Schuljahresende, sonst Leihfrist; Überfälliges wird
+    wöchentlich als Mahnung an die Klassenleitung gegeben.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <RadzenTextBox @bind-Value="code" Placeholder="Code scannen, z. B. M000001" aria-label="Code" />
+        <div style="min-width:280px"><Personenauswahl @bind-Value="person" Platzhalter="Name eintippen …" /></div>
+    </div>
+    <div class="sc-zeile">
+        <BegruendeterButton Text="Ausleihen" Icon="login" Click="Ausleihen" Freigabe="@(person is null ? Freigabe.Nein("PERSON_FEHLT", "Bitte zuerst die Person wählen.") : null)" />
+        <RadzenTextBox @bind-Value="zustand" Placeholder="Zustand bei Rückgabe (optional)" aria-label="Zustand" />
+        <RadzenButton Text="Rückgabe" Icon="logout" Variant="Variant.Outlined" Click="Zurueck" />
+    </div>
+</section>
+
+<section class="sc-karte">
+    <h2>Ausgeliehen</h2>
+    <table class="sc-tabelle">
+        <thead><tr><th>Code</th><th>Titel</th><th>bei</th><th>Frist</th></tr></thead>
+        @foreach (var z in offen)
+        {
+            <tr><td>@z.Code</td><td>@z.Titel</td><td>@z.Person</td><td><span class="sc-pille @(z.Ueberfaellig ? "krit" : "")">@z.Frist.ToString("dd.MM.yyyy")</span></td></tr>
+        }
+    </table>
+</section>
+
+<section class="sc-karte">
+    <h2>Titel aufnehmen</h2>
+    <div class="sc-zeile">
+        <RadzenTextBox @bind-Value="titel" Placeholder="Titel" aria-label="Titel" />
+        <RadzenDropDown TValue="Medienart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+        <label for="frist">Leihfrist (Tage)</label><RadzenNumeric TValue="int" @bind-Value="leihfrist" Name="frist" Min="1" Style="width:80px" />
+        <label for="anzahl">Exemplare</label><RadzenNumeric TValue="int" @bind-Value="anzahl" Name="anzahl" Min="1" Max="500" Style="width:80px" />
+        <RadzenButton Text="Aufnehmen" Click="Aufnehmen" />
+    </div>
+    @if (codes.Count > 0) { <p class="sc-leise">Codes für die Etiketten: @string.Join(", ", codes)</p> }
+</section>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Medienart>> Arten = Anzeige.Liste<Medienart>();
+    private string code = "", zustand = "", titel = "";
+    private Medienart art = Medienart.Schulbuch;
+    private int leihfrist = 21, anzahl = 1;
+    private Personenkurz? person;
+    private IReadOnlyList<Ausleihzeile> offen = [];
+    private IReadOnlyList<string> codes = [];
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden() => offen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AusleiheDienst>().OffenAsync()) ?? [];
+
+
+    private async Task Ausleihen()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (DateOnly?)await sp.GetRequiredService<AusleiheDienst>().AusleihenAsync(code, person!.Id)) is { } frist)
+        {
+            folge = NaechsteSchritte.Mit($"{code} an {person!.Anzeigename} bis {frist:dd.MM.yyyy}.");
+            code = "";
+        }
+
+        await Laden();
+    }
+
+    private async Task Zurueck()
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AusleiheDienst>().ZurueckAsync(code, zustand)) is { } text)
+        {
+            folge = NaechsteSchritte.Mit(text);
+            code = zustand = "";
+        }
+
+        await Laden();
+    }
+
+    private async Task Aufnehmen()
+    {
+        var id = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<AusleiheDienst>().TitelAsync(titel, art, null, leihfrist, anzahl));
+        if (id is { } t)
+        {
+            codes = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AusleiheDienst>().CodesAsync(t)) ?? [];
+            titel = "";
+        }
+    }
+}

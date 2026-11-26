@@ -1,0 +1,44 @@
+@*
+    Fuß jedes Bearbeitungsdialogs (FA-3229): OK rechts (Hauptschritt), Abbrechen daneben. Ist OK noch nicht möglich, nennt die Schaltfläche
+    den Grund („Bitte eine Person wählen.“).
+*@
+@inject DialogService Dialoge
+
+<div class="sc-dialogfuss">
+    <button type="button" class="sc-knopf leicht" @onclick="() => Dialoge.Close(null)">Abbrechen</button>
+    @if (Grund is { Length: > 0 })
+    {
+        <span class="sc-warum" tabindex="0" data-warum="@Grund"><button type="button" class="sc-knopf" disabled tabindex="-1">@OkText</button></span>
+    }
+    else
+    {
+        <button type="button" class="sc-knopf @(Gefaehrlich ? "gefahr" : "")" disabled="@laeuft" @onclick="OkAsync">@OkText</button>
+    }
+</div>
+
+@code {
+    [Parameter] public string OkText { get; set; } = "OK";
+    /// <summary>Warum OK noch nicht geht; null/leer = OK möglich.</summary>
+    [Parameter] public string? Grund { get; set; }
+    [Parameter] public bool Gefaehrlich { get; set; }
+    /// <summary>Wird bei OK ausgeführt; liefert sie true, schließt der Dialog mit Ergebnis true.</summary>
+    [Parameter] public Func<Task<bool>>? Ok { get; set; }
+
+    private bool laeuft;
+
+    private async Task OkAsync()
+    {
+        laeuft = true;
+        try
+        {
+            if (Ok is null || await Ok())
+            {
+                Dialoge.Close(true);
+            }
+        }
+        finally
+        {
+            laeuft = false;
+        }
+    }
+}

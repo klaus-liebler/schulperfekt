@@ -1,0 +1,172 @@
+@page "/planung"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Wuensche
+@using SchulPerfekt.Application.Ki
+@using SchulPerfekt.Domain.Planung
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Planung und Wünsche – SchulPerfekt</PageTitle>
+<h1>Planung und Wünsche</h1>
+<p class="sc-unter">Wünsche in eigenen Worten; die KI übersetzt sie nur in Bausteine des Katalogs (F4), entschieden wird deterministisch. Ohne KI geht alles über das Formular (FA-413). Wünsche sind weich, harte Regeln nur mit Schulleitung (FK-05 R3).</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Mein Wunsch</h2>
+        <RadzenTextArea @bind-Value="wunsch" Rows="3" Style="width:100%" Placeholder="z. B. Dienstags erst ab der 3. Stunde. Ungern Sport vertreten. Höchstens 2 Vertretungen pro Woche." />
+        <RadzenButton Text="Von der KI übersetzen lassen" Icon="auto_awesome" Click="Uebersetzen" />
+        @if (ki is { } e)
+        {
+            @if (e.Fallbackgrund is { } fb)
+            {
+                <p class="sc-hinweis">@fb</p>
+            }
+            @foreach (var h in e.Hinweise)
+            {
+                <p class="sc-info">@h</p>
+            }
+            @foreach (var n in e.NichtAbbildbar)
+            {
+                <p class="sc-hinweis">Nicht abbildbar: „@n.Text“ – @n.Grund</p>
+            }
+        }
+        <Anlegen Objekt="Wunsch" Titel="Wunsch ohne KI hinzufügen" Ok="Formular" Hinweis="Ein fester Baustein mit Parametern; die Planung nimmt ihn an oder lehnt ihn begründet ab.">
+            <div class="sc-zeile">
+            <RadzenDropDown @bind-Value="baustein" Data="@(new[] { "NichtVerfuegbar", "UngernFach", "HoechstensJeTag", "HoechstensJeWoche", "KeineFreistundeErzeugen" })" Style="width:200px" />
+            @if (baustein == "NichtVerfuegbar")
+            {
+                <RadzenTextBox @bind-Value="tage" Placeholder="Tage (Mo,Di)" Style="width:110px" /><RadzenNumeric @bind-Value="von" Min="1" Max="6" Style="width:70px" aria-label="ab Stunde" /><RadzenNumeric @bind-Value="bis" Min="1" Max="6" Style="width:70px" aria-label="bis Stunde" />
+            }
+            else if (baustein == "UngernFach")
+            {
+                <RadzenTextBox @bind-Value="fach" Placeholder="Fach (SP)" Style="width:90px" />
+            }
+            else if (baustein.StartsWith("Hoechstens"))
+            {
+                <RadzenNumeric @bind-Value="anzahl" Min="0" Max="10" Style="width:70px" aria-label="Anzahl" />
+            }
+            <RadzenDropDown @bind-Value="gewicht" Data="@(Anzeige.Liste(Enum.GetValues<Gewichtsstufe>()))" TextProperty="Text" ValueProperty="Wert" Style="width:120px" />
+            </div>
+        </Anlegen>
+    </section>
+    <section class="sc-karte">
+        <h2>Meine Regeln</h2>
+        <Regelliste Regeln="@eigene.Where(r => r.PersonId == ich).ToList()" Eigene="true" Bestaetigen="Bestaetigen" />
+    </section>
+</div>
+@if (planend)
+{
+    <section class="sc-karte">
+        <h2>Schulregel für den Stundenplan</h2>
+        <p class="sc-leise">Raum- und pädagogische Regeln aus dem Stundenplankonzept (Schulleitung). „Fach“ darf ein Fachkürzel, mehrere Kürzel (D, M) oder eine Fächergruppe sein.</p>
+        <Anlegen Objekt="Schulregel" Ok="Schulregel" Breite="720px" Grund="@(string.IsNullOrWhiteSpace(regelBaustein) ? "Bitte einen Baustein wählen." : null)">
+            <div class="sc-zeile">
+            <RadzenDropDown @bind-Value="regelBaustein" Data="@SchulregelBausteine" TextProperty="Bedeutung" ValueProperty="Name" Style="width:360px" aria-label="Baustein" />
+            <RadzenTextBox @bind-Value="regelFach" Placeholder="Fach oder Gruppe" Style="width:140px" aria-label="Fach oder Fächergruppe" />
+            @if (Hat("merkmal")) { <RadzenTextBox @bind-Value="regelMerkmal" Placeholder="Merkmal" Style="width:120px" aria-label="Raummerkmal" /> }
+            @if (Hat("anzahl")) { <RadzenTextBox @bind-Value="regelAnzahl" Placeholder="Anzahl oder alle" Style="width:110px" aria-label="Anzahl" /> }
+            @if (Hat("stunde")) { <RadzenTextBox @bind-Value="regelStunde" Placeholder="letzte Stunde" Style="width:100px" aria-label="letzte erlaubte Stunde" /> }
+            @if (Hat("stunden")) { <RadzenTextBox @bind-Value="regelStunden" Placeholder="Stunden, z. B. 1" Style="width:110px" aria-label="Stunden" /> }
+            <RadzenTextBox @bind-Value="regelJahrgaenge" Placeholder="Jahrgänge (leer = alle)" Style="width:150px" aria-label="Jahrgänge" />
+            <RadzenDropDown @bind-Value="regelHaerte" Data="@(new[] { Haerte.Weich, Haerte.Hart })" Style="width:100px" aria-label="Härte" />
+            <RadzenDropDown @bind-Value="gewicht" Data="@(Anzeige.Liste(Enum.GetValues<Gewichtsstufe>()))" TextProperty="Text" ValueProperty="Wert" Style="width:120px" aria-label="Gewicht" />
+            </div>
+        </Anlegen>
+    </section>
+}
+@if (alle.Count > 0 && planend)
+{
+    <section class="sc-karte">
+        <h2>Alle Regeln (Planung)</h2>
+        <Regelliste Regeln="alle" Entscheiden="Entscheiden" />
+        @foreach (var (p, h) in hinweise)
+        {
+            <p class="sc-leise">Hinweis von @p: @h</p>
+        }
+    </section>
+}
+
+@code {
+    private static readonly IReadOnlyList<SchulPerfekt.Planung.Baustein> SchulregelBausteine =
+        SchulPerfekt.Planung.Bausteinkatalog.Alle.Where(b => SchulPerfekt.Planung.Stundenplanregeln.Schulregeln.Contains(b.Name)).ToList();
+
+    private string regelBaustein = "RaumMerkmal", regelFach = "SP", regelMerkmal = "Sporthalle", regelAnzahl = "alle", regelStunde = "4", regelStunden = "1", regelJahrgaenge = "";
+    private Haerte regelHaerte = Haerte.Hart;
+
+    private bool Hat(string parameter) => SchulPerfekt.Planung.Bausteinkatalog.Finden(regelBaustein)?.ParameterNamen.Contains(parameter) == true;
+
+    private async Task<bool> Schulregel()
+    {
+        var werte = new Dictionary<string, string> { ["fach"] = regelFach, ["merkmal"] = regelMerkmal, ["anzahl"] = regelAnzahl, ["stunde"] = regelStunde,
+            ["stunden"] = regelStunden, ["jahrgaenge"] = regelJahrgaenge };
+        var p = werte.Where(w => Hat(w.Key) && !string.IsNullOrWhiteSpace(w.Value)).ToDictionary(w => w.Key, w => w.Value.Trim());
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<WunschDienst>().FormularAsync(regelBaustein, p, regelHaerte, gewicht)) is not null;
+        if (ok)
+        {
+            Arbeit.Erfolg("Schulregel angelegt – sie gilt im nächsten Planerlauf.");
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private string wunsch = "", baustein = "NichtVerfuegbar", tage = "Di", fach = "SP";
+    private int von = 1, bis = 2, anzahl = 2;
+    private Gewichtsstufe gewicht = Gewichtsstufe.Mittel;
+    private KiErgebnis? ki;
+    private IReadOnlyList<Regelzeile> eigene = [], alle = [];
+    private IReadOnlyList<(string Person, string Hinweis)> hinweise = [];
+    private bool planend;
+    private Guid ich;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ich = SchulPerfekt.Web.Sicherheit.Anspruch.Wert(await Arbeit.NutzerAsync(), SchulPerfekt.Web.Sicherheit.Anspruch.PersonId) ?? Guid.Empty;
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        (eigene, alle, hinweise, planend) = await Arbeit.MitAsync(async sp =>
+        {
+            var d = sp.GetRequiredService<WunschDienst>();
+            var p = await sp.GetRequiredService<SchulPerfekt.Application.Rechte.Rechtepruefer>().HatRolleAsync(SchulPerfekt.Domain.Identitaet.Rolle.Vertretungsplanung,
+                SchulPerfekt.Domain.Identitaet.Rolle.Schulleitung, SchulPerfekt.Domain.Identitaet.Rolle.Stundenplanung);
+            return (await d.RegelnAsync(false), p ? await d.RegelnAsync(true) : [], await d.HinweiseAsync(), p);
+        });
+    }
+
+    private async Task Uebersetzen()
+    {
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WunschDienst>().UebersetzenAsync(wunsch));
+        ki = e.Ergebnis;
+        await Laden();
+    }
+
+    private async Task<bool> Formular()
+    {
+        var p = new Dictionary<string, string> { ["person"] = ich.ToString() };
+        switch (baustein)
+        {
+            case "NichtVerfuegbar": p["tage"] = tage; p["von"] = von.ToString(); p["bis"] = bis.ToString(); break;
+            case "UngernFach": p["fach"] = fach; break;
+            case "HoechstensJeTag" or "HoechstensJeWoche": p["anzahl"] = anzahl.ToString(); break;
+        }
+
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<WunschDienst>().FormularAsync(baustein, p, Haerte.Weich, gewicht)) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task Bestaetigen((Guid Regel, bool Ja) e)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WunschDienst>().BestaetigenAsync(e.Regel, e.Ja, null); return true; });
+        await Laden();
+    }
+
+    private async Task Entscheiden((Guid Regel, Regelstatus Status, string? Grund) e)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WunschDienst>().EntscheidenAsync(e.Regel, e.Status, null, e.Grund));
+        await Laden();
+    }
+}

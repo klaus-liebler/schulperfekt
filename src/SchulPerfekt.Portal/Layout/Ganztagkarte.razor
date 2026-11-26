@@ -1,0 +1,66 @@
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+@* Offener Ganztag (FA-510) für Eltern: wie das Kind heute nach Hause kommt; Ausnahme für heute melden *@
+@foreach (var g in kinder)
+{
+    <div class="karte">
+        <b>Ganztag heute: @g.Kind</b>
+        <span class="leise">@g.Heimweg</span>
+        @if (offen == g.KindId)
+        {
+            <div class="zeile">
+                <button class="knopf" @onclick="@(() => Senden(g, "GehtAllein"))">geht heute allein</button>
+                <button class="knopf" @onclick="@(() => Senden(g, "Fehlt"))">fehlt heute</button>
+            </div>
+            <div class="zeile">
+                <label>andere Zeit <input type="time" @bind="uhrzeit" /></label>
+                <button class="knopf" @onclick="@(() => Senden(g, "AndereAbholzeit"))">melden</button>
+            </div>
+            <div class="zeile">
+                <label>abgeholt von <input @bind="abholer" placeholder="Name" /></label>
+                <button class="knopf" @onclick="@(() => Senden(g, "AndererAbholer"))">melden</button>
+            </div>
+        }
+        else
+        {
+            <button class="knopf" @onclick="@(() => offen = g.KindId)">Heute anders</button>
+        }
+        @if (meldung is not null && offen == g.KindId) { <span class="hinweis">@meldung</span> }
+    </div>
+}
+
+@code {
+    private List<Ganztagheute> kinder = [];
+    private Guid? offen;
+    private TimeOnly? uhrzeit;
+    private string abholer = "";
+    private string? meldung;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            kinder = await Api.HolenAsync<List<Ganztagheute>>("ganztag");
+        }
+        catch (Exception e) when (e is HttpRequestException or Ablehnung)
+        {
+            kinder = [];
+        }
+    }
+
+    private async Task Senden(Ganztagheute g, string art)
+    {
+        try
+        {
+            var folge = await Api.SendenAsync<Folge>("ganztag/ausnahme", new Ganztagsausnahmeanfrage(g.KindId, Uhr.HeuteDatum, art, uhrzeit,
+                abholer.Length > 0 ? abholer : null));
+            meldung = folge.Meldung;
+            kinder = await Api.HolenAsync<List<Ganztagheute>>("ganztag");
+        }
+        catch (Ablehnung a)
+        {
+            meldung = a.Fehler.Text;
+        }
+    }
+}

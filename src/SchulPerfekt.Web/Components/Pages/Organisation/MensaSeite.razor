@@ -1,0 +1,130 @@
+@page "/mensa"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Campus
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Campus
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Mensa – SchulPerfekt</PageTitle>
+<h1>Mensa</h1>
+<p class="sc-unter">Speiseplan mit Allergenkennzeichnung, Bestellungen der Eltern (bis @MensaDienst.Bestellschluss.ToString("HH:mm") Uhr am Tag ⚑), Ausgabe per Ausweis,
+    Mensakonten. Bei einer Krankmeldung werden bestellte Essen automatisch abbestellt und gutgeschrieben (Modul 25).</p>
+
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Ausgabe</h2>
+        <div class="sc-zeile">
+            <input class="rz-textbox" @bind="kennung" @onkeydown="@(async k => { if (k.Key == "Enter") await Ausgeben(); })" placeholder="Ausweis scannen …" aria-label="Ausweiskennung" style="flex:1" />
+            <button type="button" class="sc-knopf" @onclick="Ausgeben">Ausgeben</button>
+        </div>
+        @if (ausgabe is { } a)
+        {
+            <p class="@(a.Ok ? "sc-info" : "sc-hinweis")"><b>@(a.Name ?? "–")</b> @a.Gericht – @a.Text</p>
+        }
+    </section>
+    <section class="sc-karte">
+        <h2>Mensakonto</h2>
+        <Personenauswahl Value="kind" ValueChanged="KindWaehlen" Suche="@((sp, t) => sp.GetRequiredService<CampusDienst>().PersonenSuchenAsync(t))" Platzhalter="Kind suchen …" />
+        @if (konto is { } k)
+        {
+            <p>Guthaben <b>@k.Guthaben.ToString("C", Kultur)</b>, bestellt: @k.Essen.Count(e => e.BestellungId is not null && !e.Abbestellt)</p>
+            <table class="sc-tabelle">
+                @foreach (var b in k.Buchungen ?? [])
+                {
+                    <tr class="@(b.Storniert ? "sc-leise" : "")"><td>@Schulzeit.Lokal(b.Zeitpunkt).ToString("dd.MM. HH:mm")</td><td>@b.Text</td><td>@b.Betrag.ToString("+0.00;-0.00")</td>
+                        <td>@if (b.Aufladung && !b.Storniert)
+                            {
+                                <Zurueckziehen Text="Stornieren" Titel="Aufladung stornieren?" Was="@($"Aufladung über {b.Betrag:0.00} €")"
+                                               Aktion="@(async g => { var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MensaDienst>().AufladungStornierenAsync(b.Id, g); return true; }); await KindWaehlen(kind); return ok; })" />
+                            }
+                            else if (b.Storniert) { <span>storniert</span> }</td></tr>
+                }
+            </table>
+            <Anlegen Objekt="Aufladung" OkText="Aufladen" Ok="Aufladen" Geoeffnet="@(() => { betrag = 20; text = "Bareinzahlung"; })"
+                     Grund="@(betrag <= 0 ? "Bitte einen Betrag angeben." : null)" Hinweis="@($"Mensakonto von {k.Vorname}")">
+                <div class="sc-zeile"><RadzenNumeric TValue="decimal" @bind-Value="betrag" Min="0" Max="500" Format="0.00" Style="width:120px" /><span>Euro</span></div>
+                <input class="rz-textbox" @bind="text" @bind:event="oninput" aria-label="Buchungstext" />
+            </Anlegen>
+        }
+    </section>
+</div>
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <h2>Speiseplan</h2>
+        <Anlegen Objekt="Gericht" Ok="EssenAnlegen" Breite="640px" Geoeffnet="@(() => { gericht = ""; vegetarisch = false; allergene = []; preis = 3.80m; tag = Spieluhr.Heute.AddDays(1); })"
+                 Grund="@(string.IsNullOrWhiteSpace(gericht) ? "Bitte das Gericht angeben." : null)">
+            <div class="sc-zeile"><label>Tag</label><RadzenDatePicker TValue="DateTime" @bind-Value="tag" DateFormat="ddd dd.MM.yyyy" /></div>
+            <input class="rz-textbox" @bind="gericht" @bind:event="oninput" placeholder="Gericht, z. B. Gemüselasagne mit Salat" aria-label="Gericht" />
+            <label><input type="checkbox" @bind="vegetarisch" /> vegetarisch</label>
+            <RadzenCheckBoxList TValue="Allergene" @bind-Value="allergene" Data="@AlleAllergene" TextProperty="Text" ValueProperty="Wert" Orientation="Orientation.Horizontal" />
+            <div class="sc-zeile"><label>Preis</label><RadzenNumeric TValue="decimal" @bind-Value="preis" Min="0" Max="20" Format="0.00" Style="width:110px" /><span>Euro</span></div>
+        </Anlegen>
+    </div>
+    <table class="sc-tabelle">
+        <thead><tr><th>Tag</th><th>Gericht</th><th>Allergene</th><th>Preis</th><th>bestellt</th><th>abbestellt</th><th>ausgegeben</th></tr></thead>
+        @foreach (var e in plan)
+        {
+            <tr class="@(e.Tag == Spieluhr.HeuteDatum ? "sc-heute" : "")"><td>@e.Tag.ToString("ddd dd.MM.")</td><td>@e.Gericht @if (e.Vegetarisch) { <span class="sc-pille">vegetarisch</span> }</td>
+                <td class="sc-leise">@Text(e.Allergene)</td><td>@e.Preis.ToString("0.00")</td><td>@e.Bestellt</td><td>@e.Abbestellt</td><td>@e.Ausgegeben</td></tr>
+        }
+    </table>
+</section>
+
+@code {
+    private sealed record Wahl(Allergene Wert, string Text);
+
+    private static readonly System.Globalization.CultureInfo Kultur = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+    private static readonly List<Wahl> AlleAllergene = Enum.GetValues<Allergene>().Where(a => a != Allergene.Keine).Select(a => new Wahl(a, a.Anzeigetext())).ToList();
+
+    private IReadOnlyList<Speiseplanzeile> plan = [];
+    private string kennung = "", gericht = "", text = "";
+    private Ausgabeergebnis? ausgabe;
+    private Personenkurz? kind;
+    private Mensakind? konto;
+    private bool vegetarisch;
+    private IEnumerable<Allergene> allergene = [];
+    private decimal preis = 3.80m, betrag = 20;
+    private DateTime tag;
+
+    public static string Text(Allergene a) => a == Allergene.Keine ? "–" : string.Join(", ", Enum.GetValues<Allergene>().Where(x => x != Allergene.Keine && a.HasFlag(x)).Select(x => x.Anzeigetext()));
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private async Task Laden() => plan = await Arbeit.VersuchenAsync(sp =>
+        sp.GetRequiredService<MensaDienst>().SpeiseplanAsync(Spieluhr.HeuteDatum.AddDays(-2), Spieluhr.HeuteDatum.AddDays(12))) ?? [];
+
+    private async Task Ausgeben()
+    {
+        if (string.IsNullOrWhiteSpace(kennung))
+        {
+            return;
+        }
+
+        ausgabe = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MensaDienst>().AusgebenAsync(kennung));
+        kennung = "";
+        await Laden();
+    }
+
+    private async Task KindWaehlen(Personenkurz? p)
+    {
+        kind = p;
+        konto = p is null ? null : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<MensaDienst>().KindAsync(p.Id));
+    }
+
+    private async Task<bool> Aufladen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<MensaDienst>().AufladenAsync(kind!.Id, betrag, text); return true; });
+        await KindWaehlen(kind);
+        return ok;
+    }
+
+    private async Task<bool> EssenAnlegen()
+    {
+        var flags = allergene.Aggregate(Allergene.Keine, (x, y) => x | y);
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<MensaDienst>().EssenAsync(DateOnly.FromDateTime(tag), gericht, vegetarisch, flags, preis))
+            is not null;
+        await Laden();
+        return ok;
+    }
+}

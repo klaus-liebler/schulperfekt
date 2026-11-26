@@ -1,0 +1,404 @@
+@page "/quiz"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Podium
+@using SchulPerfekt.Domain.Podium
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject SchulPerfekt.Web.Podium.GameManager Spiele
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+@inject DialogService Dialoge
+
+<PageTitle>Quiz und Abstimmung – SchulPerfekt</PageTitle>
+<p class="sc-leise"><a href="unterrichts-apps">Unterrichts-Apps</a> ›</p>
+<h1>Quiz und Abstimmung</h1>
+<p class="sc-unter">Quiz auf der Leinwand, Antworten auf Tablets und Handys. <b>Mit Konto</b> nehmen alle Kinder der Lerngruppe mit ihrem SchulPerfekt-Konto teil –
+    die Tablets öffnen die Runde selbst, das Ergebnis lässt sich als Lernzielkontrolle ins Notenbuch übernehmen. <b>Mit Spitzname</b> treten alle per QR-Code oder PIN bei;
+    gespeichert wird nur anonym je Frage. Live-Fragen (⚡ auf der Leinwand) sind immer anonym.</p>
+
+<section class="sc-karte">
+    <h2>Runde starten</h2>
+    <div class="sc-zeile">
+        <label>Quiz
+            <select @bind="startQuiz" aria-label="Quiz für die Runde">
+                <option value="">– nur Live-Fragen –</option>
+                @foreach (var q in quizze)
+                {
+                    <option value="@q.Id">@q.Titel (@q.Fragen Fragen)</option>
+                }
+            </select>
+        </label>
+        <label>Lerngruppe
+            <select @bind="startGruppe" aria-label="Lerngruppe">
+                <option value="">– keine –</option>
+                @foreach (var g in gruppen)
+                {
+                    <option value="@g.Id">@g.Name</option>
+                }
+            </select>
+        </label>
+        <label><input type="radio" name="art" checked="@(art == Quizteilnahmeart.MitKonto)" @onchange="@(() => art = Quizteilnahmeart.MitKonto)" /> mit Konto (Pflichtteilnahme)</label>
+        <label><input type="radio" name="art" checked="@(art == Quizteilnahmeart.Pseudonym)" @onchange="@(() => art = Quizteilnahmeart.Pseudonym)" /> Spitzname per QR/PIN, anonym</label>
+        <RadzenButton Text="Leinwand öffnen" Icon="cast" Click="Starten" />
+    </div>
+    @if (startQuiz != "")
+    {
+        <details class="sc-quizauswahl" @ontoggle="FragenLaden">
+            <summary>Nur ausgewählte Fragen spielen @(auswahl.Count > 0 && auswahl.Count < startFragen.Count ? $"({auswahl.Count} von {startFragen.Count})" : "")</summary>
+            @if (startFragen.Count == 0)
+            {
+                <p class="sc-leise">Fragen werden geladen …</p>
+            }
+            else
+            {
+                <label><input type="checkbox" checked="@(auswahl.Count == startFragen.Count)" @onchange="@(e => auswahl = (bool)e.Value! ? Enumerable.Range(0, startFragen.Count).ToHashSet() : [])" /> alle</label>
+                @for (var i = 0; i < startFragen.Count; i++)
+                {
+                    var idx = i;
+                    <label><input type="checkbox" checked="@auswahl.Contains(idx)" @onchange="@(e => { if ((bool)e.Value!) auswahl.Add(idx); else auswahl.Remove(idx); })" /> @(idx + 1). @Kurz(startFragen[idx].Text)</label>
+                }
+            }
+        </details>
+    }
+    <p class="sc-leise">Die Leinwand öffnet sich in einem neuen Fenster – am Beamer im Vollbild (<kbd>F11</kbd>). Kinder ohne Gerät oder Abwesende fehlen einfach; die Leinwand zeigt, wer noch nicht dabei ist.
+        Mit der <b>Fernbedienung</b> (📱 auf der Leinwand oder unten bei „Gespielte Runden“) steuern Sie die Runde vom eigenen Handy: weiter, überspringen, Blitzfragen – mit Lösung und Notizen.</p>
+</section>
+
+<section class="sc-karte">
+    <h2>Meine Quizze</h2>
+    <table class="sc-tabelle">
+        <thead><tr><th>Titel</th><th>Fach</th><th>Fragen</th><th>Gespielt</th><th>Von</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var q in quizze)
+            {
+                <tr>
+                    <td><b>@q.Titel</b> @if (q.Geteilt) { <span class="sc-pille">im Kollegium geteilt</span> }</td>
+                    <td>@q.Fach</td><td>@q.Fragen</td><td>@q.Runden ×</td><td>@(q.Eigen ? "ich" : q.Besitzer)</td>
+                    <td>
+                        @if (q.Eigen && q.Runden == 0) { <RadzenButton Text="Bearbeiten" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Bearbeiten(q.Id))" /> }
+                        <RadzenButton Text="Kopieren" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Kopieren(q.Id))" />
+                        <a href="quiz/export/@q.Id" download>Export (Podium-JSON)</a>
+                        @if (q.Eigen && q.Runden == 0) { <RadzenButton Text="Löschen …" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" ButtonStyle="ButtonStyle.Danger" Click="@(() => Loeschen(q.Id, q.Titel))" /> }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="sc-zeile">
+        <RadzenButton Text="Neues Quiz" Icon="add" Variant="Variant.Outlined" Click="Neu" />
+        <label>Aus Podium importieren <InputFile accept=".json,application/json" OnChange="Importieren" aria-label="Podium-Export importieren" /></label>
+    </div>
+</section>
+
+@if (entwurf is not null)
+{
+    <section class="sc-karte">
+        <h2>@(entwurf.Id is null ? "Neues Quiz" : "Quiz bearbeiten")</h2>
+        <div class="sc-zeile">
+            <RadzenTextBox @bind-Value="titel" Placeholder="Titel" Style="flex:1" aria-label="Titel des Quiz" />
+            <label><input type="checkbox" @bind="geteilt" /> im Kollegium teilen</label>
+        </div>
+        @for (var i = 0; i < fragen.Count; i++)
+        {
+            var f = fragen[i];
+            var nr = i + 1;
+            <fieldset class="sc-quizfrage">
+                <legend>Frage @nr</legend>
+                <div class="sc-zeile">
+                    <label>Typ <select value="@f.Art" @onchange="@(e => ArtSetzen(f, Enum.Parse<Quizfragenart>((string)e.Value!)))" aria-label="Fragetyp @nr">
+                        <option value="@Quizfragenart.Auswahl">Auswahl</option>
+                        <option value="@Quizfragenart.Schaetzfrage">Schätzfrage</option>
+                        <option value="@Quizfragenart.Reihenfolge">Reihenfolge</option>
+                    </select></label>
+                    <label>Zeit <select @bind="f.Sekunden" aria-label="Antwortzeit @nr">@foreach (var z in new[] { 5, 10, 15, 20, 30, 45, 60, 90, 120 }) { <option value="@z">@z s</option> }</select></label>
+                    <label>Punkte <select @bind="f.Faktor" aria-label="Punkte @nr"><option value="0">ohne</option><option value="1">normal</option><option value="2">doppelt</option></select></label>
+                    <label class="sc-bildwahl" title="Bild in den Fragetext einfügen (PNG, JPEG, GIF, WebP bis 5 MB)">🖼 Bild <InputFile accept="image/png,image/jpeg,image/gif,image/webp" OnChange="@(e => BildEinfuegen(f, e))" aria-label="@($"Bild zu Frage {nr}")" /></label>
+                    <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => FrageEntfernen(f, nr))" aria-label="@($"Frage {nr} entfernen")" />
+                </div>
+                <textarea @bind="f.Text" rows="2" placeholder="Fragetext – Markdown: **fett**, *kursiv*, `Code`, $Formel$, Listen" style="width:100%" aria-label="Fragetext @nr"></textarea>
+                @switch (f.Art)
+                {
+                    case Quizfragenart.Schaetzfrage:
+                        <div class="sc-zeile">
+                            <label>Richtiger Wert <input type="number" step="any" @bind="f.Wert" aria-label="Richtiger Wert @nr" /></label>
+                            <label>Toleranz ± <input type="number" step="any" min="0" @bind="f.Toleranz" aria-label="Toleranz @nr" /></label>
+                            <label>Einheit <input type="text" maxlength="12" @bind="f.Einheit" style="width:6em" aria-label="Einheit @nr" /></label>
+                        </div>
+                        <p class="sc-leise">Richtig sind Schätzungen zwischen @((f.Wert ?? 0) - (f.Toleranz ?? 0)) und @((f.Wert ?? 0) + (f.Toleranz ?? 0)) @f.Einheit.</p>
+                        break;
+                    default:
+                        var reihenfolge = f.Art == Quizfragenart.Reihenfolge;
+                        @if (reihenfolge) { <p class="sc-leise">Elemente in der richtigen Reihenfolge eintragen – auf den Geräten erscheinen sie gemischt.</p> }
+                        @for (var k = 0; k < f.Optionen.Count; k++)
+                        {
+                            var o = f.Optionen[k];
+                            var buchstabe = reihenfolge ? $"{k + 1}." : ((char)('A' + k)).ToString();
+                            <div class="sc-zeile">
+                                @if (reihenfolge) { <span class="sc-pille">@buchstabe</span> }
+                                else { <label><input type="checkbox" @bind="o.Richtig" aria-label="Antwort @buchstabe richtig" /> richtig</label> }
+                                <input type="text" @bind="o.Text" placeholder="@(reihenfolge ? $"Element {buchstabe}" : $"Antwort {buchstabe}")" style="flex:1" aria-label="@(reihenfolge ? $"Element {buchstabe}" : $"Antwort {buchstabe}") zu Frage @nr" />
+                                @if (f.Optionen.Count > 2) { <RadzenButton Icon="close" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => f.Optionen.Remove(o))" aria-label="@($"{buchstabe} entfernen")" /> }
+                            </div>
+                        }
+                        @if (f.Optionen.Count < 6) { <RadzenButton Text="@(reihenfolge ? "Element ergänzen" : "Antwort ergänzen")" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => f.Optionen.Add(new()))" /> }
+                        break;
+                }
+                <details open="@(f.Erklaerung != "" || f.Notizen != "")">
+                    <summary>Erklärung zur Lösung und Notizen</summary>
+                    <label>Erklärung (erscheint mit der Lösung auf Leinwand und Geräten)
+                        <textarea @bind="f.Erklaerung" rows="2" maxlength="2000" style="width:100%" aria-label="Erklärung zu Frage @nr"></textarea></label>
+                    <label>Notizen für mich (nur auf der Fernbedienung)
+                        <textarea @bind="f.Notizen" rows="2" maxlength="2000" style="width:100%" aria-label="Notizen zu Frage @nr"></textarea></label>
+                </details>
+            </fieldset>
+        }
+        <div class="sc-zeile">
+            <RadzenButton Text="Frage ergänzen" Icon="add" Variant="Variant.Outlined" Click="@(() => fragen.Add(Fragefeld.Leer()))" />
+            <RadzenButton Text="Wahr/Falsch" Icon="add" Variant="Variant.Outlined" Click="@(() => fragen.Add(Fragefeld.WahrFalsch()))" />
+            <RadzenButton Text="Speichern" Click="Speichern" />
+            <RadzenButton Text="Abbrechen" Variant="Variant.Text" Click="@(() => entwurf = null)" />
+        </div>
+    </section>
+}
+
+<section class="sc-karte">
+    <h2>Gespielte Runden</h2>
+    @if (runden.Count == 0)
+    {
+        <p class="sc-leise">Noch keine Runde gespielt.</p>
+    }
+    else
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Wann</th><th>Quiz</th><th>Lerngruppe</th><th>Teilnahme</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var r in runden)
+                {
+                    <tr>
+                        <td>@Schulzeit.Lokal(r.Beginn).ToString("dd.MM. HH:mm")</td><td>@r.Titel</td><td>@r.Lerngruppe</td>
+                        <td>@r.Teilnahmeart.Anzeigetext()@(r.Teilnahmeart == Quizteilnahmeart.MitKonto ? $" · {r.Teilnehmende} Kinder" : "")
+                            @if (r.Uebernommen) { <span class="sc-pille gut">im Notenbuch</span> }</td>
+                        <td>@if (Spiele.Runde(r.Id) is { } laufend)
+                            {
+                                <a href="podium/#/host/@laufend.Pin/@laufend.HostKey" target="_blank">Leinwand</a>
+                                <text> · </text><a href="podium/#/remote/@laufend.Pin" target="_blank" title="Auf dem eigenen Handy öffnen (mit Anmeldung)">📱 Fernbedienung</a>
+                            }
+                            else { <a href="quiz/runde/@r.Id">Auswertung</a> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private sealed class Optionsfeld
+    {
+        public string Text { get; set; } = "";
+        public bool Richtig { get; set; }
+    }
+
+    private sealed class Fragefeld
+    {
+        public string Text { get; set; } = "";
+        public int Sekunden { get; set; } = 20;
+        public int Faktor { get; set; } = 1;
+        public Quizfragenart Art { get; set; }
+        public string Erklaerung { get; set; } = "";
+        public string Notizen { get; set; } = "";
+        public double? Wert { get; set; }
+        public double? Toleranz { get; set; }
+        public string Einheit { get; set; } = "";
+        public List<Optionsfeld> Optionen { get; set; } = [];
+
+        public static Fragefeld Leer() => new() { Optionen = [new(), new(), new(), new()] };
+
+        public static Fragefeld WahrFalsch() => new() { Sekunden = 15, Optionen = [new() { Text = "Wahr", Richtig = true }, new() { Text = "Falsch" }] };
+
+        public Fragenentwurf Entwurf() => new(Text, Sekunden, Faktor, Optionen.Select(o => new Optionentwurf(o.Text, o.Richtig)).ToList(),
+            Art, Erklaerung, Notizen, Wert, Toleranz, Einheit);
+
+        public static Fragefeld Aus(Fragenentwurf f) => new()
+        {
+            Text = f.Text, Sekunden = f.Sekunden, Faktor = f.Punktefaktor, Art = f.Art, Erklaerung = f.Erklaerung, Notizen = f.Notizen, Wert = f.Wert, Toleranz = f.Toleranz,
+            Einheit = f.Einheit, Optionen = f.Optionen.Select(o => new Optionsfeld { Text = o.Text, Richtig = o.Richtig }).ToList(),
+        };
+    }
+
+    /// <summary>Fragetyp wechseln: Schätzfrage ohne Optionen, Reihenfolge mit mindestens drei Feldern; vorhandene Texte bleiben.</summary>
+    private static void ArtSetzen(Fragefeld f, Quizfragenart neu)
+    {
+        f.Art = neu;
+        if (neu != Quizfragenart.Schaetzfrage)
+        {
+            while (f.Optionen.Count < (neu == Quizfragenart.Reihenfolge ? 3 : 2))
+            {
+                f.Optionen.Add(new());
+            }
+        }
+    }
+
+    private async Task BildEinfuegen(Fragefeld f, InputFileChangeEventArgs e)
+    {
+        using var ms = new MemoryStream();
+        try
+        {
+            await e.File.OpenReadStream(5 * 1024 * 1024).CopyToAsync(ms);
+        }
+        catch (IOException)
+        {
+            Arbeit.Fehler("Bilder sind höchstens 5 MB groß.");
+            return;
+        }
+
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().BildAblegenAsync(ms.ToArray(), e.File.Name)) is { } verweis)
+        {
+            f.Text = (f.Text.TrimEnd() + "\n\n" + verweis).Trim();
+        }
+    }
+
+    private IReadOnlyList<Spielfrage> startFragen = [];
+    private HashSet<int> auswahl = [];
+    private string geladenFuer = "";
+
+    private async Task FragenLaden()
+    {
+        if (geladenFuer == startQuiz || !Guid.TryParse(startQuiz, out var q))
+        {
+            return;
+        }
+
+        geladenFuer = startQuiz;
+        startFragen = (await Arbeit.VersuchenAsync(async sp => (await sp.GetRequiredService<QuizDienst>().EntwurfAsync(q)).Fragen
+            .Select(f => new Spielfrage(Guid.Empty, f.Text, f.Sekunden, f.Punktefaktor, [])).ToList())) ?? [];
+        auswahl = Enumerable.Range(0, startFragen.Count).ToHashSet();
+    }
+
+    private static string Kurz(string s)
+    {
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"!\[[^\]]*\]\([^)]*\)", "[Bild]").Replace('\n', ' ');
+        return s.Length > 90 ? s[..90] + "…" : s;
+    }
+
+    private IReadOnlyList<Quizzeile> quizze = [];
+    private IReadOnlyList<(Guid Id, string Name)> gruppen = [];
+    private IReadOnlyList<Rundenzeile> runden = [];
+    private Quizteilnahmeart art = Quizteilnahmeart.MitKonto;
+    private string startQuiz = "", startGruppe = "";
+    private Quizentwurf? entwurf;
+    private string titel = "";
+    private bool geteilt;
+    private List<Fragefeld> fragen = [];
+
+    [SupplyParameterFromQuery(Name = "lerngruppe")] public Guid? Lerngruppe { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Laden();
+        if (Lerngruppe is { } lg && gruppen.Any(g => g.Id == lg))
+        {
+            startGruppe = lg.ToString();
+        }
+    }
+
+    private async Task Laden()
+    {
+        quizze = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().QuizzeAsync()) ?? [];
+        gruppen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().LerngruppenAsync()) ?? [];
+        runden = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().RundenAsync()) ?? [];
+    }
+
+    private async Task Starten()
+    {
+        Guid? quiz = Guid.TryParse(startQuiz, out var q) ? q : null;
+        Guid? gruppe = Guid.TryParse(startGruppe, out var g) ? g : null;
+        // Fragenauswahl nur, wenn sie für dieses Quiz geladen und eingeschränkt wurde
+        IReadOnlyCollection<int>? nur = geladenFuer == startQuiz && auswahl.Count < startFragen.Count ? auswahl.Order().ToList() : null;
+        var start = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().StartenAsync(quiz, gruppe, art, nur));
+        if (start is null)
+        {
+            return;
+        }
+
+        var spiel = Spiele.Create(start, Navigation.BaseUri);
+        await Js.InvokeVoidAsync("open", $"podium/#/host/{spiel.Pin}/{spiel.HostKey}", "_blank");
+        if (start.Teilnahmeart == Quizteilnahmeart.MitKonto
+            && await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().TabletsOeffnenAsync(start.RundeId, spiel.JoinUrl)) is > 0 and var n)
+        {
+            Arbeit.Erfolg($"{n} Tablets öffnen die Runde");
+        }
+        await Laden();
+    }
+
+    private void Neu()
+    {
+        entwurf = new Quizentwurf(null, "", "", null, false, []);
+        titel = "";
+        geteilt = false;
+        fragen = [Fragefeld.Leer()];
+    }
+
+    private async Task Bearbeiten(Guid id)
+    {
+        if (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<QuizDienst>().EntwurfAsync(id)) is { } e)
+        {
+            entwurf = e;
+            titel = e.Titel;
+            geteilt = e.Geteilt;
+            fragen = e.Fragen.Select(Fragefeld.Aus).ToList();
+        }
+    }
+
+    private async Task Speichern()
+    {
+        var e = entwurf! with
+        {
+            Titel = titel, Geteilt = geteilt,
+            Fragen = fragen.Select(f => f.Entwurf()).ToList(),
+        };
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<QuizDienst>().SpeichernAsync(e)) is not null)
+        {
+            Arbeit.Erfolg("Quiz gespeichert");
+            entwurf = null;
+            await Laden();
+        }
+    }
+
+    private async Task Kopieren(Guid id)
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<QuizDienst>().KopierenAsync(id)) is { } neu)
+        {
+            await Laden();
+            await Bearbeiten(neu);
+        }
+    }
+
+    private async Task FrageEntfernen(Fragefeld f, int nr)
+    {
+        if (await Dialoge.BestaetigenAsync($"Frage {nr} wird aus dem Entwurf entfernt.", "Frage entfernen?", "Entfernen"))
+        {
+            fragen.Remove(f);
+        }
+    }
+
+    private async Task Loeschen(Guid id, string titel)
+    {
+        if (!await Dialoge.LoeschenAsync($"Das Quiz „{titel}“", "Das lässt sich nicht rückgängig machen."))
+        {
+            return;
+        }
+
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<QuizDienst>().LoeschenAsync(id); return true; });
+        await Laden();
+    }
+
+    private async Task Importieren(InputFileChangeEventArgs e)
+    {
+        using var leser = new StreamReader(e.File.OpenReadStream(2_000_000));
+        var json = await leser.ReadToEndAsync();
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<QuizDienst>().ImportierenAsync(json)) is not null)
+        {
+            Arbeit.Erfolg("Quiz importiert");
+            await Laden();
+        }
+    }
+}

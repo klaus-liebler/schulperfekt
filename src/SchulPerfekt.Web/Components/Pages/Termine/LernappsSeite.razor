@@ -1,0 +1,152 @@
+@page "/lernapps"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Lernen
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Lernen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>App-Katalog – SchulPerfekt</PageTitle>
+<p class="sc-leise"><a href="unterrichts-apps">Unterrichts-Apps</a> ›</p>
+<h1>App-Katalog</h1>
+<p class="sc-unter">Katalog der Unterrichts-Apps der Schule (FK-15): GeoGebra, H5P und Zeichenfläche sind eingebaut und laufen auf dem Schulserver; Link und LTI 1.3 binden externe Anbieter an. Systemverwaltung bzw. Schulleitung geben eine App frei, wenn ein Vertrag zur Auftragsverarbeitung vorliegt; Lehrkräfte
+    schalten sie für ihre Lerngruppe frei und laden die Klassenliste. Übermittelt werden ein Pseudonym je App und die Klasse, der Vorname nur mit Erlaubnis.
+    Jeder Export steht im Protokoll.</p>
+
+<section class="sc-karte">
+    <table class="sc-tabelle">
+        <thead><tr><th>App</th><th>Einbindung</th><th>Freigabe</th><th>freigeschaltet für</th><th></th></tr></thead>
+        @foreach (var a in katalog)
+        {
+            <tr>
+                <td><a href="@a.App.Adresse" target="_blank" rel="noopener">@a.App.Name</a> <span class="sc-leise">@a.App.Anbieter</span></td>
+                <td>
+                    @if (a.App.Einbindung == Einbindung.Lti13)
+                    {
+                        <span class="sc-pille">LTI 1.3</span>
+                    }
+                    else
+                    {
+                        <select value="@a.App.Einbindung" @onchange="@(e => Einbinden(a.App.Id, Enum.Parse<Einbindung>((string)e.Value!)))" aria-label="Einbindung @a.App.Name">
+                            @foreach (var x in new[] { Einbindung.Link, Einbindung.GeoGebra, Einbindung.H5P, Einbindung.Excalidraw })
+                            {
+                                <option value="@x">@x.Anzeigetext()</option>
+                            }
+                        </select>
+                    }
+                </td>
+                <td>@if (!a.Freigegeben) { <span class="sc-pille warn">nicht freigegeben</span> }
+                    else if (!a.Auftragsverarbeitung) { <span class="sc-pille krit">kein AV-Vertrag</span> }
+                    else { <span class="sc-pille gut">ab Jg. @a.AbJahrgang@(a.VornameErlaubt ? ", mit Vorname" : ", nur Pseudonym")</span> }
+                    <RadzenButton Text="Freigeben" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Freigeben(a.App.Id))" /></td>
+                <td>@string.Join(", ", a.Lerngruppen)</td>
+                <td>
+                    <RadzenButton Text="für Klasse freischalten" Size="ButtonSize.ExtraSmall" Variant="Variant.Outlined" Click="@(() => Freischalten(a.App.Id))" Disabled="@(klasse == Guid.Empty)" />
+                    <RadzenButton Text="Klassenliste" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Liste(a.App.Id))" Disabled="@(klasse == Guid.Empty)" />
+                </td>
+            </tr>
+        }
+    </table>
+    <div class="sc-zeile">
+        <RadzenDropDown TValue="Guid" @bind-Value="klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse" aria-label="Klasse" />
+        @if (csv is not null) { <a href="@($"data:text/csv;charset=utf-8,{Uri.EscapeDataString(csv)}")" download="klassenliste.csv">Klassenliste herunterladen</a> }
+    </div>
+</section>
+
+<section class="sc-karte">
+    <h2>LTI 1.3 einrichten</h2>
+    <p class="sc-leise">SchulPerfekt ist LTI-Plattform: Kinder starten die App aus SchulPerfekt, die App erhält nur ein Pseudonym je App (Vorname nur mit Freigabe), Rolle und
+        Lerngruppe als Pseudonym. Beim Anbieter eintragen: Aussteller <code>@plattform.Aussteller</code>, Anmeldung <code>@plattform.Auth</code>, Schlüssel (JWKS)
+        <code>@plattform.Jwks</code>.</p>
+    <div class="sc-zeile">
+        <RadzenDropDown TValue="Guid" @bind-Value="ltiApp" Data="@katalog.Select(k => new { k.App.Id, k.App.Name })" TextProperty="Name" ValueProperty="Id" Placeholder="App" aria-label="App für LTI" />
+        <RadzenTextBox @bind-Value="ltiClient" Placeholder="Client-ID" aria-label="Client-ID" />
+        <RadzenTextBox @bind-Value="ltiDeployment" Placeholder="Deployment-ID" aria-label="Deployment-ID" />
+        <RadzenTextBox @bind-Value="ltiLogin" Placeholder="Anmeldestart https://…" aria-label="Anmeldestart (OIDC)" />
+        <RadzenTextBox @bind-Value="ltiZiel" Placeholder="Startadresse https://…" aria-label="Startadresse" />
+        <RadzenButton Text="Einrichten" Click="LtiEinrichten" Disabled="@(ltiApp == Guid.Empty)" />
+    </div>
+</section>
+
+<section class="sc-karte">
+    <h2>App aufnehmen</h2>
+    <div class="sc-zeile">
+        <RadzenTextBox @bind-Value="name" Placeholder="Name" aria-label="Name" />
+        <RadzenTextBox @bind-Value="anbieter" Placeholder="Anbieter" aria-label="Anbieter" />
+        <RadzenTextBox @bind-Value="adresse" Placeholder="https://…" aria-label="Adresse" />
+        <RadzenTextBox @bind-Value="paket" Placeholder="Android-Paket (optional)" aria-label="Android-Paket" />
+        <RadzenButton Text="Aufnehmen" Click="Aufnehmen" />
+    </div>
+    <div class="sc-zeile">
+        <RadzenCheckBox @bind-Value="avv" Name="avv" /><label for="avv">AV-Vertrag liegt vor</label>
+        <RadzenCheckBox @bind-Value="vorname" Name="vorname" /><label for="vorname">Vorname übermitteln</label>
+        <label for="abjg">ab Jahrgang</label><RadzenNumeric TValue="int" @bind-Value="abJahrgang" Name="abjg" Min="1" Max="13" Style="width:70px" />
+        <span class="sc-leise">(gilt für „Freigeben“ in der Liste)</span>
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<Lernappzeile> katalog = [];
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Guid klasse;
+    private string name = "", anbieter = "", adresse = "", paket = "";
+    private bool avv, vorname;
+    private int abJahrgang = 1;
+    private string? csv;
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        katalog = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LernappDienst>().KatalogAsync()) ?? [];
+        plattform = await Arbeit.MitAsync(sp =>
+        {
+            var w = sp.GetRequiredService<WerkzeugDienst>();
+            var schule = sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Schule;
+            return Task.FromResult((w.Aussteller, w.Aussteller + "/lti/auth", $"{w.Aussteller}/lti/jwks/{schule}"));
+        });
+    }
+
+    private (string Aussteller, string Auth, string Jwks) plattform = ("", "", "");
+    private Guid ltiApp;
+    private string ltiClient = "", ltiDeployment = "", ltiLogin = "", ltiZiel = "";
+
+    private async Task Einbinden(Guid app, Einbindung e)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<LernappDienst>().EinbindenAsync(app, e); return true; });
+        await Laden();
+    }
+
+    private async Task LtiEinrichten()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WerkzeugDienst>().LtiEinrichtenAsync(ltiApp, ltiClient, ltiDeployment, ltiLogin, ltiZiel); return true; }))
+        {
+            Arbeit.Erfolg("LTI eingerichtet");
+        }
+
+        await Laden();
+    }
+
+    private async Task Aufnehmen()
+    {
+        await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<LernappDienst>().AufnehmenAsync(name, anbieter, adresse, paket));
+        await Laden();
+    }
+
+    private async Task Freigeben(Guid app)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<LernappDienst>().FreigebenAsync(app, avv, vorname, abJahrgang); return true; });
+        await Laden();
+    }
+
+    private async Task Freischalten(Guid app)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<LernappDienst>().FreischaltenAsync(app, klasse); return true; });
+        await Laden();
+    }
+
+    private async Task Liste(Guid app) => csv = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<LernappDienst>().KlassenlisteAsync(app, klasse));
+}

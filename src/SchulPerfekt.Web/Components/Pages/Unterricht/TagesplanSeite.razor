@@ -1,0 +1,78 @@
+@page "/tagesplan"
+@attribute [Authorize]
+@implements IDisposable
+@using SchulPerfekt.Application.Stundenplan
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject SchulPerfekt.Web.Echtzeit.Planmelder Melder
+
+<PageTitle>Tagesplan – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Tagesplan</h1>
+        <p class="sc-unter">Berechnet aus Kalender, gültigem Stundenplan und freigegebenen Vertretungen (FK-04). Aktualisiert sich bei Änderungen sofort.</p>
+    </div>
+    <div class="sc-zeile">
+        <RadzenButton Icon="chevron_left" ButtonStyle="ButtonStyle.Light" Click="@(() => Wechseln(-1))" aria-label="Vortag" />
+        <RadzenDatePicker TValue="DateTime" Value="@tag.ToDateTime(TimeOnly.MinValue)" ValueChanged="@(d => { tag = DateOnly.FromDateTime(d); _ = Laden(); })" DateFormat="dddd, dd.MM.yyyy" aria-label="Tag" />
+        <RadzenButton Icon="chevron_right" ButtonStyle="ButtonStyle.Light" Click="@(() => Wechseln(1))" aria-label="Folgetag" />
+        <RadzenSelectBar @bind-Value="nurEigene" TValue="bool" Change="@(_ => Laden())">
+            <Items><RadzenSelectBarItem Text="Meine Stunden" Value="true" /><RadzenSelectBarItem Text="Ganze Schule" Value="false" /></Items>
+        </RadzenSelectBar>
+        <a href="monitore">Monitore</a>
+    </div>
+</div>
+<p class="sc-info">@kalender?.Bezeichnung</p>
+<section class="sc-karte">
+    @if (stunden is null)
+    {
+        <p class="sc-leise">Wird geladen …</p>
+    }
+    else
+    {
+        <Wochenplan Stunden="stunden" Verweis="true" LeerText="@(kalender?.Unterricht == false ? $"Kein Unterricht: {kalender.Bezeichnung}." : "Keine Stunden.")" />
+    }
+</section>
+
+@code {
+    private DateOnly tag = Spieluhr.HeuteDatum;
+    private bool nurEigene = true;
+    private IReadOnlyList<Planstunde>? stunden;
+    private Kalendertag? kalender;
+    private Guid schule;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Melder.Geaendert += Neu;
+        await Laden();
+    }
+
+    private void Neu(Guid s, DateOnly t)
+    {
+        if (s == schule && t == tag)
+        {
+            _ = InvokeAsync(async () => { await Laden(); StateHasChanged(); });
+        }
+    }
+
+    private async Task Wechseln(int tage)
+    {
+        tag = tag.AddDays(tage);
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        (stunden, kalender, schule) = await Arbeit.MitAsync(async sp =>
+        {
+            var a = sp.GetRequiredService<Ausfuehrung>();
+            var plan = sp.GetRequiredService<StundenplanDienst>();
+            var k = await plan.KalendertagAsync(a.Schule, tag);
+            var s = nurEigene ? await plan.PersoenlichAsync(a.Person, tag) : await plan.TagesplanAsync(a.Schule, tag);
+            return (s, k, a.Schule);
+        });
+        StateHasChanged();
+    }
+
+    public void Dispose() => Melder.Geaendert -= Neu;
+}

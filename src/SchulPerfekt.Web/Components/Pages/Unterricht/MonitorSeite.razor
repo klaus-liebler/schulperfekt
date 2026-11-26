@@ -1,0 +1,143 @@
+@page "/m/{Token}"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout Layout.LeeresLayout
+@using SchulPerfekt.Application.Monitore
+@using SchulPerfekt.Domain.Monitore
+@inject IServiceScopeFactory Bereiche
+@inject NavigationManager Navigation
+
+@* Monitor (FA-412 ff.): ohne Personenanmeldung über ein geheimes Token. Öffentlich nur Klasse, Stunde, Fach, Raum, Maßnahme; Kürzel nur, wenn eingeschaltet. *@
+<PageTitle>@(anzeige?.Bezeichnung ?? "Monitor")</PageTitle>
+@if (anzeige is null)
+{
+    <div class="sc-monitor sc-monitor-leer"><p>Dieser Monitor ist nicht (mehr) freigeschaltet. Bitte im Sekretariat eine neue Adresse geben lassen.</p></div>
+}
+else
+{
+    var a = anzeige;
+    var seiten = a.Seiten.Count;
+    var kuerzel = MitKuerzel(a);
+    <div class="sc-monitor @(Kompakt ? "sc-monitor-kompakt" : "") @(a.Spalten == 2 ? "sc-monitor-zweispaltig" : "")" data-monitor-token="@Token" data-monitor-stand="@a.Stand"
+         data-monitor-ablauf="@System.Text.Json.JsonSerializer.Serialize(a.Ablauf.Select(s => new { a = s.Art, i = s.Index, s = s.Sekunden }))">
+        <div class="sc-monitor-buehne">
+            @for (var seite = 0; seite < seiten; seite++)
+            {
+                var p = a.Seiten[seite];
+                var halb = a.Spalten == 2 ? a.ZeilenJeSeite : p.Eintraege.Count;
+                <section class="sc-monitor-schritt" data-art="plan" data-index="@seite">
+                    @Kopf(a)
+                    <div class="sc-monitor-inhalt">
+                        <div class="sc-monitor-plan">
+                            <h1>Vertretungsplan @(a.Jahrgangsfilter is { } f ? $"· {f} " : "")@(seiten > 1 ? $"({seite + 1}/{seiten})" : "")
+                                @if (p.Bereich.Length > 0 && seiten > 1) { <small>@p.Bereich</small> }</h1>
+                            <div class="sc-monitor-spalten">
+                                @foreach (var teil in new[] { p.Eintraege.Take(halb), p.Eintraege.Skip(halb) }.Where(t => t.Any()))
+                                {
+                                    <table>
+                                        <thead><tr><th>Std.</th><th>Klasse</th><th>Fach</th><th>Raum</th><th>Änderung</th>@if (kuerzel) { <th>statt</th><th>durch</th> }</tr></thead>
+                                        @foreach (var e in teil)
+                                        {
+                                            @if (e.Tageskopf)
+                                            {
+                                                <tr class="sc-monitor-tag"><td colspan="7">@e.Kopf</td></tr>
+                                            }
+                                            else if (e.Kopf is { } k)
+                                            {
+                                                <tr class="sc-monitor-jahrgang"><td colspan="7">@k</td></tr>
+                                            }
+                                            else if (e.Zeile is { } r)
+                                            {
+                                                <tr class="@(r.Entfall ? "entfall" : "vertretung")"><td>@r.Stunden</td><td>@r.Klasse</td><td>@r.Fach</td><td>@r.Raum</td><td>@r.Massnahme</td>
+                                                    @if (kuerzel) { <td>@r.Statt</td><td>@r.Durch</td> }</tr>
+                                            }
+                                            else
+                                            {
+                                                <tr><td colspan="7" class="sc-monitor-ruhig">keine Änderungen</td></tr>
+                                            }
+                                        }
+                                    </table>
+                                }
+                            </div>
+                            @if (p.Weiter is { } w) { <p class="sc-monitor-weiter">@w</p> }
+                        </div>
+                        @if (a.Spalten == 1)
+                        {
+                            @Demnaechst(a)
+                        }
+                    </div>
+                </section>
+            }
+            @if (a.Spalten == 2)
+            {
+                <section class="sc-monitor-schritt" data-art="plan" data-index="@seiten">
+                    @Kopf(a)
+                    <div class="sc-monitor-inhalt sc-monitor-nur-demnaechst">@Demnaechst(a)</div>
+                </section>
+            }
+            @for (var i = 0; i < a.Folien.Count; i++)
+            {
+                <section class="sc-monitor-schritt sc-monitor-folie" data-art="folie" data-index="@i">
+                    <img loading="lazy" src="@($"m/{Token}/folie/{a.Folien[i]}")" alt="Folie @(i + 1)" />
+                </section>
+            }
+        </div>
+        <div class="sc-monitor-stand" role="status" hidden>Keine Verbindung – Stand @Schulzeit.Lokal(a.Zeit).ToString("HH:mm") Uhr</div>
+    </div>
+    <script src="monitor.js"></script>
+}
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "kompakt")] public int? KompaktWert { get; set; }
+    private bool Kompakt => KompaktWert == 1;
+    private Monitoranzeige? anzeige;
+
+    private static bool MitKuerzel(Monitoranzeige a) => a.Tage.SelectMany(t => t.Zeilen).Any(z => z.Statt is not null || z.Durch is not null);
+
+    /// <summary>QR-Code zur App (wer nicht auf die eigene Klasse warten will, öffnet den Plan auf dem Handy).</summary>
+    private string AppQr()
+    {
+        using var gen = new QRCoder.QRCodeGenerator();
+        using var qr = gen.CreateQrCode(Navigation.BaseUri.TrimEnd('/') + "/app/", QRCoder.QRCodeGenerator.ECCLevel.M);
+        var svg = new QRCoder.SvgQRCode(qr).GetGraphic(6, "#ffffff", "#0f1a14", drawQuietZones: false);
+        return "data:image/svg+xml;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg));
+    }
+
+    private RenderFragment Kopf(Monitoranzeige a) => @<header class="sc-monitor-kopf">
+        <img src="design/logo-hell.svg" alt="SchulPerfekt" />
+        <span>@a.Schule</span>
+        <span class="sc-monitor-zeit">@Schulzeit.Lokal(a.Zeit).ToString("dddd, d. MMMM · HH:mm") Uhr
+            @if (a.Ablauf.Count > 1) { <small class="sc-monitor-durchlauf">· Durchlauf @a.DurchlaufSekunden s</small> }</span>
+        @if (!Kompakt)
+        {
+            <span class="sc-monitor-qr"><img src="@AppQr()" alt="QR-Code zur SchulPerfekt-App" /><small>Plan in der App</small></span>
+        }
+    </header>;
+
+    private RenderFragment Demnaechst(Monitoranzeige a) => @<aside class="sc-monitor-demnaechst">
+        <h2>Demnächst</h2>
+        @foreach (var d in a.Demnaechst.Where(d => !d.IstAushang))
+        {
+            <div class="sc-monitor-termin">
+                <span>@(d.Von == d.Bis ? d.Von.ToString("ddd d.M.") : $"{d.Von:d.M.}–{d.Bis:d.M.}")@if (d.Zeit is { } z) { <br />@z.ToString("HH:mm") }</span>
+                <b>@d.Titel @if (d.Ort is { Length: > 0 } o) { <small>· @o</small> }</b>
+            </div>
+        }
+        @if (!a.Demnaechst.Any(d => !d.IstAushang)) { <p class="sc-monitor-ruhig">In den nächsten Tagen nichts Besonderes.</p> }
+        @if (a.Demnaechst.Any(d => d.IstAushang))
+        {
+            <h2>Schwarzes Brett</h2>
+            @foreach (var d in a.Demnaechst.Where(d => d.IstAushang))
+            {
+                <div class="sc-monitor-termin aushang"><span>📌</span><b>@d.Titel</b></div>
+            }
+        }
+    </aside>;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var scope = Bereiche.CreateAsyncScope();
+        anzeige = await scope.ServiceProvider.GetRequiredService<MonitorDienst>().AnzeigeAsync(Token, Kompakt);
+    }
+}

@@ -1,0 +1,36 @@
+@implements IDisposable
+@inject HttpClient Http
+
+@* Podium (FA-1426): laufende Runde mit Konto für die eigene Lerngruppe – „Jetzt mitmachen“, alle 10 Sekunden neu abgefragt *@
+@foreach (var r in runden)
+{
+    <div class="karte podium" role="status">
+        <b>Quiz läuft: @r.Titel</b>
+        <span class="leise">@r.Lerngruppe · Teilnahme mit deinem Konto</span>
+        <a class="knopf" href="@("/" + r.Adresse)">Jetzt mitmachen</a>
+    </div>
+}
+
+@code {
+    private sealed record Offen(string Pin, string Titel, string? Lerngruppe, string Adresse);
+
+    private List<Offen> runden = [];
+    private Timer? takt;
+
+    protected override void OnInitialized() =>
+        takt = new Timer(_ => InvokeAsync(async () => { await Laden(); StateHasChanged(); }), null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+
+    private async Task Laden()
+    {
+        try
+        {
+            runden = await Http.GetFromJsonAsync<List<Offen>>("podium/api/offen") ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            // offline oder abgemeldet: nichts anzeigen
+        }
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

@@ -1,0 +1,72 @@
+@inject HttpClient Http
+
+@* Mensa (Modul 25): Speiseplan der nächsten Tage je Kind, bestellen und abbestellen bis zum Bestellschluss, Guthaben *@
+@foreach (var k in kinder)
+{
+    <div class="karte">
+        <div class="zeile"><b>Mensa für @k.Vorname</b><span class="pille">Guthaben @k.Guthaben.ToString("0.00") €</span></div>
+        <span class="leise">Bestellen und abbestellen bis 8:00 Uhr am Tag. Bei einer Krankmeldung wird das Essen automatisch abbestellt und gutgeschrieben.</span>
+        @foreach (var tag in k.Essen.GroupBy(e => e.Tag).Take(5))
+        {
+            <span><b>@tag.Key.ToString("ddd dd.MM.")</b></span>
+            @foreach (var e in tag)
+            {
+                <div class="zeile">
+                    <span style="flex:1">@e.Gericht@(e.Vegetarisch ? " (vegetarisch)" : "") · @e.Preis.ToString("0.00") €@(string.IsNullOrEmpty(e.Allergene) ? "" : $" · enthält {e.Allergene}")</span>
+                    @if (e.BestellungId is { } b && !e.Abbestellt)
+                    {
+                        <span class="pille">@(e.Ausgegeben ? "ausgegeben" : "bestellt")</span>
+                        @if (e.Aenderbar && !e.Ausgegeben) { <button class="knopf leicht" @onclick="@(() => Abbestellen(b))">Abbestellen</button> }
+                    }
+                    else if (e.Abbestellt && e.Abbestellgrund == "Krankmeldung")
+                    {
+                        <span class="leise">abbestellt (krank)</span>
+                    }
+                    else if (e.Aenderbar && !tag.Any(x => x.BestellungId is not null && !x.Abbestellt))
+                    {
+                        <button class="knopf" @onclick="@(() => Bestellen(e.EssenId, k.KindId))">Bestellen</button>
+                    }
+                </div>
+            }
+        }
+        @if (meldung is not null) { <span class="hinweis">@meldung</span> }
+    </div>
+}
+
+@code {
+    private sealed record Essen(Guid EssenId, DateOnly Tag, string Gericht, bool Vegetarisch, string Allergene, decimal Preis, Guid? BestellungId, bool Abbestellt,
+        string? Abbestellgrund, bool Ausgegeben, bool Aenderbar);
+
+    private sealed record Kind(Guid KindId, string Vorname, string? Klasse, decimal Guthaben, List<Essen> Essen);
+
+    private List<Kind> kinder = [];
+    private string? meldung;
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        try
+        {
+            kinder = (await Http.GetFromJsonAsync<List<Kind>>("api/mensa") ?? []).Where(k => k.Essen.Count > 0).ToList();
+        }
+        catch (HttpRequestException)
+        {
+            // offline: nichts anzeigen
+        }
+    }
+
+    private async Task Bestellen(Guid essen, Guid kind)
+    {
+        var r = await Http.PostAsJsonAsync("api/mensa/bestellen", new { essen, kind });
+        meldung = r.IsSuccessStatusCode ? null : (await r.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("fehler").GetString();
+        await Laden();
+    }
+
+    private async Task Abbestellen(Guid bestellung)
+    {
+        var r = await Http.PostAsync($"api/mensa/abbestellen/{bestellung}", null);
+        meldung = r.IsSuccessStatusCode ? null : (await r.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("fehler").GetString();
+        await Laden();
+    }
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Werkzeug öffnen – SchulPerfekt</title>
+    <link rel="stylesheet" href="werkzeug.css">
+</head>
+<body>
+<main class="wz-fehler" id="meldung"><h1>Werkzeug</h1><p>Werkzeug wird geöffnet …</p></main>
+<script>
+// Leitet je nach Einbindung zum passenden Werkzeug (FA-1427): gehostet in SchulPerfekt oder Start über LTI 1.3.
+(async () => {
+    const id = new URLSearchParams(location.search).get("id");
+    const text = document.querySelector("#meldung p");
+    const r = await fetch(`/api/werkzeug/${id}`);
+    if (r.status === 401) { location.href = "/anmelden?ReturnUrl=" + encodeURIComponent(location.pathname + location.search); return; }
+    const s = await r.json();
+    if (!r.ok) { text.textContent = s.fehler ?? "Nicht verfügbar."; return; }
+    const art = typeof s.einbindung === "number" ? ["Link", "Lti13", "GeoGebra", "H5P", "Excalidraw"][s.einbindung] : s.einbindung;
+    const ziel = { Lti13: `/werkzeug/${id}/lti`, GeoGebra: `geogebra.html?id=${id}`, H5P: `h5p.html?id=${id}`, Excalidraw: `excalidraw/index.html?id=${id}` }[art];
+    if (ziel) location.replace(ziel); else text.textContent = "Diese App wird über ihre eigene Adresse geöffnet.";
+})();
+</script>
+</body>
+</html>

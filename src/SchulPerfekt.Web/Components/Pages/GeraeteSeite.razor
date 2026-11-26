@@ -1,0 +1,227 @@
+@page "/geraete"
+@attribute [Authorize]
+@using QRCoder
+@using SchulPerfekt.Application.Geraete
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Geraete
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Geräte – SchulPerfekt</PageTitle>
+<h1>Geräte</h1>
+<p class="sc-unter">Eigene Geräteverwaltung für Android ohne Fremd-MDM (FA-1501): Einrichtung per QR-Code, Richtlinie und Befehle über die SchulPerfekt-Geräte-App, Ist-Stand-Meldung, Ausgabe und Rückgabe.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (verwalten is { Erlaubt: false } && liste.Count == 0)
+{
+    <p class="sc-hinweis">@verwalten.Erklaerung</p>
+}
+else
+{
+    <section class="sc-karte" style="max-width:900px">
+        <h2>Neues Gerät einrichten</h2>
+        <div class="sc-zeile">
+            <RadzenTextBox @bind-Value="bezeichnung" Placeholder="Bezeichnung, z. B. Tablet 3b-07" Style="width:260px" aria-label="Bezeichnung" />
+            <RadzenDropDown @bind-Value="modell" Data="@(Anzeige.Liste(Enum.GetValues<Eigentumsmodell>()))" TextProperty="Text" ValueProperty="Wert" Style="width:180px" aria-label="Eigentumsmodell" />
+            <BegruendeterButton Text="Einrichtungscode erzeugen" Click="CodeErzeugen" Freigabe="@(verwalten is { Erlaubt: false } ? verwalten : null)" />
+        </div>
+        @if (auftrag is not null)
+        {
+            <div class="sc-zeile" style="align-items:flex-start;margin-top:12px">
+                <img src="@qrBild" alt="QR-Code für die Android-Einrichtung" width="220" height="220" />
+                <div>
+                    <p>Einrichtungscode: <code>@auftrag.Code</code> · gültig bis @Schulzeit.Lokal(auftrag.Ablauf).ToString("dd.MM. HH:mm")</p>
+                    <ol>
+                        <li>Tablet auf Werkseinstellung zurücksetzen, im Begrüßungsbildschirm sechsmal tippen.</li>
+                        <li>WLAN wählen, diesen QR-Code scannen – Android lädt die Geräte-App und macht sie zum Device Owner.</li>
+                        <li>Die App richtet sich mit dem Code ein und erscheint unten in der Liste.</li>
+                    </ol>
+                    <p class="sc-unter">Emulator/Test ohne QR: <code>adb shell dpm set-device-owner de.schulperfekt.geraete/.Verwaltungsempfaenger</code>, dann in der App Server und Code eingeben (siehe android/geraete-app/README.md).</p>
+                </div>
+            </div>
+        }
+    </section>
+
+    <Massenaktionen Geaendert="LadenAsync" />
+
+    <section class="sc-karte">
+        <h2>Bestand (@liste.Count)</h2>
+        <div class="sc-zeile">
+            <RadzenTextBox @bind-Value="filter" Placeholder="Bestand filtern (Bezeichnung, Seriennummer, Person)" Style="width:300px" aria-label="Bestand filtern" />
+            @if (liste.Count > 50) { <span class="sc-leise">es werden höchstens 50 Geräte gezeigt – für viele Geräte die Massenaktionen nutzen</span> }
+        </div>
+        <table class="sc-tabelle">
+            <thead><tr><th>Gerät</th><th>Modell</th><th>zugeordnet</th><th>Kontakt</th><th>Zustand</th><th>Aktionen</th></tr></thead>
+            @foreach (var g in liste.Where(g => string.IsNullOrWhiteSpace(filter) || g.Bezeichnung.Contains(filter, StringComparison.OrdinalIgnoreCase)
+                                                || (g.Seriennummer ?? "").Contains(filter, StringComparison.OrdinalIgnoreCase) || (g.Person ?? "").Contains(filter, StringComparison.OrdinalIgnoreCase)).Take(50))
+            {
+                <tr>
+                    <td>@g.Bezeichnung<br /><span class="sc-unter">@g.Seriennummer</span></td>
+                    <td>@g.Eigentumsmodell.Anzeigetext()</td>
+                    <td>@(g.Person ?? "–")</td>
+                    <td>@(g.LetzterKontakt is { } k ? Schulzeit.Lokal(k).ToString("dd.MM. HH:mm") : "–")</td>
+                    <td>
+                        @if (!g.Eingerichtet) { <span class="sc-pille">nicht eingerichtet</span> }
+                        @if (g.Gesperrt) { <span class="sc-pille krit">gesperrt</span> }
+                        @if (g.Pruefungsmodus) { <span class="sc-pille warn">Prüfungsmodus</span> }
+                        @if (g.OffeneBefehle > 0) { <span class="sc-pille">@g.OffeneBefehle Befehl(e) offen</span> }
+                        @foreach (var a in g.Abweichungen) { <span class="sc-pille warn">@a</span> }
+                        @if (g.Eingerichtet && !g.Gesperrt && !g.Pruefungsmodus && g.Abweichungen.Count == 0 && g.OffeneBefehle == 0) { <span class="sc-pille gut">in Ordnung</span> }
+                    </td>
+                    <td>
+                        <div class="sc-zeile">
+                            @if (g.Gesperrt)
+                            {
+                                <BegruendeterButton Text="Entsperren" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Befehl(g, Geraetebefehlsart.Entsperren))" />
+                            }
+                            else
+                            {
+                                <BegruendeterButton Text="Sperren" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Befehl(g, Geraetebefehlsart.Sperren))"
+                                                    Freigabe="@Sperre(g, Geraetebefehlsart.Sperren)" />
+                            }
+                            @if (g.Pruefungsmodus)
+                            {
+                                <BegruendeterButton Text="Prüfung beenden" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Befehl(g, Geraetebefehlsart.PruefungsmodusEnde))" />
+                            }
+                            else
+                            {
+                                <BegruendeterButton Text="Prüfungsmodus" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Befehl(g, Geraetebefehlsart.Pruefungsmodus))"
+                                                    Freigabe="@Sperre(g, Geraetebefehlsart.Pruefungsmodus)" />
+                            }
+                            @if (g.PersonId is null)
+                            {
+                                <BegruendeterButton Text="Ausgeben …" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Zuordnen(g))" />
+                            }
+                            else
+                            {
+                                <BegruendeterButton Text="Rückgabe …" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Rueckgabe(g))" />
+                            }
+                            <BegruendeterButton Text="Fernlöschen …" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Danger" Click="@(() => Befehl(g, Geraetebefehlsart.Zuruecksetzen))"
+                                                Freigabe="@Sperre(g, Geraetebefehlsart.Zuruecksetzen)" />
+                        </div>
+                    </td>
+                </tr>
+            }
+        </table>
+        @if (liste.Count == 0)
+        {
+            <p class="sc-unter">Noch keine Geräte eingerichtet.</p>
+        }
+    </section>
+
+    <section class="sc-karte" style="max-width:900px">
+        <h2>Grundprofile der Klassen</h2>
+        <p class="sc-unter">Welche Lern-Apps auf den Schul- und Leihgeräten einer Klasse außerhalb einer Stunde mit eigenem Profil nutzbar sind (FA-1509). Wechselt ein Kind die Klasse, gilt sofort das neue Profil.</p>
+        <table class="sc-tabelle">
+            @foreach (var k in grundprofile)
+            {
+                <tr><td>@k.Lerngruppe</td>
+                    <td><RadzenDropDown TValue="Guid?" Value="@k.ProfilId" Data="@profile" TextProperty="Bezeichnung" ValueProperty="Id" AllowClear="true" Placeholder="ohne Einschränkung"
+                                        Disabled="@(verwalten is { Erlaubt: false })" ValueChanged="@((Guid? p) => GrundprofilSetzen(k.LerngruppeId, p))" aria-label="@($"Grundprofil {k.Lerngruppe}")" /></td></tr>
+            }
+        </table>
+        @if (profile.Count == 0) { <p class="sc-leise">Profile legen Lehrkräfte auf der Seite „Bildschirme und Prüfungsmodus“ an.</p> }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Geraetezeile> liste = [];
+    private Freigabe? verwalten, loeschen;
+    private string bezeichnung = "", filter = "";
+    private Eigentumsmodell modell = Eigentumsmodell.Schulgeraet;
+    private Einrichtungsauftrag? auftrag;
+    private string? qrBild;
+    private NaechsteSchritte? folge;
+    private IReadOnlyList<Grundprofilzeile> grundprofile = [];
+    private IReadOnlyList<Profilzeile> profile = [];
+
+    protected override Task OnInitializedAsync() => LadenAsync();
+
+    private async Task LadenAsync()
+    {
+        (verwalten, loeschen) = await Arbeit.MitAsync<GeraeteDienst, (Freigabe, Freigabe)>(async d => (await d.DarfVerwaltenAsync(), await d.DarfLoeschenAsync()));
+        liste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteDienst>().UebersichtAsync()) ?? [];
+        grundprofile = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().GrundprofileAsync()) ?? [];
+        profile = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<UnterrichtDienst>().ProfileAsync()) ?? [];
+    }
+
+    private async Task GrundprofilSetzen(Guid lerngruppe, Guid? profil)
+    {
+        if (await Arbeit.VersuchenAsync(async sp =>
+            {
+                await sp.GetRequiredService<UnterrichtDienst>().GrundprofilSetzenAsync(lerngruppe, profil, sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>().Heute);
+                return true;
+            }) == true)
+        {
+            Arbeit.Erfolg("Grundprofil gesetzt");
+        }
+
+        await LadenAsync();
+    }
+
+    /// <summary>Erklärung für gesperrte Befehle (Recht, Privatgerät, nicht eingerichtet) – dieselben Regeln wie im Dienst.</summary>
+    private Freigabe? Sperre(Geraetezeile g, Geraetebefehlsart art)
+    {
+        var recht = art == Geraetebefehlsart.Zuruecksetzen ? loeschen : verwalten;
+        if (recht is { Erlaubt: false })
+        {
+            return recht;
+        }
+
+        if (!g.Eingerichtet)
+        {
+            return Freigabe.Nein("NICHT_EINGERICHTET", "Das Gerät ist nicht (mehr) eingerichtet; Befehle erreichen es nicht.");
+        }
+
+        return g.Eigentumsmodell == Eigentumsmodell.Privatgeraet && art is Geraetebefehlsart.Sperren or Geraetebefehlsart.Pruefungsmodus
+            ? Freigabe.Nein("NUR_SCHULBEREICH", "Bei Privatgeräten verwaltet die Schule nur den Schulbereich (FA-1506).")
+            : null;
+    }
+
+    private async Task CodeErzeugen()
+    {
+        auftrag = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteDienst>().EinrichtungscodeAsync(bezeichnung, modell));
+        if (auftrag is not null)
+        {
+            using var daten = QRCodeGenerator.GenerateQrCode(auftrag.QrInhalt, QRCodeGenerator.ECCLevel.M);
+            qrBild = "data:image/png;base64," + Convert.ToBase64String(new PngByteQRCode(daten).GetGraphic(5));
+        }
+    }
+
+
+    private async Task Befehl(Geraetezeile g, Geraetebefehlsart art)
+    {
+        if (art == Geraetebefehlsart.Zuruecksetzen && !await Dialoge.BestaetigenAsync(
+                $"„{g.Bezeichnung}“ wird auf Werkseinstellungen zurückgesetzt: alle Daten auf dem Gerät sind danach unwiederbringlich gelöscht" +
+                (g.Person is { } p ? $", die Zuordnung zu {p} endet." : "."), "Gerät fernlöschen?", "Fernlöschen"))
+        {
+            return;
+        }
+
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteDienst>().BefehlAsync(g.GeraetId, art, null, null)) ?? folge;
+        await LadenAsync();
+    }
+
+    private async Task Zuordnen(Geraetezeile g)
+    {
+        var person = await PersonZuordnenDialog.OeffnenAsync(Dialoge, $"„{g.Bezeichnung}“ ausgeben", "Ausgeben",
+            "An wen geht das Gerät? Name eintippen, Tippfehler sind kein Problem.");
+        if (person is null)
+        {
+            return;
+        }
+
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteDienst>().ZuordnenAsync(g.GeraetId, person.Id, Spieluhr.HeuteDatum)) ?? folge;
+        await LadenAsync();
+    }
+
+    private async Task Rueckgabe(Geraetezeile g)
+    {
+        if (!await Dialoge.BestaetigenAsync($"Hat {g.Person} „{g.Bezeichnung}“ zurückgegeben? Die Zuordnung endet heute.", "Gerät zurücknehmen?", "Zurückgenommen"))
+        {
+            return;
+        }
+
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GeraeteDienst>().RueckgabeAsync(g.GeraetId)) ?? folge;
+        await LadenAsync();
+    }
+}

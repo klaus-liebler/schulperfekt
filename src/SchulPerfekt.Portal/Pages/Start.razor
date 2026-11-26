@@ -1,0 +1,131 @@
+@page "/"
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+<PageTitle>SchulPerfekt</PageTitle>
+@if (ich is null)
+{
+    <p class="pt-laden">Wird geladen …</p>
+    return;
+}
+<h1>Hallo @ich.Name.Split(' ')[0]</h1>
+@if (ich.Schueler)
+{
+    <Podiumkarte />
+    <Werkzeugkarte />
+    <Wohlbefindenkarte />
+    <Portfoliokarte />
+}
+@if (ich.Lehrkraft)
+{
+    <Notfallbanner />
+}
+@if (ich.Eltern)
+{
+    <a class="gross" href="krankmeldung">Kind krankmelden</a>
+    <Ganztagkarte />
+    <Mensakarte />
+    <Lernkarte />
+    <Zahlungskarte />
+    <Sprechtagkarte />
+    <Wohlbefindenkarte Eltern="true" />
+    @foreach (var n in nachrichten.Where(n => n.Pflichtig && n.MeineAntwort is null))
+    {
+        <div class="karte">
+            <div class="zeile"><span class="pille @(n.Wichtigkeit == "Dringend" ? "krit" : "warn")">offen</span><b>@n.Titel</b></div>
+            <span class="leise">für @n.Kind@(n.Frist is { } f ? $" · Frist {f:dd.MM.}" : "")</span>
+            <a class="knopf" href="nachrichten">Ansehen und bestätigen</a>
+        </div>
+    }
+    @foreach (var m in meldungen)
+    {
+        <div class="karte">
+            <b>@m.Kind: @m.Art @m.Zeitraum</b>
+            <span class="leise">gemeldet @m.GemeldetUm · @(m.Kenntnis ? "✔ von der Schule gesehen" : "noch nicht gesehen")</span>
+        </div>
+    }
+    @foreach (var k in kinder)
+    {
+        <div class="karte">
+            <h2>@k.Name <span class="leise">@k.Klasse · @k.Schule</span></h2>
+            @if (plaene.TryGetValue(k.KindId, out var p))
+            {
+                @if (p.Count == 0)
+                {
+                    <span class="leise">Heute kein Unterricht.</span>
+                }
+                @foreach (var s in p.Where(s => s.Aenderung is not null))
+                {
+                    <span class="pille @(s.Entfall ? "krit" : "warn")">@s.Nummer. Std.: @s.Aenderung</span>
+                }
+                <span class="leise">@p.Count Stunden heute, @p.Count(s => s.Aenderung is not null) Änderungen</span>
+            }
+            <div class="zeile"><a href="@($"entschuldigung?kind={k.KindId}")">Entschuldigung</a> · <a href="@($"beurlaubung?kind={k.KindId}")">Beurlaubung beantragen</a> · <a href="einwilligungen">Einwilligungen</a></div>
+        </div>
+    }
+}
+@if (ich.Lehrkraft)
+{
+    <a class="gross" href="stunden">Meine Stunden heute</a>
+    @foreach (var v in vertretungen.Where(v => !v.Bestaetigt))
+    {
+        <div class="karte">
+            <b>Vertretung @v.Datum.ToString("ddd dd.MM.") @v.Stunde. Std. @v.Lerngruppe @v.Fach, Raum @v.Raum</b>
+            @if (v.Arbeitsauftrag is { } a) { <span class="leise">Arbeitsauftrag: @a</span> }
+            <button class="knopf" @onclick="@(() => Bestaetigen(v.MassnahmeId))">Gesehen</button>
+        </div>
+    }
+}
+<Benachrichtigungen />
+@if (fehler is not null)
+{
+    <p class="hinweis">@fehler</p>
+}
+
+@code {
+    private Ich? ich;
+    private List<Kind> kinder = [];
+    private List<Posteingang> nachrichten = [];
+    private List<Meldung> meldungen = [];
+    private List<Vertretungszeile> vertretungen = [];
+    private readonly Dictionary<Guid, List<Stunde>> plaene = [];
+    private string? fehler;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            ich = await Api.HolenAsync<Ich>("ich");
+            if (ich.Eltern)
+            {
+                kinder = await Api.HolenAsync<List<Kind>>("kinder");
+                nachrichten = await Api.HolenAsync<List<Posteingang>>("nachrichten");
+                meldungen = await Api.HolenAsync<List<Meldung>>("meldungen");
+                foreach (var k in kinder)
+                {
+                    plaene[k.KindId] = await Api.HolenAsync<List<Stunde>>($"plan/{k.KindId}");
+                }
+            }
+
+            if (ich.Lehrkraft)
+            {
+                vertretungen = await Api.HolenAsync<List<Vertretungszeile>>("lehrkraft/vertretungen");
+            }
+        }
+        catch (Ablehnung a)
+        {
+            fehler = a.Fehler.Text;
+        }
+        catch (HttpRequestException)
+        {
+            fehler = "Keine Verbindung – gespeicherte Stunden finden Sie unter „Stunden“.";
+            ich ??= new Ich("", "", true, false, false, "", "");
+        }
+    }
+
+    private async Task Bestaetigen(Guid massnahme)
+    {
+        await Api.SendenAsync($"lehrkraft/vertretungen/{massnahme}/kenntnis");
+        vertretungen = await Api.HolenAsync<List<Vertretungszeile>>("lehrkraft/vertretungen");
+    }
+}

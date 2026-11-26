@@ -1,0 +1,89 @@
+@page "/personen"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Personen – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Personen</h1>
+        <p class="sc-unter">Schüler/innen nach Klassen, Suche über alle Personen mit Zugehörigkeit zur Schule (F1: andere Schulen bleiben unsichtbar).</p>
+    </div>
+    <RadzenButton Text="Neuaufnahme" Icon="person_add" Click="@(() => Nav.NavigateTo("personen/neu"))" />
+</div>
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <RadzenTextBox @bind-Value="suche" Placeholder="Name suchen …" Style="width: 280px" @onkeyup="@(async e => { if (e.Key == "Enter") await Suchen(); })" aria-label="Name suchen" />
+        <RadzenButton Text="Suchen" Click="Suchen" ButtonStyle="ButtonStyle.Light" />
+    </div>
+    @if (treffer is not null)
+    {
+        @if (treffer.Count == 0)
+        {
+            <p class="sc-leer">Keine Person gefunden. Bei Neuaufnahme bitte <a href="personen/neu">hier</a> erfassen (mit Dublettenprüfung).</p>
+        }
+        else
+        {
+            <Personenliste Personen="treffer" />
+        }
+    }
+</section>
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Klassen</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Klasse</th><th>Kinder</th><th>Klassenleitung</th></tr></thead>
+            <tbody>
+                @foreach (var k in klassen)
+                {
+                    <tr style="cursor:pointer" @onclick="@(() => Waehlen(k))">
+                        <td><a href="javascript:void(0)">@k.Name</a></td>
+                        <td>@k.Anzahl</td>
+                        <td>@k.Klassenleitung</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+    <section class="sc-karte">
+        <h2>@(gewaehlt?.Name is { } n ? $"Klasse {n}" : "Klasse wählen")</h2>
+        @if (mitglieder is not null)
+        {
+            <Personenliste Personen="mitglieder" />
+        }
+        else
+        {
+            <p class="sc-leise">Links eine Klasse wählen.</p>
+        }
+    </section>
+</div>
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+    private string suche = "";
+    private IReadOnlyList<Personenkurz>? treffer;
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private Klassenzeile? gewaehlt;
+    private IReadOnlyList<Personenkurz>? mitglieder;
+
+    /// <summary>Aus der Alles-Suche: Klasse gleich öffnen.</summary>
+    [SupplyParameterFromQuery(Name = "klasse")] public Guid? KlasseVorgabe { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().KlassenAsync()) ?? [];
+        if (klassen.FirstOrDefault(k => k.Id == KlasseVorgabe) is { } k)
+        {
+            await Waehlen(k);
+        }
+    }
+
+    private async Task Suchen() =>
+        treffer = string.IsNullOrWhiteSpace(suche) ? null : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().SuchenAsync(suche));
+
+    private async Task Waehlen(Klassenzeile k)
+    {
+        gewaehlt = k;
+        mitglieder = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().MitgliederAsync(k.Id));
+    }
+}

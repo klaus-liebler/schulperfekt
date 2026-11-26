@@ -1,0 +1,28 @@
+{
+  "id": "schuljahreswechsel",
+  "titel": "Schuljahreswechsel üben",
+  "rollen": [
+    "Sekretariat",
+    "Schulleitung"
+  ],
+  "minuten": 6,
+  "start": "schuljahreswechsel",
+  "pfad": 6,
+  "schritte": [
+    {
+      "ziel": "1–5: Vorschläge übernehmen",
+      "text": "Abgänge, Versetzungen und Klassen werden aus den Daten vorgeschlagen.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Trockenlauf starten",
+      "text": "Der Trockenlauf führt alles probeweise aus und verändert nichts. Beliebig oft.",
+      "weiter": "weiter"
+    },
+    {
+      "ziel": "Befunde",
+      "text": "Blockierende Befunde müssen behoben werden, Warnungen lassen sich als „bewusst so“ quittieren.",
+      "weiter": "weiter"
+    }
+  ]
+}

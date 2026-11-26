@@ -1,0 +1,91 @@
+@page "/protokoll"
+@page "/entwicklung/postfach"
+@attribute [Authorize]
+@using SchulPerfekt.Adapters.Mocks
+@using SchulPerfekt.Application.Daten
+@using SchulPerfekt.Application.Rechte
+@using SchulPerfekt.Domain.Betrieb
+@using SchulPerfekt.Domain.Identitaet
+@using SchulPerfekt.Infrastructure.Betrieb
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject MockPostfach Postfach
+@inject Protokolldienst Protokolldienst
+@inject NavigationManager Nav
+
+@if (Nav.Uri.Contains("postfach"))
+{
+    <PageTitle>Postfach (Mock) – SchulPerfekt</PageTitle>
+    <h1>Postfach der Mock-Kanäle</h1>
+    <p class="sc-unter">Was im Echtbetrieb versendet wurde (Mail, Push, SMS, Druck – alles nur simuliert). Trockenläufe und Übung erscheinen hier nicht, sondern in ihrem Bericht bzw. der Übungs-Postbox.</p>
+    <section class="sc-karte">
+        <table class="sc-tabelle">
+            <thead><tr><th>Zeit</th><th>Kanal</th><th>An</th><th>Betreff</th><th>Signatur</th></tr></thead>
+            @foreach (var e in Postfach.Eintraege.Take(300))
+            {
+                <tr><td>@Schulzeit.Lokal(e.Zeitpunkt).ToString("dd.MM. HH:mm")</td><td>@e.Kanal</td><td>@e.Adresse</td><td>@e.Betreff</td><td>@(e.SignaturId is { } s ? Pseudonym.Kurz(s) : "–")</td></tr>
+            }
+        </table>
+        @if (uebungspost.Count > 0)
+        {
+            <h2>Übungs-Postbox (gesammelt, nicht versendet)</h2>
+            <table class="sc-tabelle">
+                @foreach (var e in uebungspost)
+                {
+                    <tr><td>@Schulzeit.Lokal(e.Zeitpunkt).ToString("dd.MM. HH:mm")</td><td>@e.Kanal</td><td>Diese Nachricht wäre an @e.Adresse gegangen</td><td>@e.Betreff</td></tr>
+                }
+            </table>
+        }
+    </section>
+}
+else
+{
+    <PageTitle>Protokoll – SchulPerfekt</PageTitle>
+    <h1>Protokoll</h1>
+    <p class="sc-unter">Nur anhängend, mit Prüfsummenkette (FK-00 R5, NFA-14). Personen nur pseudonym (Ids).</p>
+    @if (!darf)
+    {
+        <p class="sc-hinweis">Das Protokoll lesen Datenschutzbeauftragte und Systemverwaltung.</p>
+    }
+    else
+    {
+        <section class="sc-karte">
+            <div class="sc-zeile">
+                <RadzenButton Text="Kette prüfen" ButtonStyle="ButtonStyle.Light" Click="Pruefen" />
+                @if (kette is not null)
+                {
+                    <span class="@(kette == "intakt" ? "sc-pille gut" : "sc-pille krit")">@kette</span>
+                }
+            </div>
+            <table class="sc-tabelle">
+                <thead><tr><th>Nr.</th><th>Zeit</th><th>Art</th><th>Text</th><th>Gegenstand</th><th>Prüfsumme</th></tr></thead>
+                @foreach (var e in eintraege)
+                {
+                    <tr><td>@e.Nummer</td><td>@Schulzeit.Lokal(e.Zeitpunkt).ToString("dd.MM. HH:mm:ss")</td><td>@e.Art</td><td>@e.Text</td><td>@e.Gegenstandsart</td><td><code>@e.Pruefsumme[..10]</code></td></tr>
+                }
+            </table>
+        </section>
+    }
+}
+
+@code {
+    private bool darf;
+    private string? kette;
+    private List<Protokolleintrag> eintraege = [];
+    private List<Postausgangseintrag> uebungspost = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        (darf, eintraege, uebungspost) = await Arbeit.MitAsync(async sp =>
+        {
+            var d = await sp.GetRequiredService<Rechtepruefer>().HatRolleAsync(Rolle.Datenschutzbeauftragte, Rolle.Systemverwaltung);
+            var db = sp.GetRequiredService<Datenbank>();
+            var a = sp.GetRequiredService<SchulPerfekt.Application.Kern.Ausfuehrung>();
+            var e = d ? await db.Q<Protokolleintrag>().OrderByDescending(p => p.Nummer).Take(200).ToListAsync() : [];
+            var u = await db.Q<Postausgangseintrag>().Where(p => p.Status == Ausgangsstatus.Gesammelt && p.SchuleId == a.SchuleId && p.Kontext == Ausfuehrungskontext.Uebung)
+                .OrderByDescending(p => p.Zeitpunkt).Take(100).ToListAsync();
+            return (d, e, u);
+        });
+    }
+
+    private async Task Pruefen() => kette = await Protokolldienst.KettePruefenAsync() is { } n ? $"Bruch bei Eintrag {n}" : "intakt";
+}

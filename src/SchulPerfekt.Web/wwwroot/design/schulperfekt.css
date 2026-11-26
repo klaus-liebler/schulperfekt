@@ -1,0 +1,62 @@
+/*
+ * SchulPerfekt-Designschema – einzige Quelle aller Gestaltungswerte.
+ * Beschreibung und Regeln: docs/spezifikation/designschema.md
+ * Genutzt von der Verwaltung (app.css), der PWA unter /app (css/app.css) und der Dokumentation (Logo-Dateien in diesem Ordner).
+ */
+:root {
+    /* Markenfarben */
+    --sc-tanne: #1f5f45;          /* Primärfarbe: Navigation, Hauptknöpfe, Links, Logo */
+    --sc-tanne-dunkel: #164532;   /* gedrückt, Text auf Minze */
+    --sc-tanne-hell: #3c7d61;     /* Hover */
+    --sc-minze: #ddefe6;          /* aktive Auswahl, ruhige Hervorhebung */
+    --sc-sonne: #f2b33d;          /* Akzent, sparsam: Logo-Fenster, Zähler, Tour-Markierung */
+    --sc-sonne-hell: #fdf0d3;
+
+    /* Neutrale Farben */
+    --sc-tinte: #17241e;          /* Text */
+    --sc-schiefer: #56665d;       /* Nebentext */
+    --sc-nebel: #f5f7f4;          /* Seitenhintergrund */
+    --sc-weiss: #ffffff;          /* Karten, Flächen */
+    --sc-salbei: #ebf1ec;         /* Hover, zweite Fläche */
+    --sc-linie: #d5ded8;          /* Rahmen, Trennlinien */
+
+    /* Zustände – nie nur über Farbe, immer mit Text oder Symbol */
+    --sc-gut: #2c7a4c;   --sc-gut-hell: #dbeee2;
+    --sc-warn: #8f5400;  --sc-warn-hell: #fbebcf;
+    --sc-krit: #b3261e;  --sc-krit-hell: #f7dcd9;
+    --sc-info: #1f5a8a;  --sc-info-hell: #dde9f5;
+
+    /* Sonderkontexte */
+    --sc-uebung: #6b3f8f; --sc-uebung-hell: #efe4f7;   /* Übungsmodus (FK-11) */
+    --sc-ki: #3b3f9e;     --sc-ki-hell: #e6e8fb;       /* KI-Vorschlag (FK-10) */
+
+    /* Dunkle Anzeige (Monitore im Lehrerzimmer, Abstand lesbar) */
+    --sc-nacht: #0f1a13; --sc-nacht-text: #e9f3ec; --sc-nacht-linie: #2a3a2f;
+    --sc-nacht-krit: #ff8a80; --sc-nacht-warn: #ffd180;
+
+    /* Schrift: Systemschriften, keine Webfonts (offline, keine Drittanbieter) */
+    --sc-schrift: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Liberation Sans', sans-serif;
+    --sc-schrift-mono: ui-monospace, 'Cascadia Mono', 'Liberation Mono', monospace;
+    --sc-text-klein: 12px;
+    --sc-text: 14px;              /* Verwaltung */
+    --sc-text-app: 16px;          /* PWA, mobil */
+    --sc-text-h3: 14px;
+    --sc-text-h2: 16px;
+    --sc-text-h1: 22px;
+    --sc-text-titel: 28px;
+
+    /* Raster (4-px-Schritte), Ecken, Schatten */
+    --sc-abstand-1: 4px;
+    --sc-abstand-2: 8px;
+    --sc-abstand-3: 12px;
+    --sc-abstand-4: 16px;
+    --sc-abstand-5: 24px;
+    --sc-abstand-6: 32px;
+    --sc-ecke-klein: 6px;
+    --sc-ecke: 10px;
+    --sc-ecke-gross: 14px;
+    --sc-schatten: 0 1px 2px rgba(23, 36, 30, .06), 0 2px 8px rgba(23, 36, 30, .06);
+    --sc-fokus: 2px solid var(--sc-tanne);
+}
+
+:focus-visible { outline: var(--sc-fokus); outline-offset: 2px; }

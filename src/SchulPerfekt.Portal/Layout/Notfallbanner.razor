@@ -1,0 +1,35 @@
+@implements IDisposable
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+
+@* Laufende Notfalllage (Modul 12) für Beschäftigte: Anweisung und Link zum Lagebild, alle 15 Sekunden neu abgefragt *@
+@if (lage is not null)
+{
+    <div class="karte notfall @(lage.Uebung ? "uebung" : "")" role="alert">
+        <b>@(lage.Uebung ? "ÜBUNG: " : "NOTFALL: ")@lage.Art seit @lage.Beginn.ToLocalTime().ToString("HH:mm")</b>
+        <span>@lage.Anweisung</span>
+        <a class="knopf" href="/notfall">Lagebild öffnen und melden</a>
+    </div>
+}
+
+@code {
+    private Lagehinweis? lage;
+    private Timer? takt;
+
+    protected override void OnInitialized() =>
+        takt = new Timer(_ => InvokeAsync(async () => { await Laden(); StateHasChanged(); }), null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+
+    private async Task Laden()
+    {
+        try
+        {
+            lage = await Api.NotfallAsync();
+        }
+        catch (HttpRequestException)
+        {
+            // offline: zuletzt bekannter Stand bleibt
+        }
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

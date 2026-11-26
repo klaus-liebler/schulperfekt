@@ -1,0 +1,21 @@
+@*
+    Einheitlicher Einstieg zum Anlegen (FA-3229): „+ <Objekt> hinzufügen“ öffnet einen Dialog mit OK und Abbrechen.
+    Ist Anlegen nicht erlaubt, erklärt die Schaltfläche warum (FA-3207).
+*@
+@if (Freigabe is { Erlaubt: false })
+{
+    <span class="sc-warum" tabindex="0" data-warum="@Freigabe.Erklaerung" aria-label="@($"{Objekt} hinzufügen – nicht möglich: {Freigabe.Erklaerung}")">
+        <button type="button" class="sc-knopf sc-hinzufuegen" disabled tabindex="-1">+ @Objekt hinzufügen</button>
+    </span>
+}
+else
+{
+    <button type="button" class="sc-knopf sc-hinzufuegen" @onclick="Klick">+ @Objekt hinzufügen</button>
+}
+
+@code {
+    /// <summary>Bezeichnung im Singular, z. B. „Schlüssel“, „Aushang“, „Lern-App“.</summary>
+    [Parameter, EditorRequired] public string Objekt { get; set; } = "";
+    [Parameter] public EventCallback Klick { get; set; }
+    [Parameter] public Freigabe? Freigabe { get; set; }
+}

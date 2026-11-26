@@ -1,0 +1,113 @@
+@page "/personen/import"
+@attribute [Authorize]
+@using System.Text
+@using SchulPerfekt.Application.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Import aus SchILD-NRW – SchulPerfekt</PageTitle>
+<h1>Import aus SchILD-NRW</h1>
+<p class="sc-unter">Textexport aus SchILD-NRW (Kopfzeile mit Spaltennamen, Semikolon oder Komma) ⚑ Feldnamen gegen einen echten Export prüfen.
+    Erst Vorschau mit Dublettenprüfung, dann die gewählten Zeilen übernehmen. Fehlerhafte Zeilen halten den Rest nicht auf.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <label for="datei">Exportdatei</label>
+        <InputFile id="datei" OnChange="DateiGewaehlt" accept=".csv,.txt" />
+    </div>
+    <RadzenTextArea @bind-Value="inhalt" Rows="6" Style="width:100%;font-family:monospace" aria-label="Inhalt der Exportdatei"
+                    Placeholder="Nachname;Vorname;Geburtsdatum;Geschlecht;Klasse;Straße;PLZ;Ort" />
+    <div class="sc-zeile">
+        <RadzenButton Text="Vorschau" Icon="preview" Click="Vorschau" />
+        <label>aufnehmen ab</label><RadzenDatePicker @bind-Value="ab" DateFormat="dd.MM.yyyy" aria-label="aufnehmen ab" />
+    </div>
+</section>
+
+@if (zeilen.Count > 0)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>Vorschau (@zeilen.Count Zeilen)</h2>
+            <span class="sc-pille gut">@zeilen.Count(z => z.Status == Importstatus.Neu) neu</span>
+            <span class="sc-pille warn">@zeilen.Count(z => z.Status is Importstatus.MoeglicheDublette or Importstatus.SchonAnDerSchule) Dubletten</span>
+            <span class="sc-pille krit">@zeilen.Count(z => z.Status == Importstatus.Fehler) Fehler</span>
+        </div>
+        <table class="sc-tabelle">
+            <thead><tr><th></th><th>Zeile</th><th>Name</th><th>Geburtsdatum</th><th>Klasse</th><th>Anschrift</th><th>Status</th></tr></thead>
+            @foreach (var z in zeilen)
+            {
+                <tr>
+                    <td><input type="checkbox" checked="@auswahl.Contains(z.Nr)" disabled="@(z.Status != Importstatus.Neu)" @onchange="@(() => Umschalten(z.Nr))" aria-label="@($"Zeile {z.Nr} übernehmen")" /></td>
+                    <td>@z.Nr</td>
+                    <td>@z.Nachname, @z.Vorname</td>
+                    <td>@z.Geburtsdatum?.ToString("dd.MM.yyyy")</td>
+                    <td>@z.Klasse</td>
+                    <td>@(z.Strasse is null ? "" : $"{z.Strasse}, {z.Postleitzahl} {z.Ort}")</td>
+                    <td>
+                        <span class="sc-pille @(z.Status switch { Importstatus.Neu => "gut", Importstatus.Fehler => "krit", _ => "warn" })">@z.Status.Anzeigetext()</span>
+                        @if (z.Hinweis is { } h) { <span class="sc-leise">@h</span> }
+                    </td>
+                </tr>
+            }
+        </table>
+        <BegruendeterButton Text="@($"{auswahl.Count} Zeilen übernehmen")" Icon="upload" Click="Uebernehmen"
+                            Freigabe="@(auswahl.Count == 0 ? Freigabe.Nein("KEINE_AUSWAHL", "Keine übernehmbare Zeile gewählt (Dubletten bitte in der Personenakte klären).") : null)" />
+        @foreach (var h in hinweise)
+        {
+            <p class="sc-hinweis">@h</p>
+        }
+    </section>
+}
+
+@code {
+    private string inhalt = "";
+    private DateTime ab = Spieluhr.Heute;
+    private IReadOnlyList<Schildzeile> zeilen = [];
+    private readonly HashSet<int> auswahl = [];
+    private IReadOnlyList<string> hinweise = [];
+    private NaechsteSchritte? folge;
+
+    private async Task DateiGewaehlt(InputFileChangeEventArgs e)
+    {
+        using var ms = new MemoryStream();
+        await e.File.OpenReadStream(5_000_000).CopyToAsync(ms);
+        var bytes = ms.ToArray();
+        try
+        {
+            inhalt = new UTF8Encoding(false, true).GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            inhalt = Encoding.Latin1.GetString(bytes); // ältere Exporte in ANSI
+        }
+
+        await Vorschau();
+    }
+
+    private async Task Vorschau()
+    {
+        zeilen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<SchildImport>().VorschauAsync(inhalt)) ?? [];
+        auswahl.Clear();
+        auswahl.UnionWith(zeilen.Where(z => z.Status == Importstatus.Neu).Select(z => z.Nr));
+        hinweise = [];
+    }
+
+    private void Umschalten(int nr)
+    {
+        if (!auswahl.Remove(nr))
+        {
+            auswahl.Add(nr);
+        }
+    }
+
+    private async Task Uebernehmen()
+    {
+        var e = await Arbeit.VersuchenAsync(async sp => await sp.GetRequiredService<SchildImport>().UebernehmenAsync(inhalt, auswahl.ToList(), DateOnly.FromDateTime(ab)));
+        if (e.Hinweise is not null)
+        {
+            hinweise = e.Hinweise;
+            folge = NaechsteSchritte.Mit($"{e.Uebernommen} Personen übernommen.", new Folgeschritt("Zur Klassenübersicht", "personen", true));
+            await Vorschau();
+        }
+    }
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Planungsschicht (FK-05): Bausteinkatalog, Prüfer, Löser (OR-Tools CP-SAT), Begründungen. -->
+  <ItemGroup>
+    <PackageReference Include="Google.OrTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchulPerfekt.Planung.Tests" />
+  </ItemGroup>
+</Project>

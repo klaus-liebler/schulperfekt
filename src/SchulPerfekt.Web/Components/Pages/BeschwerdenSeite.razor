@@ -1,0 +1,126 @@
+@page "/beschwerden"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Wohlbefinden
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Wohlbefinden
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Beschwerden – SchulPerfekt</PageTitle>
+<h1>Beschwerden</h1>
+<p class="sc-unter">Beschwerden von Eltern und Dritten annehmen, zuständig zuordnen, Frist verfolgen und beantworten (Modul 24, FA-2405). Die zuständige Person bekommt
+    eine Aufgabe; überfällige Beschwerden erscheinen bei der Schulleitung. Zuständige sehen hier nur ihre eigenen.</p>
+
+<section class="sc-karte">
+    <div class="sc-zeile">
+        @if (verwalten)
+        {
+            <Anlegen Objekt="Beschwerde" Ok="Aufnehmen" Breite="680px" Geoeffnet="Leeren"
+                     Grund="@(string.IsNullOrWhiteSpace(absender) ? "Bitte angeben, von wem die Beschwerde kommt." : string.IsNullOrWhiteSpace(betreff) ? "Bitte einen Betreff angeben."
+                            : string.IsNullOrWhiteSpace(text) ? "Bitte den Inhalt festhalten." : zustaendig is null ? "Bitte die zuständige Person wählen." : null)">
+                <div class="sc-zeile">
+                    <RadzenDropDown TValue="Beschwerdekanal" @bind-Value="kanal" Data="@Kanaele" TextProperty="Text" ValueProperty="Wert" Style="width:140px" aria-label="Kanal" />
+                    <div style="flex:1"><Personenauswahl Value="absenderPerson" ValueChanged="@((Personenkurz? p) => { absenderPerson = p; if (p is not null) absender = p.Anzeigename; })"
+                                     Suche="@((sp, t) => sp.GetRequiredService<BeschwerdeDienst>().PersonenSuchenAsync(t, false))" Platzhalter="Eltern suchen (optional) …" /></div>
+                </div>
+                <input class="rz-textbox" @bind="absender" @bind:event="oninput" placeholder="Absender, wie angegeben" aria-label="Absender" />
+                <input class="rz-textbox" @bind="betreff" @bind:event="oninput" placeholder="Betreff, z. B. Lautstärke in der Mensa" aria-label="Betreff" />
+                <RadzenTextArea @bind-Value="text" Rows="4" Placeholder="Worum geht es?" aria-label="Inhalt" />
+                <label class="sc-feldname">Zuständig</label>
+                <Personenauswahl @bind-Value="zustaendig" Suche="@((sp, t) => sp.GetRequiredService<BeschwerdeDienst>().PersonenSuchenAsync(t, true))" Platzhalter="Name eintippen …" />
+                <div class="sc-zeile"><label>Frist</label><RadzenDatePicker TValue="DateTime" @bind-Value="frist" DateFormat="dd.MM.yyyy" /></div>
+            </Anlegen>
+        }
+        <label><input type="checkbox" @bind="erledigte" @bind:after="Laden" /> auch beantwortete</label>
+    </div>
+    <table class="sc-tabelle">
+        <thead><tr><th>Eingang</th><th>Absender</th><th>Betreff</th><th>Zuständig</th><th>Frist</th><th></th></tr></thead>
+        @foreach (var b in liste)
+        {
+            <tr class="@(b.BeantwortetAm is null ? "" : "sc-leise")">
+                <td>@b.Eingang.ToString("dd.MM.")<br /><span class="sc-leise">@b.Kanal.Anzeigetext()</span></td>
+                <td>@b.Absender</td>
+                <td><b>@b.Betreff</b><div class="sc-leise">@b.Text</div>@if (b.Antwort is { } a) { <div class="sc-info">Antwort vom @b.BeantwortetAm?.ToString("dd.MM."): @a</div> }</td>
+                <td>@b.Zustaendig</td>
+                <td>@if (b.BeantwortetAm is null) { <span class="sc-pille @(b.Ueberfaellig(Spieluhr.HeuteDatum) ? "krit" : "")">@b.Frist.ToString("dd.MM.")@(b.Ueberfaellig(Spieluhr.HeuteDatum) ? " überfällig" : "")</span> }</td>
+                <td>
+                    @if (b.BeantwortetAm is null)
+                    {
+                        <Anlegen Objekt="Antwort" Titel="@($"Antwort: {b.Betreff}")" OkText="Antwort festhalten" Breite="640px" Ok="@(() => Beantworten(b))"
+                                 Geoeffnet="@(() => antwort = "")" Grund="@(string.IsNullOrWhiteSpace(antwort) ? "Bitte die Antwort eintragen." : null)"
+                                 Hinweis="Vorlage wählen und anpassen. Versand an die Eltern über Nachrichten oder Brief.">
+                            <div class="sc-zeile">@foreach (var v in BeschwerdeDienst.Vorlagen)
+                                {
+                                    <button type="button" class="sc-knopf leicht klein" @onclick="() => antwort = BeschwerdeDienst.Vorlage(v, b.Frist)">@v.Name</button>
+                                }</div>
+                            <RadzenTextArea @bind-Value="antwort" Rows="6" aria-label="Antwort" />
+                        </Anlegen>
+                        @if (verwalten)
+                        {
+                            <Anlegen Objekt="Zuständigkeit" Titel="Zuständigkeit ändern" OkText="Ändern" Ok="@(() => Umverteilen(b))" Geoeffnet="@(() => zustaendig = null)"
+                                     Grund="@(zustaendig is null ? "Bitte die neue zuständige Person wählen." : null)">
+                                <Personenauswahl @bind-Value="zustaendig" Suche="@((sp, t) => sp.GetRequiredService<BeschwerdeDienst>().PersonenSuchenAsync(t, true))" />
+                            </Anlegen>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+    @if (liste.Count == 0)
+    {
+        <p class="sc-leise">Keine offenen Beschwerden.</p>
+    }
+</section>
+
+@code {
+    private sealed record Wahl(Beschwerdekanal Wert, string Text);
+
+    private static readonly List<Wahl> Kanaele = Enum.GetValues<Beschwerdekanal>().Select(k => new Wahl(k, k.Anzeigetext())).ToList();
+
+    private IReadOnlyList<Beschwerdezeile> liste = [];
+    private bool verwalten, erledigte;
+    private Beschwerdekanal kanal = Beschwerdekanal.Telefon;
+    private string absender = "", betreff = "", text = "", antwort = "";
+    private Personenkurz? absenderPerson, zustaendig;
+    private DateTime frist;
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private void Leeren()
+    {
+        kanal = Beschwerdekanal.Telefon;
+        absender = betreff = text = "";
+        absenderPerson = zustaendig = null;
+        frist = Spieluhr.Heute.AddDays(BeschwerdeDienst.StandardfristTage);
+    }
+
+    private async Task Laden() => (verwalten, liste) = await Arbeit.MitAsync(async sp =>
+    {
+        var r = sp.GetRequiredService<SchulPerfekt.Application.Rechte.Rechtepruefer>();
+        var b = SchulPerfekt.Application.Rechte.Gegenstandsbereich.Schule(sp.GetRequiredService<Ausfuehrung>().Schule);
+        var v = (await r.PruefenAsync(SchulPerfekt.Application.Rechte.Taetigkeit.Erfassen, SchulPerfekt.Application.Rechte.Datenkategorie.Beschwerden, b)).Erlaubt;
+        return (v, await sp.GetRequiredService<BeschwerdeDienst>().ListeAsync(erledigte));
+    });
+
+    private async Task<bool> Aufnehmen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<BeschwerdeDienst>().AufnehmenAsync(kanal, absender, betreff, text, zustaendig!.Id,
+            absenderPerson?.Id, DateOnly.FromDateTime(frist))) is not null;
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Beantworten(Beschwerdezeile b)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<BeschwerdeDienst>().BeantwortenAsync(b.Id, antwort); return true; });
+        await Laden();
+        return ok;
+    }
+
+    private async Task<bool> Umverteilen(Beschwerdezeile b)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<BeschwerdeDienst>().UmverteilenAsync(b.Id, zustaendig!.Id); return true; });
+        await Laden();
+        return ok;
+    }
+}

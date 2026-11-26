@@ -1,0 +1,159 @@
+@page "/schuljahreswechsel"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Schuljahreswechsel
+@using SchulPerfekt.Domain.Schuljahreswechsel
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Schuljahreswechsel – SchulPerfekt</PageTitle>
+@if (stand is null)
+{
+    <h1>@(Titel)</h1>
+    <p class="sc-hinweis">Diese Seite nutzen Schulleitung und Sekretariat (bei der Schulanmeldung auch die Koordination). Ihnen fehlt dafür das Recht.</p>
+    return;
+}
+<div class="sc-kopf">
+    <div>
+        <h1>Schuljahreswechsel zum @stand.Vorhaben.Stichtag.ToString("dd.MM.yyyy")</h1>
+        <p class="sc-unter">Neun Schritte; beliebig oft als Trockenlauf, scharf nach Vier-Augen-Freigabe. Alle Änderungen gelten ab Stichtag (F3) – bis dahin merkt der Echtbetrieb nichts, und Rückgängig ist ein normaler Gegenvorgang.</p>
+    </div>
+    <span class="sc-pille @(stand.Status == Wechselstatus.ScharfGeschaltet ? "gut" : "")">@stand.Status.Anzeigetext()</span>
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte">
+    <ol class="sc-zeile" style="list-style:none;padding:0;gap:6px">
+        @foreach (var (nr, name) in schritte)
+        {
+            <li><span class="sc-pille @(Fertig(nr) ? "gut" : "")">@nr. @name</span></li>
+        }
+    </ol>
+    <div class="sc-zeile">
+        <RadzenButton Text="1–5: Vorschläge übernehmen" ButtonStyle="ButtonStyle.Light" Click="Vorschlaege" />
+        <RadzenButton Text="4: Klassenbildung (Optimierer)" ButtonStyle="ButtonStyle.Light" Click="Klassenbildung" />
+        <RadzenButton Text="7: Trockenlauf starten" Icon="science" Click="Trockenlauf" IsBusy="@laeuft" BusyText="Trockenlauf läuft …" />
+        <BegruendeterButton Text="9: Freigeben / scharf schalten" ButtonStyle="ButtonStyle.Warning" Click="Freigeben" Freigabe="@darf" />
+        @if (stand.Status == Wechselstatus.ScharfGeschaltet)
+        {
+            <RadzenButton Text="Zurücknehmen (vor Stichtag) …" ButtonStyle="ButtonStyle.Danger" Click="Zuruecknehmen" />
+        }
+    </div>
+    @if (stand.LetzterLauf is { } l)
+    {
+        <p class="@(stand.LaufAktuell ? "sc-info" : "sc-hinweis")">Letzter Trockenlauf Nr. @l.Nummer vom @Schulzeit.Lokal(l.Zeitpunkt).ToString("dd.MM. HH:mm"): @l.AnzahlAenderungen Änderungen, @l.AnzahlPostausgang Nachrichten würden versendet, Dauer @l.Dauer.TotalSeconds.ToString("0.0") s.
+            @(stand.LaufAktuell ? "" : "Veraltet: seitdem hat sich der Eingabestand geändert.") Freigaben: @stand.Freigaben.Count von 2.</p>
+    }
+</section>
+@if (bericht is { } b)
+{
+    <section class="sc-karte">
+        <h2>Bericht Trockenlauf Nr. @b.Laufnummer</h2>
+        @foreach (var v in b.Vergleich)
+        {
+            <p class="sc-info">@v</p>
+        }
+        <p>Postausgang (würde versendet): @b.PostausgangAnzahl · Stichproben: @string.Join(" | ", b.Postausgang)</p>
+        <details><summary>Änderungen je Person (@b.Aenderungen.Count)</summary><ul>@foreach (var a in b.Aenderungen.Take(300)) { <li>@a</li> }</ul></details>
+    </section>
+}
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Befunde</h2>
+        @if (stand.Befunde.Count == 0)
+        {
+            <p class="sc-info">Keine Befunde.</p>
+        }
+        @foreach (var f in stand.Befunde)
+        {
+            <div class="sc-zeile"><span class="sc-pille @(f.Stufe == Befundstufe.Blockierend ? "krit" : f.Stufe == Befundstufe.Warnung ? "warn" : "")">@f.Stufe</span> Schritt @f.Schritt: @f.Text
+                @if (f.Stufe == Befundstufe.Warnung) { <RadzenButton Text="bewusst so" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Quittieren(f.Code))" /> }</div>
+        }
+    </section>
+    <section class="sc-karte">
+        <h2>Klassen @(stand.Klassen.Count)</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Klasse</th><th>Kinder</th><th>Mädchen</th><th>Kapazität</th><th>Klassenleitung</th><th>Raum</th></tr></thead>
+            @foreach (var k in stand.Klassen)
+            {
+                <tr><td>@k.Name</td><td>@k.Kinder</td><td>@k.Maedchen</td><td>@k.Kapazitaet</td><td>@k.Klassenleitung</td><td>@k.Raum</td></tr>
+            }
+        </table>
+    </section>
+</div>
+<section class="sc-karte">
+    <h2>Kinder (@stand.Kinder.Count)</h2>
+    <table class="sc-tabelle">
+        <thead><tr><th>Name</th><th>bisher</th><th>Herkunft</th><th>Versetzung</th><th>neue Klasse</th><th>Abgang</th><th></th></tr></thead>
+        @foreach (var k in stand.Kinder.Take(500))
+        {
+            <tr><td>@k.Name</td><td>@k.AlteKlasse</td><td>@k.Herkunft</td><td>@k.Ergebnis</td><td>@k.Zielklasse</td><td>@k.Abgangsgrund</td>
+                <td>@if (k.Ergebnis == Versetzungsergebnis.Versetzt) { <RadzenButton Text="Wiederholung" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Wiederholung(k.PersonId))" /> }</td></tr>
+        }
+    </table>
+</section>
+
+@code {
+    private const string Titel = "Schuljahreswechsel";
+    private Wechselstand? stand;
+    private Wechselbericht? bericht;
+    private Freigabe? darf;
+    private NaechsteSchritte? folge;
+    private bool laeuft;
+    private static readonly (int, string)[] schritte = [(1, "Neuanmeldungen"), (2, "Abgänge"), (3, "Versetzung"), (4, "Klassenbildung"), (5, "Klassenleitungen"), (6, "Folgewirkungen"), (7, "Trockenlauf"), (8, "Kontrolle"), (9, "Scharf schalten")];
+
+    private bool Fertig(int nr) => stand is { } s && nr switch
+    {
+        1 => s.Kinder.Any(k => k.Herkunft == "Aufnahmeverfahren"),
+        2 => s.Kinder.Any(k => k.Abgangsgrund is not null),
+        3 => s.Kinder.Where(k => k.Abgangsgrund is null && k.AlteKlasse is not null).All(k => k.Ergebnis is not null),
+        4 => s.Befunde.All(b => b.Code != "OHNE_KLASSE") && s.Klassen.Count > 0,
+        5 => s.Befunde.All(b => b.Code != "OHNE_KLASSENLEITUNG"),
+        6 or 7 => s.LetzterLauf is not null,
+        8 => s.LaufAktuell && s.Befunde.All(b => b.Stufe != Befundstufe.Blockierend),
+        _ => s.Status == Wechselstatus.ScharfGeschaltet,
+    };
+
+    protected override async Task OnInitializedAsync() => await Laden();
+
+    private async Task Laden()
+    {
+        stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().StandAsync());
+        darf = await Arbeit.MitAsync<WechselDienst, Freigabe>(d => d.DarfFreigebenAsync());
+        darf = darf.Erlaubt ? null : darf;
+    }
+
+    private async Task Vorschlaege() { folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().VorschlaegeAnlegenAsync()); await Laden(); }
+
+    private async Task Klassenbildung() { folge = (await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().KlassenbildungAsync())).Folge; await Laden(); }
+
+    private async Task Trockenlauf()
+    {
+        laeuft = true;
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().TrockenlaufAsync());
+        bericht = e.Bericht;
+        laeuft = false;
+        if (e.Lauf is not null)
+        {
+            folge = NaechsteSchritte.Mit($"Trockenlauf Nr. {e.Lauf.Nummer} fertig – keine Echtdaten verändert.", new Folgeschritt("Bericht prüfen", "#bericht", true), new Folgeschritt("Bericht als PDF", "dokumente"));
+        }
+
+        await Laden();
+    }
+
+    private async Task Freigeben() { folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().FreigebenAsync()); await Laden(); }
+
+    private async Task Zuruecknehmen()
+    {
+        if (!await Dialoge.BestaetigenAsync("Alle freigegebenen Änderungen des Schuljahreswechsels (Versetzungen, Klassen, Klassenleitungen) werden zurückgenommen; verschickte Briefe bleiben verschickt.",
+                "Schuljahreswechsel zurücknehmen?", "Zurücknehmen"))
+        {
+            return;
+        }
+
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().ZuruecknehmenAsync("von der Schulleitung zurückgenommen"));
+        await Laden();
+    }
+
+    private async Task Quittieren(string code) { await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WechselDienst>().QuittierenAsync(code, "bewusst so"); return true; }); await Laden(); }
+
+    private async Task Wiederholung(Guid person) { folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<WechselDienst>().VersetzungSetzenAsync(person, Versetzungsergebnis.Wiederholung)); await Laden(); }
+}

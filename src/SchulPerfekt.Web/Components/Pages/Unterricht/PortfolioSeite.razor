@@ -1,0 +1,127 @@
+@page "/portfolio"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Lernen
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Lernen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject DialogService Dialoge
+
+<PageTitle>Portfolio und Wettbewerbe – SchulPerfekt</PageTitle>
+<h1>Portfolio und Wettbewerbe</h1>
+<p class="sc-unter">Das ePortfolio gehört dem Kind (Modul 26): Arbeiten und Reflexionen legt es in der App selbst an und gibt Einträge für Bewerbungen frei.
+    Sie tragen Zertifikate, Bescheinigungen und Wettbewerbsergebnisse ein. Eltern lesen mit.</p>
+
+<RadzenTabs>
+    <Tabs>
+        <RadzenTabsItem Text="Portfolio eines Kindes">
+            <section class="sc-karte">
+                <div style="max-width:420px"><Personenauswahl Value="kind" ValueChanged="KindGewaehlt" Platzhalter="Kind eintippen …" /></div>
+                @if (kind is not null)
+                {
+                    <Anlegen Objekt="Zertifikat oder Bescheinigung" Ok="EintragAnlegen" Geoeffnet="@(() => { titel = inhalt = ""; art = Portfolioart.Zertifikat; })"
+                             Grund="@(string.IsNullOrWhiteSpace(titel) ? "Bitte einen Titel eintragen." : null)" Hinweis="@($"für {kind.Anzeigename}")">
+                        <RadzenDropDown TValue="Portfolioart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+                        <input class="rz-textbox" @bind="titel" @bind:event="oninput" placeholder="z. B. Seepferdchen, Lesepass Stufe 3" aria-label="Titel" />
+                        <RadzenTextArea @bind-Value="inhalt" Rows="2" Placeholder="Bemerkung (optional)" aria-label="Bemerkung" />
+                    </Anlegen>
+                    <table class="sc-tabelle">
+                        @foreach (var e in eintraege)
+                        {
+                            <tr><td><span class="sc-pille">@e.Art.Anzeigetext()</span></td><td><b>@e.Titel</b> @if (e.Inhalt is { } i) { <span class="sc-leise">– @i</span> }</td>
+                                <td>@e.Datum.ToString("dd.MM.yyyy")</td><td class="sc-leise">@e.Von</td><td>@(e.Freigegeben ? "★ für Bewerbungen freigegeben" : "")</td></tr>
+                        }
+                    </table>
+                    @if (eintraege.Count == 0) { <p class="sc-leise">Noch keine Einträge.</p> }
+                }
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Wettbewerbe">
+            <section class="sc-karte">
+                <Anlegen Objekt="Wettbewerb" Ok="WettbewerbAnlegen" Breite="680px" Geoeffnet="@(() => { wName = ""; teilnehmer.Clear(); })"
+                         Grund="@(string.IsNullOrWhiteSpace(wName) ? "Bitte den Namen eintragen." : teilnehmer.Count == 0 ? "Bitte Teilnehmende wählen." : null)">
+                    <input class="rz-textbox" @bind="wName" @bind:event="oninput" placeholder="z. B. Känguru der Mathematik 2027" aria-label="Name" />
+                    <div class="sc-zeile"><label>Datum</label><RadzenDatePicker TValue="DateTime" @bind-Value="wDatum" DateFormat="dd.MM.yyyy" />
+                        <RadzenDropDown TValue="Guid" Value="@wKlasse" ValueChanged="@((Guid k) => KlasseGewaehlt(k))" Data="@klassen" TextProperty="Name" ValueProperty="Id" Placeholder="Klasse" /></div>
+                    @foreach (var p in klassenkinder)
+                    {
+                        <label><input type="checkbox" checked="@teilnehmer.Contains(p.Id)" @onchange="@(() => { if (!teilnehmer.Remove(p.Id)) teilnehmer.Add(p.Id); })" /> @p.Anzeigename</label>
+                    }
+                </Anlegen>
+                @foreach (var w in wettbewerbe)
+                {
+                    <h3>@w.Name <span class="sc-leise">@w.Datum.ToString("dd.MM.yyyy")</span></h3>
+                    <table class="sc-tabelle">
+                        @foreach (var t in w.Teilnehmende)
+                        {
+                            <tr><td>@t.Name</td><td>@(t.Ergebnis ?? "–")</td>
+                                <td><button type="button" class="sc-knopf leicht klein" @onclick="() => Ergebnis(w, t.Kind, t.Name)">Ergebnis …</button></td></tr>
+                        }
+                    </table>
+                }
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Portfolioart>> Arten = Anzeige.Liste([Portfolioart.Zertifikat, Portfolioart.Bescheinigung]);
+    private Personenkurz? kind;
+    private IReadOnlyList<Portfoliozeile> eintraege = [];
+    private IReadOnlyList<Wettbewerbszeile> wettbewerbe = [];
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private IReadOnlyList<Personenkurz> klassenkinder = [];
+    private readonly HashSet<Guid> teilnehmer = [];
+    private Portfolioart art = Portfolioart.Zertifikat;
+    private string titel = "", inhalt = "", wName = "", ergebnisText = "";
+    private DateTime wDatum = Spieluhr.Heute.AddDays(14);
+    private Guid wKlasse;
+
+    protected override async Task OnInitializedAsync()
+    {
+        klassen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<Personenakte>().KlassenAsync(); } catch (FachlicherFehler) { return []; } });
+        wettbewerbe = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PortfolioDienst>().WettbewerbeAsync()) ?? [];
+    }
+
+    private async Task KindGewaehlt(Personenkurz? p)
+    {
+        kind = p;
+        eintraege = p is null ? [] : await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PortfolioDienst>().PortfolioAsync(p.Id)) ?? [];
+    }
+
+    private async Task<bool> EintragAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<PortfolioDienst>().EintragAsync(kind!.Id, art, titel, inhalt)) is not null;
+        await KindGewaehlt(kind);
+        return ok;
+    }
+
+    private async Task KlasseGewaehlt(Guid k)
+    {
+        wKlasse = k;
+        klassenkinder = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Personenakte>().MitgliederAsync(k)) ?? [];
+    }
+
+    private async Task<bool> WettbewerbAnlegen()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<PortfolioDienst>().WettbewerbAsync(wName, DateOnly.FromDateTime(wDatum), teilnehmer.ToList())) is not null;
+        wettbewerbe = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PortfolioDienst>().WettbewerbeAsync()) ?? [];
+        return ok;
+    }
+
+    private async Task Ergebnis(Wettbewerbszeile w, Guid k, string name)
+    {
+        ergebnisText = "";
+        var res = await Dialoge.OpenAsync($"Ergebnis für {name}", ds =>
+            @<div>
+                <p class="sc-unter">@w.Name – das Ergebnis erscheint im Portfolio des Kindes.</p>
+                <input class="rz-textbox" style="width:100%" @bind="ergebnisText" @bind:event="oninput" placeholder="z. B. 2. Platz der Schule, 87 Punkte" aria-label="Ergebnis" />
+                <div class="sc-dialogfuss"><button type="button" class="sc-knopf leicht" @onclick="() => ds.Close(false)">Abbrechen</button>
+                    <button type="button" class="sc-knopf" @onclick="() => ds.Close(true)">Eintragen</button></div>
+            </div>, new DialogOptions { Width = "480px" });
+        if (res is true && !string.IsNullOrWhiteSpace(ergebnisText))
+        {
+            await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<PortfolioDienst>().ErgebnisAsync(w.Id, k, ergebnisText); return true; });
+            wettbewerbe = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PortfolioDienst>().WettbewerbeAsync()) ?? [];
+        }
+    }
+}

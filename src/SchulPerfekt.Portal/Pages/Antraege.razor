@@ -1,0 +1,104 @@
+@page "/entschuldigung"
+@page "/beurlaubung"
+@page "/einwilligungen"
+@using SchulPerfekt.Fachregeln.Portal
+@inject Api Api
+@inject NavigationManager Nav
+
+@if (Nav.Uri.Contains("einwilligungen"))
+{
+    <PageTitle>Einwilligungen – SchulPerfekt</PageTitle>
+    <h1>Einwilligungen</h1>
+    <p class="leise">Freiwillig und jederzeit widerrufbar. Eine Einwilligung gilt für genau diese Textversion.</p>
+    @foreach (var e in einwilligungen)
+    {
+        <div class="karte">
+            <b>@e.Zweck – @e.Kind</b>
+            <p style="margin:0">@e.Text</p>
+            <span class="leise">Stand: @e.Stand</span>
+            <div class="wahl">
+                <button class="@(e.MeineAntwort == true ? "an" : "")" @onclick="@(() => Einwilligen(e, true))">Ich willige ein</button>
+                <button class="@(e.MeineAntwort == false ? "an" : "")" @onclick="@(() => Einwilligen(e, false))">Nein / widerrufen</button>
+            </div>
+        </div>
+    }
+}
+else
+{
+    var beurlaubung = Nav.Uri.Contains("beurlaubung");
+    <PageTitle>@(beurlaubung ? "Beurlaubung" : "Entschuldigung") – SchulPerfekt</PageTitle>
+    <h1>@(beurlaubung ? "Beurlaubung beantragen" : "Entschuldigung einreichen")</h1>
+    <div class="karte">
+        <select @bind="kind" aria-label="Kind">
+            @foreach (var k in kinder)
+            {
+                <option value="@k.KindId">@k.Name (@k.Klasse)</option>
+            }
+        </select>
+        <label>von <input type="date" @bind="von" /></label>
+        <label>bis einschließlich <input type="date" @bind="bis" /></label>
+        @if (beurlaubung)
+        {
+            <select @bind="anlass" aria-label="Anlass"><option>Familienfeier</option><option>Religiöser Feiertag</option><option>Arzttermin (planbar)</option><option>Sonstiges</option></select>
+        }
+        else
+        {
+            <label class="zeile"><input type="checkbox" @bind="attest" style="width:auto" /> Attest liegt vor</label>
+        }
+        <textarea @bind="text" rows="2" placeholder="Bemerkung (optional, keine Diagnosen)"></textarea>
+        <button class="gross" @onclick="@(() => Senden(beurlaubung))">Absenden</button>
+    </div>
+}
+@if (meldung is not null)
+{
+    <p class="ok" role="status">@meldung</p>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "kind")] public Guid? KindVorgabe { get; set; }
+    private List<Kind> kinder = [];
+    private List<Einwilligungszeile> einwilligungen = [];
+    private Guid kind;
+    private DateOnly von = Uhr.HeuteDatum, bis = Uhr.HeuteDatum;
+    private string anlass = "Familienfeier", text = "";
+    private bool attest;
+    private string? meldung;
+
+    protected override async Task OnInitializedAsync()
+    {
+        kinder = await Api.HolenAsync<List<Kind>>("kinder");
+        kind = KindVorgabe ?? kinder.FirstOrDefault()?.KindId ?? Guid.Empty;
+        if (Nav.Uri.Contains("einwilligungen"))
+        {
+            einwilligungen = await Api.HolenAsync<List<Einwilligungszeile>>("einwilligungen");
+        }
+    }
+
+    private async Task Senden(bool beurlaubung)
+    {
+        try
+        {
+            meldung = beurlaubung
+                ? (await Api.SendenAsync<Folge>("beurlaubung", new Beurlaubungsanfrage(kind, von, bis, anlass, text))).Meldung
+                : (await Api.SendenAsync<Folge>("entschuldigung", new Entschuldigungsanfrage(kind, von, bis, attest, text))).Meldung;
+        }
+        catch (Ablehnung a)
+        {
+            meldung = a.Fehler.Text;
+        }
+    }
+
+    private async Task Einwilligen(Einwilligungszeile e, bool ja)
+    {
+        try
+        {
+            meldung = (await Api.SendenAsync<Folge>("einwilligung", new Einwilligungsanfrage(e.KindId, e.TextId, ja))).Meldung;
+        }
+        catch (Ablehnung a)
+        {
+            meldung = a.Fehler.Text;
+        }
+
+        einwilligungen = await Api.HolenAsync<List<Einwilligungszeile>>("einwilligungen");
+    }
+}

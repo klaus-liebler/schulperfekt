@@ -1,0 +1,171 @@
+@page "/klassenbuch/stunde/{Id:guid}"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Klassenbuch
+@using SchulPerfekt.Domain.Klassenbuch
+@using SchulPerfekt.Application.Notfall
+@using SchulPerfekt.Domain.Notfall
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Stunde – SchulPerfekt</PageTitle>
+@if (liste is null)
+{
+    <p class="sc-leise">Wird geladen …</p>
+    return;
+}
+<div class="sc-kopf">
+    <div>
+        <h1>@liste.Stunde.Lerngruppentext · @liste.Stunde.FachName · @liste.Stunde.Stunde. Stunde</h1>
+        <p class="sc-unter">@tag.ToString("dddd, dd.MM.yyyy"), @liste.Stunde.Beginn.ToString("HH:mm")–@liste.Stunde.Ende.ToString("HH:mm"), Raum @liste.Stunde.Raum
+            @if (liste.Stunde.VertretungKuerzel is { } v) { <span class="sc-pille warn">Vertretung @v</span> }</p>
+    </div>
+    @if (liste.Stunde.Lerngruppen.Count == 1)
+    {
+        <div class="sc-zeile">
+            <a class="sc-knopf" href="@($"quiz?lerngruppe={liste.Stunde.Lerngruppen[0]}")">Podium starten</a>
+            <a href="@($"werkzeuge?lerngruppe={liste.Stunde.Lerngruppen[0]}")">Werkzeug einsetzen</a>
+        </div>
+    }
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+@if (liste.Arbeitsauftrag is { } auftrag)
+{
+    <p class="sc-info"><b>Arbeitsauftrag der Fachlehrkraft:</b> @auftrag</p>
+}
+@if (hinweise is { Count: > 0 })
+{
+    <details class="sc-karte" open="@hinweise.Any(h => h.Hinweise.Any(x => x.Schweregrad == Schweregrad.Lebensbedrohlich))">
+        <summary><b>Notfallhinweise in dieser Lerngruppe (@hinweise.Count)</b> – im Notfall zuerst 112</summary>
+        @foreach (var h in hinweise)
+        {
+            <div class="sc-zeile">
+                <b>@h.Name</b>
+                @foreach (var x in h.Hinweise)
+                {
+                    <span class="sc-pille @(x.Schweregrad == Schweregrad.Lebensbedrohlich ? "krit" : "warn")">@x.Bezeichnung</span>
+                    <span>@x.Handlungsplan@(x.Medikament is { } m ? $" · {m} ({x.Aufbewahrungsort})" : "")</span>
+                }
+            </div>
+            <div class="sc-zeile sc-leise">@foreach (var (name, tel) in h.Kontakte) { <a href="@($"tel:{tel.Replace(" ", "")}")">@name: @tel</a> }</div>
+        }
+    </details>
+}
+@if (liste.ZweiErfassungen)
+{
+    <p class="sc-hinweis">Zwei Erfassungen für diese Stunde (z. B. Teamteaching offline); je Person gilt die spätere Gerätezeit (FK-07 R4).</p>
+}
+<section class="sc-karte">
+    <div class="sc-kopf">
+        <h2>Anwesenheit</h2>
+        <BegruendeterButton Text="@(abweichung.Count == 0 ? "Alle da" : $"Alle anderen da ({abweichung.Count} Abweichungen)")" Icon="done_all" Click="Erfassen" Freigabe="@(liste.DarfErfassen.Erlaubt ? (alt && string.IsNullOrWhiteSpace(grund) ? null : null) : liste.DarfErfassen)" />
+    </div>
+    @if (liste.DarfErfassen.Grundcode == "GRUND_FEHLT")
+    {
+        <RadzenTextBox @bind-Value="grund" Placeholder="Grund der nachträglichen Änderung" Style="width:100%" />
+    }
+    <table class="sc-tabelle">
+        @foreach (var z in liste.Zeilen)
+        {
+            var a = abweichung.GetValueOrDefault(z.PersonId);
+            <tr>
+                <td>@(z.FotoErlaubt ? "📷 " : "")@z.Name @if (z.Besonderheit) { <span class="sc-pille krit" title="Details beim Sekretariat">Besonderheit</span> }</td>
+                <td>@if (z.Vorbelegung is { } vb) { <span class="sc-pille warn">@vb</span> }</td>
+                <td>
+                    <RadzenSelectBar TValue="string" Value="@(a?.Art.ToString() ?? z.Beobachtung?.ToString() ?? (z.Vorbelegung is "krank gemeldet" or "beurlaubt" ? "Abwesend" : "Anwesend"))"
+                                     ValueChanged="@(v => Setzen(z, v))" Size="ButtonSize.ExtraSmall">
+                        <Items>
+                            <RadzenSelectBarItem Text="da" Value="@("Anwesend")" />
+                            <RadzenSelectBarItem Text="fehlt" Value="@("Abwesend")" />
+                            <RadzenSelectBarItem Text="verspätet" Value="@("Verspaetet")" />
+                            <RadzenSelectBarItem Text="nicht teilnehmend" Value="@("AnwesendNichtTeilnehmend")" />
+                        </Items>
+                    </RadzenSelectBar>
+                </td>
+                <td>@if (a?.Art == Beobachtungsart.Verspaetet) { <RadzenNumeric TValue="int?" Value="@a.Minuten" ValueChanged="@(m => abweichung[z.PersonId] = a with { Minuten = m })" Style="width:80px" Placeholder="Min." /> }</td>
+            </tr>
+        }
+    </table>
+</section>
+<section class="sc-karte" id="eintrag">
+    <h2>Thema und Hausaufgabe</h2>
+    @if (liste.Eintrag is { } e)
+    {
+        <p class="sc-leise">Bisher: @e.Thema @(liste.Hausaufgabe is { } h ? $"· Hausaufgabe: {h}" : "")</p>
+    }
+    <RadzenTextBox @bind-Value="thema" Placeholder="Thema der Stunde" Style="width:100%" />
+    <RadzenTextBox @bind-Value="hausaufgabe" Placeholder="Hausaufgabe (erscheint im Schülerportal)" Style="width:100%" />
+    <div class="sc-zeile"><label>Frist</label><RadzenDatePicker TValue="DateTime?" @bind-Value="frist" DateFormat="dd.MM.yyyy" /></div>
+    <RadzenButton Text="Speichern" Click="Eintragen" />
+</section>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [SupplyParameterFromQuery(Name = "tag")] public string? TagText { get; set; }
+    private DateOnly tag;
+    private Erfassungsliste? liste;
+    private IReadOnlyList<Stundenhinweis>? hinweise;
+    private readonly Dictionary<Guid, Abweichung> abweichung = [];
+    private NaechsteSchritte? folge;
+    private string thema = "", hausaufgabe = "", grund = "";
+    private DateTime? frist;
+    private bool alt;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        tag = DateOnly.TryParse(TagText, System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : Spieluhr.HeuteDatum;
+        alt = tag < Spieluhr.HeuteDatum;
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        liste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KlassenbuchDienst>().ListeAsync(Id, tag));
+        // Notfallhinweise nur für wer die Stunde hält bzw. die Klasse leitet (FA-1217); ohne Recht erscheint nichts
+        hinweise = await Arbeit.MitAsync(async sp =>
+        {
+            try
+            {
+                return await sp.GetRequiredService<GesundheitDienst>().FuerStundeAsync(Id, tag);
+            }
+            catch (FachlicherFehler)
+            {
+                return null;
+            }
+        });
+        abweichung.Clear();
+        foreach (var z in liste?.Zeilen ?? [])
+        {
+            if (z.Beobachtung is { } b && b != Beobachtungsart.Anwesend)
+            {
+                abweichung[z.PersonId] = new Abweichung(z.PersonId, b, z.Minuten);
+            }
+            else if (z.Beobachtung is null && z.Vorbelegung is "krank gemeldet" or "beurlaubt" or "abwesend gemeldet")
+            {
+                abweichung[z.PersonId] = new Abweichung(z.PersonId, Beobachtungsart.Abwesend);
+            }
+        }
+    }
+
+    private void Setzen(Erfassungszeile z, string wert)
+    {
+        var art = Enum.Parse<Beobachtungsart>(wert);
+        if (art == Beobachtungsart.Anwesend)
+        {
+            abweichung.Remove(z.PersonId);
+        }
+        else
+        {
+            abweichung[z.PersonId] = new Abweichung(z.PersonId, art);
+        }
+    }
+
+    private async Task Erfassen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KlassenbuchDienst>().ErfassenAsync(Id, tag, abweichung.Values.ToList(), Spieluhr.JetztUtc, "Verwaltung",
+            string.IsNullOrWhiteSpace(grund) ? null : grund));
+        await Laden();
+    }
+
+    private async Task Eintragen() =>
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<KlassenbuchDienst>().EintragAsync(Id, tag, thema, null, hausaufgabe,
+            frist is { } f ? DateOnly.FromDateTime(f) : null, string.IsNullOrWhiteSpace(grund) ? null : grund));
+}

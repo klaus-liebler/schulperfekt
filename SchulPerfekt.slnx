@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SchulPerfekt.Domain/SchulPerfekt.Domain.csproj" />
+    <Project Path="src/SchulPerfekt.Fachregeln/SchulPerfekt.Fachregeln.csproj" />
+    <Project Path="src/SchulPerfekt.Planung/SchulPerfekt.Planung.csproj" />
+    <Project Path="src/SchulPerfekt.Application/SchulPerfekt.Application.csproj" />
+    <Project Path="src/SchulPerfekt.Infrastructure/SchulPerfekt.Infrastructure.csproj" />
+    <Project Path="src/SchulPerfekt.Adapters.Mocks/SchulPerfekt.Adapters.Mocks.csproj" />
+    <Project Path="src/SchulPerfekt.Portal/SchulPerfekt.Portal.csproj" />
+    <Project Path="src/SchulPerfekt.Web/SchulPerfekt.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SchulPerfekt.Domain.Tests/SchulPerfekt.Domain.Tests.csproj" />
+    <Project Path="tests/SchulPerfekt.Fachregeln.Tests/SchulPerfekt.Fachregeln.Tests.csproj" />
+    <Project Path="tests/SchulPerfekt.Planung.Tests/SchulPerfekt.Planung.Tests.csproj" />
+    <Project Path="tests/SchulPerfekt.Application.Tests/SchulPerfekt.Application.Tests.csproj" />
+    <Project Path="tests/SchulPerfekt.Infrastructure.Tests/SchulPerfekt.Infrastructure.Tests.csproj" />
+    <Project Path="tests/SchulPerfekt.Web.Tests/SchulPerfekt.Web.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="CLAUDE.md" />
+    <File Path="deploy/docker-compose.yml" />
+  </Folder>
+</Solution>

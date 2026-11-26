@@ -1,0 +1,98 @@
+@page "/personen/neu"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Neuaufnahme – SchulPerfekt</PageTitle>
+<div class="sc-kopf">
+    <div>
+        <h1>Neuaufnahme</h1>
+        <p class="sc-unter">UC-201: Dublettenprüfung zuerst, fehlende Pflichtangaben werden Aufgaben mit Frist (kein Blocker). Das Konto entsteht automatisch.</p>
+    </div>
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<section class="sc-karte" style="max-width: 720px">
+    <div class="sc-raster">
+        <div><label>Vorname</label><RadzenTextBox @bind-Value="vorname" Style="width:100%" /></div>
+        <div><label>Nachname</label><RadzenTextBox @bind-Value="nachname" Style="width:100%" /></div>
+        <div><label>Geburtsdatum</label><RadzenDatePicker @bind-Value="geburtsdatum" DateFormat="dd.MM.yyyy" Style="width:100%" /></div>
+        <div><label>Geschlecht</label><RadzenDropDown @bind-Value="geschlecht" Data="@(Anzeige.Liste(Enum.GetValues<Geschlecht>()))" TextProperty="Text" ValueProperty="Wert" Style="width:100%" /></div>
+        <div><label>Aufnahme ab</label><RadzenDatePicker @bind-Value="ab" DateFormat="dd.MM.yyyy" Style="width:100%" /></div>
+    </div>
+    <div class="sc-zeile">
+        <RadzenButton Text="Dubletten prüfen" ButtonStyle="ButtonStyle.Light" Click="Pruefen" />
+        <BegruendeterButton Text="Aufnehmen" Click="Aufnehmen" Freigabe="@freigabe" />
+    </div>
+    @if (treffer is { Count: > 0 })
+    {
+        <div class="sc-hinweis">
+            <b>Mögliche Dubletten</b> – bitte je Treffer entscheiden:
+            @foreach (var t in treffer)
+            {
+                <div class="sc-zeile" style="margin-top:6px">
+                    <span>@t.Name @(t.Geburtsdatum?.ToString("dd.MM.yyyy")) – @t.Grund</span>
+                    <RadzenRadioButtonList TValue="string" Value="@(entscheidung.GetValueOrDefault(t.PersonId))" ValueChanged="@(v => { entscheidung[t.PersonId] = v; Neuberechnen(); })">
+                        <Items>
+                            <RadzenRadioButtonListItem Text="dieselbe Person" Value="@("gleich")" />
+                            <RadzenRadioButtonListItem Text="andere Person" Value="@("anders")" />
+                        </Items>
+                    </RadzenRadioButtonList>
+                </div>
+            }
+            @if (entscheidung.ContainsValue("anders"))
+            {
+                <label>Begründung „andere Person“ (bleibt als Ausschluss gespeichert)</label>
+                <RadzenTextBox @bind-Value="grund" Style="width:100%" Change="@(_ => Neuberechnen())" />
+            }
+        </div>
+    }
+    else if (treffer is not null)
+    {
+        <p class="sc-info">Keine Dublette gefunden.</p>
+    }
+</section>
+
+@code {
+    private string vorname = "", nachname = "", grund = "";
+    private DateTime? geburtsdatum;
+    private DateTime ab = Spieluhr.Heute;
+    private Geschlecht geschlecht = Geschlecht.OhneAngabe;
+    private IReadOnlyList<Dublettentreffer>? treffer;
+    private readonly Dictionary<Guid, string> entscheidung = [];
+    private Freigabe? freigabe = Freigabe.Nein("DUBLETTEN_PRUEFEN", "Bitte zuerst Vorname, Nachname und Geburtsdatum eingeben und die Dubletten prüfen.");
+    private NaechsteSchritte? folge;
+
+    private async Task Pruefen()
+    {
+        if (geburtsdatum is null || string.IsNullOrWhiteSpace(vorname) || string.IsNullOrWhiteSpace(nachname))
+        {
+            return;
+        }
+
+        treffer = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonenDienst>().DublettenAsync(vorname, nachname, DateOnly.FromDateTime(geburtsdatum.Value)));
+        entscheidung.Clear();
+        Neuberechnen();
+    }
+
+    private void Neuberechnen()
+    {
+        freigabe = treffer is null ? freigabe
+            : treffer.Any(t => !entscheidung.ContainsKey(t.PersonId)) ? Freigabe.Nein("DUBLETTE_UNGEKLAERT", "Bitte für jeden Treffer „dieselbe“ oder „andere Person“ wählen.")
+            : entscheidung.ContainsValue("anders") && string.IsNullOrWhiteSpace(grund) ? Freigabe.Nein("GRUND_FEHLT", "Bitte begründen, warum es eine andere Person ist.")
+            : null;
+    }
+
+    private async Task Aufnehmen()
+    {
+        var gleich = entscheidung.Where(e => e.Value == "gleich").Select(e => (Guid?)e.Key).FirstOrDefault();
+        var anders = entscheidung.Where(e => e.Value == "anders").Select(e => e.Key).ToList();
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<PersonenDienst>().AufnehmenAsync(new Neuaufnahme(vorname, nachname,
+            DateOnly.FromDateTime(geburtsdatum!.Value), geschlecht, DateOnly.FromDateTime(ab), DieselbePersonId: gleich, AndereAusgeschlossen: anders, AusschlussGrund: grund)));
+        if (e is not null)
+        {
+            folge = e.Folgeschritte;
+            freigabe = Freigabe.Nein("ERLEDIGT", "Bereits aufgenommen.");
+        }
+    }
+}

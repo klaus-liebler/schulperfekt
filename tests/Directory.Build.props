@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <!-- Abbruch-Token in Tests ist nicht nötig; die Tests laufen kurz. -->
+    <NoWarn>$(NoWarn);xUnit1051;xUnit1073</NoWarn>
+  </PropertyGroup>
+</Project>

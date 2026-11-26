@@ -1,0 +1,39 @@
+{
+  "_info": "SchulPerfekt: Auswahl gemeinfreier Stücke (CC0, opengameart.org) aus Podium; Sieger-Songs (Suno) sind nicht enthalten.",
+  "lobby": [
+    {
+      "file": "elevator2.mp3",
+      "title": "Elevator Music 2",
+      "author": "Pro Sensory",
+      "url": "https://opengameart.org/content/elevator-music-2"
+    },
+    {
+      "file": "honey_bear.mp3",
+      "title": "Honey Bear",
+      "author": "Tiny Worlds",
+      "url": "https://opengameart.org/content/honey-bear"
+    }
+  ],
+  "question": [
+    {
+      "file": "lofi_hiphop.ogg",
+      "title": "Lofi Hip Hop",
+      "author": "omfgdude",
+      "url": "https://opengameart.org/content/lofi-hip-hop"
+    },
+    {
+      "file": "jazzy_blues.mp3",
+      "title": "Jazzy Blues",
+      "author": "LushoGames",
+      "url": "https://opengameart.org/content/jazzy-blues"
+    }
+  ],
+  "celebrate": [
+    {
+      "file": "one_step.mp3",
+      "title": "One Step at a Time",
+      "author": "Pro Sensory",
+      "url": "https://opengameart.org/content/one-step-at-a-time"
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+@*
+    Schnellauswahl für Anrufe und Anliegen am Tresen (FK-16, FA-3232 ff.): Schaltfläche „⚡ Schnell“ und Taste F8 überall in der Verwaltung,
+    nummerierte Punkte (Ziffer wählt), volle Eingabeunterstützung; Notfälle mit automatischen Folgen erst nach der roten Sicherheitsabfrage.
+*@
+@using SchulPerfekt.Application.Bedienhilfen
+@using SchulPerfekt.Application.Ganztag
+@using SchulPerfekt.Application.Notfall
+@using SchulPerfekt.Application.Organisation
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Ganztag
+@using SchulPerfekt.Domain.Notfall
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+
+<button type="button" id="schnell-knopf" class="sc-knopf sc-schnell-knopf" @onclick="Oeffnen" title="Schnellauswahl für Anrufe und Anliegen – Taste F8"
+        aria-keyshortcuts="F8">⚡ Schnell <kbd>F8</kbd></button>
+
+@if (offen)
+{
+    <div class="sc-modal-hintergrund" @onkeydown="Taste" tabindex="-1" @ref="flaeche">
+        <div class="sc-modal sc-schnell" role="dialog" aria-modal="true" aria-labelledby="schnell-titel">
+            @if (gewaehlt is null)
+            {
+                <h2 id="schnell-titel">Was ist los?</h2>
+                <p class="sc-unter">Ziffer <kbd>1</kbd>–<kbd>@(Punkte.Count())</kbd> drücken oder anklicken. <kbd>Esc</kbd> schließt.</p>
+                <ol class="sc-schnell-liste">
+                    @foreach (var (p, i) in Punkte.Select((p, i) => (p, i)))
+                    {
+                        <li><button type="button" class="@(p.Notfall ? "notfall" : "")" @onclick="() => Waehlen(i)">
+                            <span class="sc-schnell-nr">@(i + 1)</span><span><b>@p.Titel</b><small>@p.Text</small></span></button></li>
+                    }
+                </ol>
+            }
+            else
+            {
+                <p class="sc-leise"><button type="button" class="sc-knopf leicht klein" @onclick="Zurueck">← Übersicht</button></p>
+                <h2 id="schnell-titel">@(gewaehlt + 1). @Punkte[gewaehlt.Value].Titel</h2>
+                @if (ergebnis is not null)
+                {
+                    <NaechsteSchritteAnzeige Schritte="@ergebnis" />
+                    <div class="sc-dialogfuss"><button type="button" class="sc-knopf" @onclick="Schliessen">Fertig</button></div>
+                }
+                else
+                {
+                    @switch (gewaehlt)
+                    {
+                        case 0:
+                            <label class="sc-feldname" for="schnell-person">Wer ist krank? (Kind, Lehrkraft oder Personal)</label>
+                            <Personenauswahl Id="schnell-person" Value="person" ValueChanged="PersonGewaehlt" Suche="SucheMeldbar" />
+                            @if (person is not null && meldeperson is { } mp)
+                            {
+                                <p class="sc-leise">@(mp == Meldeperson.Kind ? $"Kind{(person.Klasse is { } k ? $" der Klasse {k}" : "")}: Klassenbuch, Ganztag und Klassenleitung erfahren es sofort."
+                                    : "Beschäftigte/r: danach schlägt SchulPerfekt die Vertretung vor.")</p>
+                            }
+                            <div class="sc-zeile"><label>krank bis einschließlich</label><RadzenDatePicker TValue="DateTime" @bind-Value="bis" DateFormat="dd.MM.yyyy" aria-label="krank bis" />
+                                <label>ab Stunde</label><RadzenNumeric TValue="int?" @bind-Value="abStunde" Min="1" Max="10" Style="width:80px" Placeholder="ganz" aria-label="ab Stunde" /></div>
+                            <input class="rz-textbox" @bind="bemerkung" @bind:event="oninput" placeholder="Bemerkung (ohne Diagnose), z. B. „Mutter rief an“" aria-label="Bemerkung" />
+                            <div class="sc-dialogfuss">
+                                <button type="button" class="sc-knopf leicht" @onclick="Schliessen">Abbrechen</button>
+                                <button type="button" class="sc-knopf" disabled="@(person is null || laeuft)" title="@(person is null ? "Bitte zuerst die Person wählen." : null)" @onclick="Krankmelden">Krank melden</button>
+                            </div>
+                            break;
+                        case 1 or 2:
+                            <label class="sc-feldname" for="schnell-ort">Wo? (Raum, Klasse oder Ort)</label>
+                            <input id="schnell-ort" class="rz-textbox" list="schnell-orte" @bind="ort" @bind:event="oninput" placeholder="z. B. 2b, Raum 104, Schulhof" autocomplete="off" />
+                            <datalist id="schnell-orte">@foreach (var o in orte) { <option value="@o"></option> }</datalist>
+                            <label class="sc-feldname" for="schnell-anlass">Was ist passiert? (kurz)</label>
+                            <input id="schnell-anlass" class="rz-textbox" @bind="anlass" @bind:event="oninput"
+                                   placeholder="@(gewaehlt == 1 ? "z. B. Kind gestürzt, blutet am Kopf" : "z. B. Streit eskaliert, Kollegin braucht eine zweite Person")" />
+                            @if (gewaehlt == 1) { <p class="sc-hinweis">Bei Lebensgefahr zuerst 112 anrufen. SchulPerfekt ruft Ersthelfer und Schulleitung, nicht den Rettungsdienst.</p> }
+                            <div class="sc-dialogfuss">
+                                <button type="button" class="sc-knopf leicht" @onclick="Schliessen">Abbrechen</button>
+                                <button type="button" class="sc-knopf gefahr" disabled="@string.IsNullOrWhiteSpace(ort)" title="@(string.IsNullOrWhiteSpace(ort) ? "Bitte den Ort eintragen." : null)"
+                                        @onclick="() => frage = true">Hilfe rufen …</button>
+                            </div>
+                            break;
+                        case 3 or 4:
+                            <p>@(gewaehlt == 3 ? "Alle Beschäftigten und Monitore erhalten sofort die Anweisung, sich einzuschließen; das Lagebild öffnet sich, Lehrkräfte melden ihre Gruppen."
+                                : "Alle erhalten die Räumungsanweisung; das Lagebild öffnet sich mit der Anwesenheit des Tages, Lehrkräfte melden vom Sammelplatz.")</p>
+                            <p class="sc-hinweis">Polizei bzw. Feuerwehr (110/112) ruft SchulPerfekt nicht. SchulPerfekt ersetzt keine Alarmanlage.</p>
+                            <div class="sc-dialogfuss">
+                                <button type="button" class="sc-knopf leicht" @onclick="Schliessen">Abbrechen</button>
+                                <button type="button" class="sc-knopf gefahr" @onclick="() => frage = true">@(gewaehlt == 3 ? "Einschließen auslösen …" : "Räumung auslösen …")</button>
+                            </div>
+                            break;
+                        case 5:
+                            <label class="sc-feldname" for="schnell-kind">Welches Kind?</label>
+                            <Personenauswahl Id="schnell-kind" @bind-Value="person" Suche="SucheMeldbar" />
+                            <div class="sc-zeile">
+                                <RadzenDropDown TValue="Ganztagsausnahmeart" @bind-Value="ausnahme" Data="@Ausnahmen" TextProperty="Text" ValueProperty="Wert" aria-label="Was ist heute anders" Style="min-width:300px" />
+                                @if (ausnahme == Ganztagsausnahmeart.AndereAbholzeit) { <label>um</label><input type="time" @bind="uhrzeit" aria-label="Uhrzeit" /> }
+                            </div>
+                            @if (ausnahme == Ganztagsausnahmeart.AndererAbholer)
+                            {
+                                <input class="rz-textbox" @bind="abholer" @bind:event="oninput" placeholder="Wer holt ab? (Name, z. B. Oma Helga Berger)" aria-label="Abholer" />
+                            }
+                            <div class="sc-dialogfuss">
+                                <button type="button" class="sc-knopf leicht" @onclick="Schliessen">Abbrechen</button>
+                                <button type="button" class="sc-knopf" disabled="@(person is null || laeuft)" @onclick="Abholung">Eintragen</button>
+                            </div>
+                            break;
+                    }
+                }
+            }
+        </div>
+    </div>
+    <Notfallbestaetigung Offen="frage" Frage="@Fragetext" Folgen="@Folgentext" JaText="@Jatext" Antwort="Bestaetigt" />
+}
+
+@code {
+    private sealed record Punkt(string Titel, string Text, bool Notfall);
+
+    private static readonly Punkt[] Punkte =
+    [
+        new("Krankmeldung", "Kind, Lehrkraft oder Personal – eine Eingabe für alle", false),
+        new("Medizinischer Notfall", "Ersthelfer und Schulleitung sofort rufen", true),
+        new("Lehrkraft braucht Unterstützung", "Schulleitung und Krisenteam in einen Raum rufen", true),
+        new("Bedrohung / Amok – Einschließen", "Lage auslösen: alle schließen sich ein", true),
+        new("Räumung (Feuer, Gas)", "Lage auslösen: Gebäude räumen, Sammelplatz", true),
+        new("Abholung heute anders", "Ganztag: geht allein, andere Zeit, andere Person, fehlt", false),
+    ];
+
+    private static readonly IReadOnlyList<Auswahl<Ganztagsausnahmeart>> Ausnahmen = Anzeige.Liste<Ganztagsausnahmeart>();
+
+    private ElementReference flaeche;
+    private bool offen, frage, laeuft, fokussieren;
+    private int? gewaehlt;
+    private NaechsteSchritte? ergebnis;
+    private Personenkurz? person;
+    private Meldeperson? meldeperson;
+    private DateTime bis = Spieluhr.Heute;
+    private int? abStunde;
+    private string bemerkung = "", ort = "", anlass = "", abholer = "";
+    private TimeOnly uhrzeit = new(14, 0);
+    private Ganztagsausnahmeart ausnahme = Ganztagsausnahmeart.AndererAbholer;
+    private IReadOnlyList<string> orte = [];
+
+    private string Fragetext => gewaehlt switch
+    {
+        1 => $"Medizinischen Notfall melden – {ort}?",
+        2 => $"Unterstützung rufen – {ort}?",
+        3 => "Bedrohung: Einschließen auslösen?",
+        _ => "Räumung auslösen?",
+    };
+
+    private string Folgentext => gewaehlt switch
+    {
+        1 => "Alle Ersthelfer/innen, die Schulleitung und das Krisenteam bekommen sofort eine Nachricht aufs Handy und eine rote Leiste in SchulPerfekt.",
+        2 => "Schulleitung und Krisenteam bekommen sofort eine Nachricht aufs Handy und eine rote Leiste in SchulPerfekt.",
+        3 => "ALLE Beschäftigten und Monitore erhalten sofort die Anweisung, sich einzuschließen. Das ist kein Probealarm – Übungen starten Sie im Lagebild.",
+        _ => "ALLE Beschäftigten und Monitore erhalten sofort die Räumungsanweisung. Das ist kein Probealarm – Übungen starten Sie im Lagebild.",
+    };
+
+    private string Jatext => gewaehlt is 3 or 4 ? "Ja, jetzt auslösen" : "Ja, Hilfe rufen";
+
+    private Task<IReadOnlyList<Personenkurz>> SucheMeldbar(IServiceProvider sp, string text) => sp.GetRequiredService<Schnellmeldung>().SuchenAsync(text);
+
+    private async Task Oeffnen()
+    {
+        offen = true;
+        gewaehlt = null;
+        ergebnis = null;
+        fokussieren = true;
+        if (orte.Count == 0)
+        {
+            var raeume = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<RaumDienst>().BelegungAsync(Spieluhr.HeuteDatum); } catch (FachlicherFehler) { return []; } });
+            var klassen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<Personenakte>().KlassenAsync(); } catch (FachlicherFehler) { return []; } });
+            orte = [.. klassen.Select(k => "Klasse " + k.Name), .. raeume.Select(r => r.Name), "Schulhof", "Turnhalle", "Mensa", "Sekretariat"];
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erstesMal)
+    {
+        if (fokussieren && offen)
+        {
+            fokussieren = false;
+            await flaeche.FocusAsync();
+        }
+    }
+
+    private void Taste(KeyboardEventArgs e)
+    {
+        if (frage)
+        {
+            return;
+        }
+
+        if (e.Key == "Escape")
+        {
+            Schliessen();
+        }
+        else if (gewaehlt is null && e.Key.Length == 1 && char.IsDigit(e.Key[0]) && e.Key[0] - '1' is var i && i >= 0 && i < Punkte.Length)
+        {
+            Waehlen(i);
+        }
+    }
+
+    private void Waehlen(int i)
+    {
+        gewaehlt = i;
+        ergebnis = null;
+        person = null;
+        meldeperson = null;
+        bis = Spieluhr.Heute;
+        abStunde = null;
+        bemerkung = ort = anlass = abholer = "";
+    }
+
+    private void Zurueck()
+    {
+        gewaehlt = null;
+        fokussieren = true;
+    }
+
+    private void Schliessen()
+    {
+        offen = false;
+        frage = false;
+    }
+
+    private async Task PersonGewaehlt(Personenkurz? p)
+    {
+        person = p;
+        meldeperson = p is null ? null : await Arbeit.VersuchenAsync(async sp => (Meldeperson?)await sp.GetRequiredService<Schnellmeldung>().ArtAsync(p.Id));
+    }
+
+    private async Task Krankmelden()
+    {
+        laeuft = true;
+        ergebnis = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<Schnellmeldung>().KrankAsync(person!.Id, DateOnly.FromDateTime(bis), abStunde,
+            string.IsNullOrWhiteSpace(bemerkung) ? null : bemerkung));
+        laeuft = false;
+    }
+
+    private async Task Abholung()
+    {
+        laeuft = true;
+        ergebnis = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GanztagDienst>().AusnahmeAsync(person!.Id, Spieluhr.HeuteDatum, ausnahme,
+            ausnahme == Ganztagsausnahmeart.AndereAbholzeit ? uhrzeit : null, ausnahme == Ganztagsausnahmeart.AndererAbholer ? abholer : null));
+        laeuft = false;
+    }
+
+    private async Task Bestaetigt(bool ja)
+    {
+        frage = false;
+        if (!ja)
+        {
+            return;
+        }
+
+        switch (gewaehlt)
+        {
+            case 1 or 2:
+                var art = gewaehlt == 1 ? Hilferufart.MedizinischerNotfall : Hilferufart.Unterstuetzung;
+                if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<HilferufDienst>().AusloesenAsync(art, ort, anlass)) is not null)
+                {
+                    ergebnis = NaechsteSchritte.Mit(art == Hilferufart.MedizinischerNotfall
+                            ? $"Ersthelfer, Schulleitung und Krisenteam sind gerufen ({ort}). Oben sehen Sie, wer kommt. Bei Lebensgefahr: 112."
+                            : $"Schulleitung und Krisenteam sind gerufen ({ort}). Oben sehen Sie, wer kommt.",
+                        art == Hilferufart.MedizinischerNotfall ? new Folgeschritt("Erste Hilfe ins Verbandbuch eintragen", "verbandbuch", true) : new Folgeschritt("Zur Startseite", "", true));
+                }
+
+                break;
+            case 3 or 4:
+                var lage = gewaehlt == 3 ? Lageart.Einschliessen : Lageart.Raeumung;
+                if (await Arbeit.VersuchenAsync(async sp => (Guid?)(await sp.GetRequiredService<NotfallDienst>().AusloesenAsync(lage, uebung: false, "Schnellauswahl")).Id) is not null)
+                {
+                    offen = false;
+                    Nav.NavigateTo("notfall");
+                }
+
+                break;
+        }
+    }
+}

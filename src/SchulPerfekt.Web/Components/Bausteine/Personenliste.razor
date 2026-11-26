@@ -1,0 +1,18 @@
+@using SchulPerfekt.Application.Personen
+<table class="sc-tabelle">
+    <thead><tr><th>Name</th><th>Klasse</th><th>Geburtsdatum</th></tr></thead>
+    <tbody>
+        @foreach (var p in Personen)
+        {
+            <tr>
+                <td><a href="@($"personen/{p.Id}")">@p.Nachname, @p.Vorname</a></td>
+                <td>@p.Klasse</td>
+                <td>@p.Geburtsdatum?.ToString("dd.MM.yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Personenkurz> Personen { get; set; } = [];
+}

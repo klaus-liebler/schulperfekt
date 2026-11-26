@@ -1,0 +1,193 @@
+@page "/aufnahme"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Aufnahme
+@using SchulPerfekt.Domain.Aufnahme
+@using SchulPerfekt.Domain.Personen
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject SchulPerfekt.Web.Sicherheit.BrowserSignatur Signatur
+
+<PageTitle>Schulanmeldung – SchulPerfekt</PageTitle>
+@if (stand is null)
+{
+    <h1>@(Titel)</h1>
+    <p class="sc-hinweis">Diese Seite nutzen Schulleitung und Sekretariat (bei der Schulanmeldung auch die Koordination). Ihnen fehlt dafür das Recht.</p>
+    return;
+}
+<div class="sc-kopf">
+    <div>
+        <h1>@stand.Verfahren.Bezeichnung</h1>
+        <p class="sc-unter">Assistent: Planen → Anmeldung → Prüfen → Entscheiden → Bescheide → Übergabe (FK-12). Kinder sind Personen mit Zugehörigkeit „angemeldet“ (F8); entschieden wird nach Kriterienkette mit Losprotokoll.</p>
+    </div>
+    <span class="sc-pille">@stand.Status.Anzeigetext()</span>
+</div>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+<div class="sc-kennzahlen">
+    <div class="sc-kennzahl"><b>@stand.Anmeldungen.Count</b><span>Anmeldungen</span></div>
+    <div class="sc-kennzahl"><b>@stand.Kapazitaet</b><span>Kapazität (4 Züge)</span></div>
+    <div class="sc-kennzahl"><b>@stand.Prognose.Mindestens–@stand.Prognose.Hoechstens</b><span>erwartete Wiederholer</span></div>
+    <div class="sc-kennzahl"><b>@stand.FreiePlaetze</b><span>freie Plätze (wahrscheinlich, berechnet)</span></div>
+    <div class="sc-kennzahl"><b>@stand.Anmeldungen.Count(a => a.Geschwister is not null)</b><span>Geschwisterkinder</span></div>
+</div>
+<div class="sc-raster-2">
+    <section class="sc-karte">
+        <h2>Anmeldung erfassen</h2>
+        <div class="sc-raster">
+            <RadzenTextBox @bind-Value="vorname" Placeholder="Vorname" />
+            <RadzenTextBox @bind-Value="nachname" Placeholder="Nachname" />
+            <RadzenDatePicker TValue="DateTime?" @bind-Value="geburt" DateFormat="dd.MM.yyyy" Placeholder="Geburtsdatum" />
+            <RadzenTextBox @bind-Value="strasse" Placeholder="Straße" />
+            <RadzenTextBox @bind-Value="elternVorname" Placeholder="Vorname Sorgeberechtigte/r" />
+            <RadzenTextBox @bind-Value="freund" Placeholder="Freundeswunsch (Name)" />
+        </div>
+        <RadzenButton Text="Anmeldung erfassen" Click="Anmelden" Disabled="@(stand.Status != Verfahrensstatus.AnmeldungOffen)" />
+        <h2>Kriterienkette</h2>
+        <ol>@foreach (var k in stand.Kette) { <li>@k.Baustein @(k.Parameter is { } p ? $"({p} m)" : "") – <span class="sc-leise">@k.Quelle</span></li> }</ol>
+    </section>
+    <section class="sc-karte">
+        <h2>Entscheiden</h2>
+        <div class="sc-zeile">
+            <RadzenButton Text="Anmeldung schließen" ButtonStyle="ButtonStyle.Light" Click="Schliessen" Disabled="@(stand.Status != Verfahrensstatus.AnmeldungOffen)" />
+            <RadzenDropDown @bind-Value="prognose" Data="@(new[] { "Mindestens", "Wahrscheinlich", "Hoechstens" })" Style="width:150px" />
+            <RadzenButton Text="Trockenlauf" Click="@(() => Lauf(false))" />
+            <RadzenButton Text="Verbindlicher Lauf" ButtonStyle="ButtonStyle.Warning" Click="@(() => Lauf(true))" />
+        </div>
+        @foreach (var h in hinweise)
+        {
+            <p class="sc-hinweis">@h</p>
+        }
+        <details>
+            <summary>Losverfahren mit Protokoll (R6)</summary>
+            <div class="sc-zeile">
+                <RadzenNumeric TValue="long" @bind-Value="zufall" Placeholder="öffentlich gezogene Zahl" />
+                <RadzenTextBox @bind-Value="zeugen" Placeholder="Zeugen" />
+                <RadzenTextBox @bind-Value="ort" Placeholder="Ort" />
+                <RadzenButton Text="Protokoll speichern" ButtonStyle="ButtonStyle.Light" Click="Los" />
+            </div>
+        </details>
+        @foreach (var l in stand.Laeufe.Take(5))
+        {
+            <div class="sc-zeile">Lauf @l.Nummer @(l.Verbindlich ? "verbindlich" : "Trockenlauf") · @l.Plaetze Plätze · Prognose @l.Prognosewahl @(l.Zufallswert is { } z ? $"· Los {z}" : "")
+                @if (l.Verbindlich && stand.Status == Verfahrensstatus.AnmeldungGeschlossen) { <RadzenButton Text="Freigeben (Vier Augen)" Size="ButtonSize.Small" Click="@(() => Freigeben(l.Id))" /> }</div>
+        }
+        @if (stand.Status == Verfahrensstatus.Entschieden)
+        {
+            <BegruendeterButton Text="Bescheide signieren und versenden" Icon="send" Click="Bescheide" Freigabe="@bereit" />
+        }
+    </section>
+</div>
+@if (ergebnis.Count > 0)
+{
+    <section class="sc-karte">
+        <h2>Ergebnis des Laufs</h2>
+        <table class="sc-tabelle">
+            @foreach (var e in ergebnis)
+            {
+                <tr><td>@e.Rang</td><td>@e.Kind</td><td><span class="sc-pille @(e.Aufgenommen ? "gut" : "warn")">@(e.Aufgenommen ? "aufgenommen" : "Nachrückliste")</span></td><td>@e.Kriterium</td><td class="sc-leise">@e.Begruendung</td></tr>
+            }
+        </table>
+    </section>
+}
+<section class="sc-karte">
+    <h2>Anmeldungen</h2>
+    <table class="sc-tabelle">
+        <thead><tr><th>Kind</th><th>Status</th><th>fehlt</th><th>Geschwister</th><th>Schulweg</th><th>Wünsche</th><th></th></tr></thead>
+        @foreach (var a in stand.Anmeldungen)
+        {
+            <tr><td><a href="@($"personen/{a.KindId}")">@a.Kind</a></td><td><span class="sc-pille">@a.Status.Anzeigetext()</span></td><td class="sc-leise">@string.Join(", ", a.FehlendeNachweise)</td>
+                <td>@a.Geschwister</td><td>@(a.SchulwegMeter is { } m ? $"{m / 1000.0:0.0} km" : "–")</td><td class="sc-leise">@string.Join(", ", a.Freundeswuensche)</td>
+                <td>@foreach (var n in nachweise.Where(n => a.FehlendeNachweise.Contains(n.Value))) { <RadzenButton Text="@($"{n.Value[..Math.Min(12, n.Value.Length)]} ✔")" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => Nachweis(a.AnmeldungId, n.Key))" /> }</td></tr>
+        }
+    </table>
+</section>
+
+@code {
+    private const string Titel = "Schulanmeldung";
+    private Verfahrensstand? stand;
+    private IReadOnlyList<Laufzeile> ergebnis = [];
+    private IReadOnlyList<string> hinweise = [];
+    private Dictionary<string, string> nachweise = [];
+    private string vorname = "", nachname = "", strasse = "", elternVorname = "", freund = "", prognose = "Wahrscheinlich", zeugen = "", ort = "Sekretariat";
+    private DateTime? geburt;
+    private long zufall;
+    private Freigabe? bereit;
+    private NaechsteSchritte? folge;
+
+    protected override async Task OnInitializedAsync()
+    {
+        stand = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().StandAsync());
+        nachweise = await Arbeit.MitAsync(async sp => (await sp.GetRequiredService<SchulPerfekt.Application.Landesprofile.Schulregeln>()
+            .ProfilAsync(sp.GetRequiredService<Ausfuehrung>().Schule)).Nachweisarten.ToDictionary(n => n.Schluessel, n => n.Text));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool erstes)
+    {
+        if (erstes)
+        {
+            var f = await Signatur.BereitAsync();
+            bereit = f.Erlaubt ? null : f;
+            StateHasChanged();
+        }
+    }
+
+    private async Task Anmelden()
+    {
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().AnmeldenAsync(new Anmeldedaten(vorname, nachname, DateOnly.FromDateTime(geburt ?? Spieluhr.Heute.AddYears(-6)),
+            Geschlecht.OhneAngabe, strasse, "Lindenbrück", [(elternVorname, nachname, Sorgeart.GemeinsamesSorgerecht)], [freund], null, false)));
+        folge = e?.Folgeschritte;
+        await OnInitializedAsync();
+    }
+
+    private async Task Schliessen()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().AnmeldungSchliessenAsync());
+        await OnInitializedAsync();
+    }
+
+    private async Task Lauf(bool verbindlich)
+    {
+        var e = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().LaufAsync(prognose, verbindlich));
+        if (e.Lauf is not null)
+        {
+            ergebnis = e.Ergebnis;
+            hinweise = e.Hinweise;
+        }
+
+        await OnInitializedAsync();
+    }
+
+    private async Task Los()
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().LosprotokollAsync(zufall, zeugen, ort));
+    }
+
+    private async Task Freigeben(Guid lauf)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().FreigebenAsync(lauf));
+        await OnInitializedAsync();
+    }
+
+    private async Task Nachweis(Guid anmeldung, string art)
+    {
+        await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().NachweisAsync(anmeldung, art));
+        await OnInitializedAsync();
+    }
+
+    private async Task Bescheide()
+    {
+        var liste = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().BescheideVorbereitenAsync()) ?? [];
+        // Stapel: ein Klick, die Prüfwerte werden nacheinander im Browser signiert (architektur.md „Stapel“)
+        var signiert = new List<(Guid, byte[])>();
+        Guid zert = Guid.Empty;
+        foreach (var (dok, pruefwert) in liste)
+        {
+            var (z, s) = await Signatur.SignierenAsync(pruefwert);
+            zert = z;
+            signiert.Add((dok, s));
+        }
+
+        if (signiert.Count > 0)
+        {
+            folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<AufnahmeDienst>().BescheideVersendenAsync(zert, signiert));
+        }
+    }
+}

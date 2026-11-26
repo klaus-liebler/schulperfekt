@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <!-- PWA für Lehrkräfte, Eltern, Schüler/innen (Blazor WebAssembly), ausgeliefert vom Server unter /app. -->
+  <PropertyGroup>
+    <StaticWebAssetBasePath>app</StaticWebAssetBasePath>
+    <!-- JS-Aufrufe in WebAssembly laufen im selben Prozess wie der Browser; es gibt keine getrennte Verbindung, die abreißen kann. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+    <!-- Deutsche Kultur beim Start setzen (Datum, Zahlen) -->
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Beim Veröffentlichen (Release, gekürzt) entfernt der Trimmer sonst die Parameternamen; System.Text.Json kann die Records der
+         API (Fachregeln.Portal) dann nicht mehr lesen („ConstructorContainsNullParameterNames“, gefunden beim Containertest I6). -->
+    <_TrimmerKeepMetadata Include="parametername" />
+    <!-- Konstruktoren der Records werden nur per Reflexion (JSON) aufgerufen und würden sonst entfernt -->
+    <TrimmerRootAssembly Include="SchulPerfekt.Fachregeln" />
+  </ItemGroup>
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SchulPerfekt.Fachregeln\SchulPerfekt.Fachregeln.csproj" />
+  </ItemGroup>
+</Project>

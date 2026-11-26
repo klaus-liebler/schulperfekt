@@ -1,0 +1,103 @@
+@using SchulPerfekt.Application.Notfall
+@using SchulPerfekt.Domain.Notfall
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+@* Notfallinformationen eines Kindes (Modul 12): nur für Berechtigte sichtbar; jeder Aufruf wird protokolliert. Ohne Recht erscheint die Karte nicht. *@
+@if (hinweise is not null)
+{
+    <section class="sc-karte">
+        <div class="sc-zeile">
+            <h2>Notfallinformationen</h2>
+            <span class="sc-pille">besonders geschützt · Zugriff wird protokolliert</span>
+        </div>
+        @if (hinweise.Count == 0)
+        {
+            <p class="sc-leise">Keine Notfallinformationen hinterlegt.</p>
+        }
+        @foreach (var h in hinweise)
+        {
+            <div class="sc-karte" style="padding:10px;@(h.Schweregrad == Schweregrad.Lebensbedrohlich ? "border-color:var(--sc-krit)" : "")">
+                <div class="sc-zeile"><b>@h.Bezeichnung</b><span class="sc-pille @(h.Schweregrad == Schweregrad.Lebensbedrohlich ? "krit" : "warn")">@h.Schweregrad.Anzeigetext()</span>
+                    <span class="sc-pille">@h.Art.Anzeigetext()</span></div>
+                <div><b>Im Notfall:</b> zuerst 112, dann: @h.Handlungsplan</div>
+                @if (h.Medikament is { } m)
+                {
+                    <div>Medikament: @m · liegt: @h.Aufbewahrungsort
+                        @if (h.MedikamentVerfall is { } v) { <span class="sc-pille @(v <= Spieluhr.HeuteDatum.AddDays(30) ? "krit" : "")">haltbar bis @v.ToString("dd.MM.yyyy")</span> }</div>
+                }
+                @if (!h.AerztlicherPlanLiegtVor && h.Schweregrad == Schweregrad.Lebensbedrohlich) { <div class="sc-hinweis">Ärztlicher Notfallplan fehlt.</div> }
+            </div>
+        }
+        <div class="sc-zeile">
+            <span class="sc-leise">@(bestaetigt is { } b ? $"Zuletzt bestätigt am {Schulzeit.Lokal(b):dd.MM.yyyy}" : "Noch nie bestätigt (jährlich, FA-1202)")</span>
+            <RadzenButton Text="Bestätigt" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="Bestaetigen" />
+        </div>
+        <Anlegen Objekt="Notfallinformation" OkText="Speichern" Ok="Speichern" Breite="680px"
+                 Grund="@(string.IsNullOrWhiteSpace(bezeichnung) ? "Bitte die Bezeichnung eintragen." : string.IsNullOrWhiteSpace(plan) ? "Bitte eintragen, was im Notfall zu tun ist." : null)"
+                 Hinweis="Ohne Diagnose: nur, was Aufsicht und Ersthelfer im Notfall wissen müssen.">
+            <div class="sc-zeile">
+                <RadzenDropDown TValue="Gesundheitsart" @bind-Value="art" Data="@Arten" TextProperty="Text" ValueProperty="Wert" aria-label="Art" />
+                <RadzenDropDown TValue="Schweregrad" @bind-Value="grad" Data="@Grade" TextProperty="Text" ValueProperty="Wert" aria-label="Schweregrad" />
+                <RadzenTextBox @bind-Value="bezeichnung" Placeholder="z. B. Erdnussallergie" aria-label="Bezeichnung" />
+            </div>
+            <RadzenTextBox @bind-Value="plan" Style="width:100%" Placeholder="Was tun im Notfall? (kurz, ohne Diagnose)" aria-label="Handlungsplan" />
+            <div class="sc-zeile">
+                <RadzenTextBox @bind-Value="medikament" Placeholder="Notfallmedikament (optional)" aria-label="Notfallmedikament" />
+                <RadzenTextBox @bind-Value="ort" Placeholder="Wo liegt es?" aria-label="Aufbewahrungsort" />
+                <RadzenDatePicker TValue="DateTime?" @bind-Value="verfall" DateFormat="dd.MM.yyyy" Placeholder="haltbar bis" aria-label="haltbar bis" />
+                <RadzenCheckBox @bind-Value="aerztlich" Name="aerztlich" /><label for="aerztlich">ärztlicher Plan liegt vor</label>
+            </div>
+        </Anlegen>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid PersonId { get; set; }
+
+    private static readonly IReadOnlyList<Auswahl<Gesundheitsart>> Arten = Anzeige.Liste<Gesundheitsart>();
+    private static readonly IReadOnlyList<Auswahl<Schweregrad>> Grade = Anzeige.Liste<Schweregrad>();
+
+    private IReadOnlyList<Notfallhinweis>? hinweise;
+    private DateTimeOffset? bestaetigt;
+    private bool aerztlich;
+    private Gesundheitsart art;
+    private Schweregrad grad = Schweregrad.Mittel;
+    private string bezeichnung = "", plan = "", medikament = "", ort = "";
+    private DateTime? verfall;
+
+    protected override async Task OnParametersSetAsync() => await Laden();
+
+    private async Task Laden() =>
+        (hinweise, bestaetigt) = await Arbeit.MitAsync(async sp =>
+        {
+            var g = sp.GetRequiredService<GesundheitDienst>();
+            try
+            {
+                return (await g.FuerKindAsync(PersonId), await g.LetzteBestaetigungAsync(PersonId));
+            }
+            catch (FachlicherFehler)
+            {
+                return ((IReadOnlyList<Notfallhinweis>?)null, (DateTimeOffset?)null);
+            }
+        });
+
+    private async Task<bool> Speichern()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GesundheitDienst>().ErfassenAsync(PersonId, new Notfalleingabe(art, grad, bezeichnung, plan,
+            medikament.Length > 0 ? medikament : null, ort.Length > 0 ? ort : null, verfall is { } v ? DateOnly.FromDateTime(v) : null, aerztlich))) is not null;
+        if (ok)
+        {
+            bezeichnung = plan = medikament = ort = "";
+            Arbeit.Erfolg("Notfallinformation gespeichert");
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task Bestaetigen()
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GesundheitDienst>().BestaetigenAsync(PersonId); return true; });
+        await Laden();
+    }
+}

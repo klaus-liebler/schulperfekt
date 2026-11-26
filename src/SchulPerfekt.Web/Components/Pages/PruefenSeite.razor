@@ -1,0 +1,97 @@
+@page "/pruefen/{Code}"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout Layout.LeeresLayout
+@using SchulPerfekt.Application.Daten
+@using SchulPerfekt.Application.Dokumente
+@using SchulPerfekt.Application.Kern
+@using SchulPerfekt.Domain.Dokumente
+@inject Datenbank Db
+@inject Signaturdienst Signaturen
+@inject IUebersetzer Uebersetzer
+@inject IPdfErzeuger Pdf
+
+<PageTitle>Dokument prüfen – SchulPerfekt</PageTitle>
+<div class="sc-anmeldung" style="grid-template-columns:1fr; max-width:720px">
+    <section class="sc-karte">
+        <h1>Dokument prüfen · Translate this letter</h1>
+        @if (dokument is null)
+        {
+            <p class="sc-hinweis">Zu diesem Code gibt es kein Dokument (oder die Frist ist abgelaufen).</p>
+        }
+        else
+        {
+            @foreach (var e in eingebettet)
+            {
+                <div class="@(e.Gueltig && e.GanzesDokument && e.VonSchulCa ? "sc-info" : "sc-hinweis")">
+                    <b>@(e.Gueltig && e.GanzesDokument && e.VonSchulCa ? "✔ Im PDF eingebettete Signatur gültig" : "✖ Im PDF eingebettete Signatur nicht gültig")</b><br />
+                    Signiert von: @e.Unterzeichner@(e.Zeitpunkt is { } z ? $" · {Schulzeit.Lokal(z):dd.MM.yyyy HH:mm}" : "")<br />
+                    <span>@e.Hinweis</span>
+                </div>
+            }
+            @if (pruefungen.Count == 0 && eingebettet.Count == 0)
+            {
+                <p class="sc-hinweis">Dieses Dokument trägt keine Signatur.</p>
+            }
+            @foreach (var p in pruefungen)
+            {
+                <div class="@(p.Gueltig && p.Unveraendert ? "sc-info" : "sc-hinweis")">
+                    <b>@(p.Gueltig && p.Unveraendert ? "✔ Signatur gültig" : "✖ Signatur nicht gültig")</b><br />
+                    Ausstellende Schule: @p.Schule<br />
+                    Funktion: @p.Funktion · Zeitpunkt: @Schulzeit.Lokal(p.Zeitpunkt).ToString("dd.MM.yyyy HH:mm")<br />
+                    Unverändert: @(p.Unveraendert ? "ja" : "nein")
+                    @if (p.Hinweis.Length > 0) { <br /><span>@p.Hinweis</span> }
+                </div>
+            }
+            <p class="sc-leise">Die Prüfung zeigt nur, ob das Dokument echt und unverändert ist; weitere Personendaten werden nicht angezeigt (FK-09 R16).
+                Keine qualifizierte elektronische Signatur (FA-2113).</p>
+            <h2>@dokument.Titel</h2>
+            <form method="get" class="sc-zeile">
+                <label for="s">Sprache / Language</label>
+                <select id="s" name="sprache">
+                    <option value="">Deutsch</option>
+                    @foreach (var (c, n) in Uebersetzer.Sprachen)
+                    {
+                        <option value="@c" selected="@(c == Sprache)">@n</option>
+                    }
+                </select>
+                <button class="sc-knopf leicht" type="submit">Übersetzen</button>
+            </form>
+            <div style="white-space:pre-wrap">@text</div>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+    [SupplyParameterFromQuery(Name = "sprache")] public string? Sprache { get; set; }
+    private Dokument? dokument;
+    private readonly List<Signaturpruefung> pruefungen = [];
+    private IReadOnlyList<PdfSignaturbefund> eingebettet = [];
+    private string text = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        dokument = await Db.Q<Dokument>().SingleOrDefaultAsync(d => d.Pruefcode == Code);
+        if (dokument is null)
+        {
+            return;
+        }
+
+        var aktuell = Pruefwerte.Von(dokument.Pdf);
+        using (var ca = await Signaturen.CaZertifikatAsync(dokument.SchuleId))
+        {
+            eingebettet = Pdf.SignaturenPruefen(dokument.Pdf, ca);
+        }
+
+        foreach (var s in await Db.Q<SchulPerfekt.Domain.Dokumente.Signatur>().Where(s => s.GegenstandId == dokument.Id).Select(s => s.Id).ToListAsync())
+        {
+            if (await Signaturen.PruefenAsync(s, aktuell) is { } p)
+            {
+                pruefungen.Add(p);
+            }
+        }
+
+        text = string.IsNullOrEmpty(Sprache) ? dokument.Inhalt : await Uebersetzer.UebersetzenAsync(dokument.Inhalt, Sprache, default);
+    }
+}

@@ -1,0 +1,22 @@
+@inject NavigationManager Navigation
+@* Folgeschritte nach jeder erfolgreichen Aktion (FK-00 R13, FK-11 R6); der Hauptschritt ist hervorgehoben. *@
+@if (Schritte is { } s)
+{
+    <section class="sc-weiter" role="status" aria-live="polite">
+        <p class="sc-weiter-meldung">✔ @s.Meldung</p>
+        <div class="sc-zeile">
+            @foreach (var schritt in s.Schritte)
+            {
+                <RadzenButton Text="@schritt.Text" Icon="@(schritt == s.Hauptschritt ? "arrow_forward" : null)"
+                              ButtonStyle="@(schritt == s.Hauptschritt ? ButtonStyle.Primary : ButtonStyle.Light)" Size="ButtonSize.Small"
+                              Click="@(() => Navigation.NavigateTo(schritt.Adresse, forceLoad: IstDatei(schritt.Adresse)))" />
+            }
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public NaechsteSchritte? Schritte { get; set; }
+
+    private static bool IstDatei(string ziel) => ziel.Split('?')[0] is var p && (p.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".ics", StringComparison.OrdinalIgnoreCase));
+}

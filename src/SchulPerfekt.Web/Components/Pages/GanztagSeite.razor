@@ -1,0 +1,153 @@
+@page "/ganztag"
+@attribute [Authorize]
+@implements IDisposable
+@using SchulPerfekt.Application.Ganztag
+@using SchulPerfekt.Domain.Ganztag
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Ganztag – SchulPerfekt</PageTitle>
+<h1>Offener Ganztag</h1>
+<p class="sc-unter">Wer heute im Ganztag ist, wie jedes Kind nach Hause kommt und wer abholen darf. Ausnahmen der Eltern aus der App erscheinen sofort.
+    Ein Abholverbot sperrt immer; jede andere Abweichung nur nach Rücksprache mit den Eltern und mit Begründung – die Eltern werden dann informiert.</p>
+<NaechsteSchritteAnzeige Schritte="@folge" />
+
+@if (zeilen is null)
+{
+    <p class="sc-leise">Wird geladen …</p>
+    return;
+}
+<section class="sc-karte">
+    <div class="sc-zeile">
+        <span class="sc-pille">@zeilen.Count gebucht</span>
+        <span class="sc-pille gut">@zeilen.Count(z => z.Status == Ganztagsstatus.Angekommen) da</span>
+        <span class="sc-pille warn">@zeilen.Count(z => z.Status == Ganztagsstatus.Erwartet) erwartet</span>
+        <span class="sc-pille">@zeilen.Count(z => z.Status is Ganztagsstatus.Abgeholt or Ganztagsstatus.AlleinGegangen) gegangen</span>
+        <span class="sc-pille">@zeilen.Count(z => z.Status == Ganztagsstatus.Fehlt) fehlen</span>
+        <RadzenTextBox @bind-Value="filter" Placeholder="Name oder Klasse" aria-label="Liste filtern" @oninput="@(e => filter = e.Value?.ToString() ?? "")" />
+    </div>
+    <table class="sc-tabelle">
+        <thead><tr><th>Kind</th><th>Klasse</th><th>Heimweg heute</th><th>Status</th><th></th></tr></thead>
+        @foreach (var z in zeilen.Where(z => filter.Length == 0 || z.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase) || (z.Klasse ?? "").Contains(filter, StringComparison.CurrentCultureIgnoreCase)))
+        {
+            <tr>
+                <td>@z.Name @if (z.Hinweis is { } h) { <span class="sc-pille warn">@h</span> }</td>
+                <td>@z.Klasse</td>
+                <td>@z.Heimwegtext</td>
+                <td>
+                    <span class="sc-pille @(z.Status switch { Ganztagsstatus.Angekommen => "gut", Ganztagsstatus.Erwartet => "warn", _ => "" })">@z.Status.Anzeigetext()</span>
+                    @if (z.Ankunft is { } an) { <span class="sc-leise">ab @Schulzeit.Lokal(an).ToString("HH:mm")</span> }
+                    @if (z.Abgang is { } ab) { <span class="sc-leise">bis @Schulzeit.Lokal(ab).ToString("HH:mm")@(z.AbgeholtVon is { } v ? $" ({v})" : "")</span> }
+                </td>
+                <td>
+                    @if (z.Status is Ganztagsstatus.Erwartet or Ganztagsstatus.Fehlt)
+                    {
+                        <RadzenButton Text="ist da" Size="ButtonSize.Small" Click="@(() => Ankunft(z.PersonId))" />
+                    }
+                    else if (z.Status == Ganztagsstatus.Angekommen)
+                    {
+                        <RadzenButton Text="geht" Size="ButtonSize.Small" Variant="Variant.Outlined" Click="@(() => Waehlen(z))" />
+                    }
+                </td>
+            </tr>
+            @if (gewaehlt?.PersonId == z.PersonId)
+            {
+                <tr>
+                    <td colspan="5">
+                        <div class="sc-zeile">
+                            <span>Wer holt @z.Name ab?</span>
+                            @foreach (var a in z.Abholberechtigte)
+                            {
+                                <RadzenButton Text="@($"{a.Name} ({a.Grundlage})")" Size="ButtonSize.Small" Variant="@(abholer == a.PersonId ? Variant.Filled : Variant.Outlined)"
+                                              Click="@(() => Pruefen(z, a.PersonId))" />
+                            }
+                            @if (z.Ausnahme?.Art == Ganztagsausnahmeart.AndererAbholer)
+                            {
+                                <RadzenButton Text="@($"{z.Ausnahme.Abholer} (laut Eltern heute)")" Size="ButtonSize.Small" Click="@(() => Genannt(z))" />
+                            }
+                            <RadzenButton Text="geht allein" Size="ButtonSize.Small" Variant="@(alleinGewaehlt ? Variant.Filled : Variant.Outlined)" Click="@(() => Pruefen(z, null))" />
+                        </div>
+                        @if (pruefung is { } p)
+                        {
+                            @if (p.Freigabe.Erlaubt)
+                            {
+                                <RadzenButton Text="Abgang vermerken" Icon="logout" Click="@(() => Abgang(z, null))" />
+                            }
+                            else
+                            {
+                                <p class="sc-hinweis">@p.Freigabe.Text</p>
+                                @if (p.MitBegruendungMoeglich)
+                                {
+                                    <RadzenTextBox @bind-Value="begruendung" Style="width:100%" Placeholder="Begründung, z. B. „Mutter um 15:10 telefonisch erreicht“" aria-label="Begründung" />
+                                    <BegruendeterButton Text="Mit Begründung vermerken" Icon="logout" ButtonStyle="ButtonStyle.Warning" Click="@(() => Abgang(z, begruendung))"
+                                                        Freigabe="@(string.IsNullOrWhiteSpace(begruendung) ? Freigabe.Nein("GRUND_FEHLT", "Bitte zuerst begründen, mit wem die Abweichung abgesprochen ist.") : null)" />
+                                }
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </table>
+</section>
+
+@code {
+    private IReadOnlyList<Ganztagszeile>? zeilen;
+    private Ganztagszeile? gewaehlt;
+    private Guid? abholer;
+    private bool alleinGewaehlt;
+    private (Freigabe Freigabe, bool MitBegruendungMoeglich)? pruefung;
+    private string begruendung = "", filter = "";
+    private NaechsteSchritte? folge;
+    private Timer? takt;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Laden();
+        takt = new Timer(_ => InvokeAsync(async () => { if (gewaehlt is null) { await Laden(); StateHasChanged(); } }), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+    }
+
+    private async Task Laden() =>
+        zeilen = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GanztagDienst>().TageslisteAsync(Spieluhr.HeuteDatum)) ?? [];
+
+    private async Task Ankunft(Guid kind)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GanztagDienst>().AnkunftAsync(kind); return true; });
+        await Laden();
+    }
+
+    private void Waehlen(Ganztagszeile z)
+    {
+        gewaehlt = z;
+        abholer = null;
+        alleinGewaehlt = false;
+        pruefung = null;
+        begruendung = "";
+    }
+
+    private async Task Pruefen(Ganztagszeile z, Guid? person)
+    {
+        abholer = person;
+        alleinGewaehlt = person is null;
+        pruefung = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GanztagDienst>().AbgangPruefenAsync(z.PersonId, person));
+    }
+
+    private async Task Genannt(Ganztagszeile z)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GanztagDienst>().AbgangAsync(z.PersonId, null, null, z.Ausnahme!.Abholer));
+        gewaehlt = null;
+        await Laden();
+    }
+
+    private async Task Abgang(Ganztagszeile z, string? grund)
+    {
+        folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GanztagDienst>().AbgangAsync(z.PersonId, abholer, grund));
+        if (folge is not null)
+        {
+            gewaehlt = null;
+        }
+
+        await Laden();
+    }
+
+    public void Dispose() => takt?.Dispose();
+}

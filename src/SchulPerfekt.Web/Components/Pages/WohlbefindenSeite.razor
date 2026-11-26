@@ -1,0 +1,172 @@
+@page "/wohlbefinden"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Wohlbefinden
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Wohlbefinden
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+
+<PageTitle>Wohlbefinden – SchulPerfekt</PageTitle>
+<h1>Wohlbefinden</h1>
+<p class="sc-unter">Kurze anonyme Stimmungsabfragen in den Klassen ab Jahrgang @WohlbefindenDienst.AbJahrgang und ein anonymer Kummerkasten für das Beratungsteam (Modul 24).
+    Antworten und Meldungen tragen keinen Namen; Ergebnisse gibt es erst ab @(ergebnisse.FirstOrDefault()?.Mindestgroesse ?? 5) Antworten je Klasse.</p>
+
+@if (klassen.Count > 0)
+{
+    <section class="sc-karte">
+        <h2>Stimmungsabfrage starten</h2>
+        <div class="sc-zeile">
+            <RadzenDropDown @bind-Value="klasse" Data="@klassen" TextProperty="Name" ValueProperty="Id" Style="width:120px" aria-label="Klasse" />
+            <RadzenTextBox @bind-Value="frage" Style="flex:1" aria-label="Frage" />
+            <RadzenNumeric @bind-Value="tage" Min="1" Max="14" Style="width:80px" aria-label="Tage offen" /> <span class="sc-leise">Tage offen</span>
+            <RadzenButton Text="Starten" Icon="mood" Click="Starten" />
+        </div>
+        <p class="sc-leise">Die Kinder antworten in der App mit 😊 gut, 😐 es geht oder ☹ nicht gut. Wer geantwortet hat, wird getrennt von der Antwort vermerkt – nur damit niemand doppelt abstimmt.</p>
+    </section>
+}
+
+@if (ergebnisse.Count > 0)
+{
+    <section class="sc-karte">
+        <h2>Ergebnisse</h2>
+        <table class="sc-tabelle">
+            <thead><tr><th>Klasse</th><th>Frage</th><th>Zeitraum</th><th>Antworten</th><th>😊 gut</th><th>😐 es geht</th><th>☹ nicht gut</th></tr></thead>
+            @foreach (var e in ergebnisse)
+            {
+                <tr>
+                    <td>@e.Klasse</td><td>@e.Frage</td><td>@e.Beginn.ToString("dd.MM.") – @e.Ende.ToString("dd.MM.")</td><td>@e.Antworten</td>
+                    @if (e.Auswertbar)
+                    {
+                        <td>@Prozent(e.Gut, e.Antworten)</td><td>@Prozent(e.Mittel, e.Antworten)</td><td>@Prozent(e.Schlecht, e.Antworten)</td>
+                    }
+                    else
+                    {
+                        <td colspan="3" class="sc-leise">noch keine Auswertung (unter @e.Mindestgroesse Antworten)</td>
+                    }
+                </tr>
+            }
+        </table>
+    </section>
+}
+
+@if (kummer is not null)
+{
+    <section class="sc-karte">
+        <h2>Kummerkasten</h2>
+        <p class="sc-leise">Nur für das Beratungsteam. Meldungen sind anonym; antworten Sie hier, das Kind liest die Antwort mit seinem Fallcode. In akuten Fällen gilt das Schutzkonzept der Schule.</p>
+        @if (kummer.Count == 0)
+        {
+            <p class="sc-leise">Keine Meldungen.</p>
+        }
+        @foreach (var m in kummer)
+        {
+            <div class="sc-karte">
+                <div class="sc-zeile"><span class="sc-pille @(m.Gelesen ? "" : "warn")">@(m.Gelesen ? "gelesen" : "neu")</span><b>@m.Art.Anzeigetext()</b>@if (m.VonEltern) { <span class="sc-pille">von Eltern</span> }<span class="sc-leise">@m.Tag.ToString("dd.MM.yyyy")</span></div>
+                <p>@m.Text</p>
+                <Anlegen Objekt="Beratungsfall" Titel="Als Beratungsfall übernehmen" OkText="Übernehmen" Ok="@(() => Uebernehmen(m.Id))" Breite="560px"
+                         Geoeffnet="@(() => { fallName = m.Art.Anzeigetext(); fallDringend = Dringlichkeit.Mittel; })"
+                         Grund="@(string.IsNullOrWhiteSpace(fallName) ? "Bitte eine kurze Bezeichnung angeben." : null)"
+                         Hinweis="Der Fall bleibt anonym und erscheint unter „Beratung und Kinderschutz“ mit Wiedervorlage.">
+                    <input class="rz-textbox" @bind="fallName" @bind:event="oninput" aria-label="Bezeichnung" />
+                    <RadzenDropDown TValue="Dringlichkeit" @bind-Value="fallDringend" Data="@(Enum.GetValues<Dringlichkeit>())" aria-label="Dringlichkeit" />
+                </Anlegen>
+                @if (m.Antwort is { } a)
+                {
+                    <p class="sc-info">Antwort vom @m.BeantwortetAm?.ToString("dd.MM."): @a</p>
+                }
+                else
+                {
+                    <div class="sc-zeile">
+                        <RadzenTextBox @bind-Value="antworten[m.Id]" Style="flex:1" Placeholder="Antwort an das Kind (z. B. Gesprächsangebot)" aria-label="Antwort" />
+                        <RadzenButton Text="Antworten" Size="ButtonSize.Small" Click="@(() => Antworten(m.Id))" />
+                        @if (!m.Gelesen)
+                        {
+                            <RadzenButton Text="Gelesen" Size="ButtonSize.Small" Variant="Variant.Text" Click="@(() => Gelesen(m.Id))" />
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<Klassenzeile> klassen = [];
+    private IReadOnlyList<Stimmungsergebnis> ergebnisse = [];
+    private IReadOnlyList<Kummerzeile>? kummer;
+    private readonly Dictionary<Guid, string> antworten = [];
+    private Guid klasse;
+    private string frage = "Wie geht es dir diese Woche in der Schule?";
+    private int tage = 7;
+    private string fallName = "";
+    private Dringlichkeit fallDringend = Dringlichkeit.Mittel;
+
+    private async Task<bool> Uebernehmen(Guid meldung)
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<BeratungDienst>().FallAnlegenAsync(fallName, fallDringend, kummermeldung: meldung)) is not null;
+        if (ok)
+        {
+            Arbeit.Erfolg("Als Fall übernommen – siehe „Beratung und Kinderschutz“.");
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    protected override Task OnInitializedAsync() => Laden();
+
+    private async Task Laden()
+    {
+        (klassen, ergebnisse, kummer) = await Arbeit.MitAsync(async sp =>
+        {
+            var r = sp.GetRequiredService<SchulPerfekt.Application.Rechte.Rechtepruefer>();
+            var rollen = await r.EigeneRollenAsync();
+            var leitung = rollen.Any(x => x.Rolle == SchulPerfekt.Domain.Identitaet.Rolle.Schulleitung);
+            var eigene = rollen.Where(x => x.Rolle == SchulPerfekt.Domain.Identitaet.Rolle.Klassenleitung).SelectMany(x => x.Bereich).ToHashSet();
+            var alle = leitung || eigene.Count > 0 ? await sp.GetRequiredService<Personenakte>().KlassenAsync() : [];
+            var k = alle.Where(x => x.Jahrgang >= WohlbefindenDienst.AbJahrgang && (leitung || eigene.Contains(x.Id))).ToList();
+            var d = sp.GetRequiredService<WohlbefindenDienst>();
+            IReadOnlyList<Stimmungsergebnis> e = [];
+            try { e = await d.ErgebnisseAsync(); } catch (FachlicherFehler) { }
+            IReadOnlyList<Kummerzeile>? km = null;
+            if (rollen.Any(x => x.Rolle == SchulPerfekt.Domain.Identitaet.Rolle.Beratungsteam))
+            {
+                km = await d.KummerkastenAsync();
+            }
+
+            return ((IReadOnlyList<Klassenzeile>)k, e, km);
+        });
+        if (klasse == Guid.Empty && klassen.Count > 0)
+        {
+            klasse = klassen[0].Id;
+        }
+
+        foreach (var m in kummer ?? [])
+        {
+            antworten.TryAdd(m.Id, "");
+        }
+    }
+
+    private static string Prozent(int? n, int gesamt) => n is { } x && gesamt > 0 ? $"{Math.Round(100.0 * x / gesamt)} %" : "–";
+
+    private async Task Starten()
+    {
+        if (await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<WohlbefindenDienst>().AbfrageStartenAsync(klasse, frage, tage)) is not null)
+        {
+            Arbeit.Erfolg("Abfrage gestartet – die Kinder sehen sie in der App.");
+        }
+
+        await Laden();
+    }
+
+    private async Task Antworten(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WohlbefindenDienst>().BeantwortenAsync(id, antworten[id]); return true; });
+        await Laden();
+    }
+
+    private async Task Gelesen(Guid id)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<WohlbefindenDienst>().GelesenAsync(id); return true; });
+        await Laden();
+    }
+}

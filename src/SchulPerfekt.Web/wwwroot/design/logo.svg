@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 64" role="img" aria-label="SchulPerfekt">
+  <title>SchulPerfekt</title>
+  <rect width="64" height="64" rx="14" fill="#1f5f45"/>
+  <path d="M13 29 32 14l19 15" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="18" y="32" width="12.5" height="9.5" rx="2" fill="#ffffff"/>
+  <rect x="33.5" y="32" width="12.5" height="9.5" rx="2" fill="#f2b33d"/>
+  <rect x="18" y="44.5" width="12.5" height="9.5" rx="2" fill="#ffffff"/>
+  <rect x="33.5" y="44.5" width="12.5" height="9.5" rx="2" fill="#ffffff"/>
+  <text x="78" y="43" font-family="system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Liberation Sans', sans-serif" font-size="30" letter-spacing="-0.5">
+    <tspan fill="#17241e" font-weight="600">Schul</tspan><tspan fill="#1f5f45" font-weight="800">Perfekt</tspan>
+  </text>
+</svg>

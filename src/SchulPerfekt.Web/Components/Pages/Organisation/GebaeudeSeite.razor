@@ -1,0 +1,227 @@
+@page "/maengel"
+@page "/pruefungen"
+@page "/schluessel"
+@attribute [Authorize]
+@using SchulPerfekt.Application.Organisation
+@using SchulPerfekt.Application.Personen
+@using SchulPerfekt.Domain.Organisation
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@inject NavigationManager Nav
+@inject DialogService Dialoge
+
+<PageTitle>Gebäude – SchulPerfekt</PageTitle>
+<h1>Gebäude</h1>
+<p class="sc-unter">Mängel melden und verfolgen, Prüffristen von Anlagen, Schlüssel und Transponder. Fällige Prüfungen und neue Mängel landen als Aufgabe bei der Haustechnik.</p>
+<RadzenTabs @bind-SelectedIndex="tab">
+    <Tabs>
+        <RadzenTabsItem Text="Mängel">
+            <section class="sc-karte">
+                <Anlegen Objekt="Mangel" Titel="Mangel melden" OkText="Melden" Ok="Melden" Grund="@(string.IsNullOrWhiteSpace(titel) ? "Bitte kurz eintragen, was defekt ist." : null)"
+                         Hinweis="Die Haustechnik bekommt eine Aufgabe; bei „sofort“ auch eine Benachrichtigung.">
+                    <div class="sc-zeile">
+                        <RadzenDropDown TValue="Guid?" @bind-Value="raum" Data="@raeume" TextProperty="Name" ValueProperty="RaumId" Placeholder="Raum" AllowClear="true" AllowFiltering="true" aria-label="Raum" />
+                        <RadzenDropDown TValue="Dringlichkeit" @bind-Value="dringlichkeit" Data="@Dringlichkeiten" TextProperty="Text" ValueProperty="Wert" aria-label="Dringlichkeit" />
+                    </div>
+                    <RadzenTextBox @bind-Value="titel" Placeholder="Was ist defekt?" aria-label="Was ist defekt" />
+                    <RadzenTextArea @bind-Value="beschreibung" Rows="3" Placeholder="Beschreibung" aria-label="Beschreibung" />
+                    <div class="sc-zeile"><label for="foto">Foto (optional)</label><InputFile id="foto" accept="image/*" OnChange="FotoGewaehlt" /></div>
+                </Anlegen>
+            </section>
+            <section class="sc-karte">
+                <h2>Offene Mängel</h2>
+                <table class="sc-tabelle">
+                    @foreach (var m in maengel)
+                    {
+                        <tr>
+                            <td><span class="sc-pille @(m.Dringlichkeit == Dringlichkeit.Sofort ? "krit" : m.Dringlichkeit == Dringlichkeit.Hoch ? "warn" : "")">@m.Dringlichkeit.Anzeigetext()</span></td>
+                            <td><b>@m.Titel</b> @(m.Foto ? "📷" : "")<br /><span class="sc-leise">@m.Ort · @m.Melder · @Schulzeit.Lokal(m.Zeitpunkt).ToString("dd.MM. HH:mm")</span></td>
+                            <td>@m.Status.Anzeigetext() @if (m.Bemerkung is { } b) { <span class="sc-leise">– @b</span> }</td>
+                            <td>
+                                <RadzenTextBox @bind-Value="bemerkung" Placeholder="Bemerkung" aria-label="Bemerkung" Style="width:160px" />
+                                <RadzenButton Text="in Arbeit" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Status(m.Id, Mangelstatus.InArbeit))" />
+                                <RadzenButton Text="weitergegeben" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Status(m.Id, Mangelstatus.Weitergegeben))" />
+                                <RadzenButton Text="erledigt" Size="ButtonSize.ExtraSmall" Click="@(() => Status(m.Id, Mangelstatus.Erledigt))" />
+                            </td>
+                        </tr>
+                    }
+                </table>
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Prüffristen">
+            <section class="sc-karte">
+                <table class="sc-tabelle">
+                    <thead><tr><th>Anlage</th><th>Prüfung</th><th>zuletzt</th><th>fällig</th><th></th></tr></thead>
+                    @foreach (var f in fristen)
+                    {
+                        <tr>
+                            <td>@f.Anlage <span class="sc-leise">@f.Raum</span> @if (f.Gesperrt) { <span class="sc-pille krit">gesperrt</span> }</td>
+                            <td>@f.Pruefart</td><td>@(f.Zuletzt?.ToString("dd.MM.yyyy") ?? "nie")</td>
+                            <td><span class="sc-pille @(f.Ueberfaellig ? "krit" : f.Faellig <= Spieluhr.HeuteDatum.AddDays(30) ? "warn" : "")">@f.Faellig.ToString("dd.MM.yyyy")</span></td>
+                            <td><RadzenButton Text="bestanden" Size="ButtonSize.ExtraSmall" Click="@(() => Pruefung(f, true))" />
+                                <RadzenButton Text="Mangel" Size="ButtonSize.ExtraSmall" Variant="Variant.Text" Click="@(() => Pruefung(f, false))" /></td>
+                        </tr>
+                    }
+                </table>
+                <RadzenTextBox @bind-Value="nachweis" Placeholder="Nachweis: Prüfer bzw. Firma, Prüfnummer" Style="width:100%" aria-label="Nachweis" />
+            </section>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Schlüssel">
+            <section class="sc-karte">
+                <p class="sc-unter">Schlüssel und Transponder mit Schließbereich. „Ausgeben“ ordnet einen freien Schlüssel einer Person zu; Rücknahme und
+                    Verlust fragen vorher nach. Verlassen Beschäftigte die Schule, erinnert SchulPerfekt die Haustechnik an offene Schlüssel.</p>
+                <div class="sc-zeile">
+                    <Hinzufuegen Objekt="Schlüssel" Klick="SchluesselHinzufuegen" />
+                    <input class="rz-textbox" type="search" @bind="schluesselfilter" @bind:event="oninput" placeholder="Nummer, Bereich oder Person filtern" aria-label="Schlüssel filtern" />
+                </div>
+                <table class="sc-tabelle">
+                    <thead><tr><th>Nummer</th><th>Schließbereich</th><th>bei</th><th></th></tr></thead>
+                    @foreach (var s in GefilterteSchluessel)
+                    {
+                        <tr>
+                            <td><b>@s.Nummer</b></td><td>@s.Schliessbereich</td>
+                            <td>
+                                @if (s.BeiPerson is { } bei)
+                                {
+                                    @bei <span class="sc-leise">seit @Schulzeit.Lokal(s.Seit!.Value).ToString("dd.MM.yyyy")</span>
+                                }
+                                else if (s.Verloren)
+                                {
+                                    <span class="sc-pille krit">verloren</span>
+                                }
+                                else
+                                {
+                                    <span class="sc-leise">frei</span>
+                                }
+                            </td>
+                            <td class="sc-zeilenaktionen">
+                                @if (s.BeiPerson is not null)
+                                {
+                                    <button type="button" class="sc-knopf leicht klein" @onclick="() => Zurueck(s, false)">Zurücknehmen …</button>
+                                    <button type="button" class="sc-knopf leicht klein" @onclick="() => Zurueck(s, true)">Als verloren melden …</button>
+                                }
+                                else if (!s.Verloren)
+                                {
+                                    <button type="button" class="sc-knopf klein" @onclick="() => Ausgeben(s)">Ausgeben …</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </table>
+                @if (schluessel.Count == 0)
+                {
+                    <p class="sc-leise">Noch keine Schlüssel erfasst. Mit „+ Schlüssel hinzufügen“ legen Sie den ersten an.</p>
+                }
+            </section>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    private static readonly IReadOnlyList<Auswahl<Dringlichkeit>> Dringlichkeiten = Anzeige.Liste<Dringlichkeit>();
+    private int tab;
+    private IReadOnlyList<Raumzeile> raeume = [];
+    private IReadOnlyList<Mangelzeile> maengel = [];
+    private IReadOnlyList<Fristzeile> fristen = [];
+    private IReadOnlyList<Schluesselzeile> schluessel = [];
+    private Guid? raum;
+    private string titel = "", beschreibung = "", bemerkung = "", nachweis = "", schluesselfilter = "";
+    private Dringlichkeit dringlichkeit;
+    private byte[]? foto;
+
+    protected override async Task OnInitializedAsync()
+    {
+        tab = Nav.Uri.Contains("pruefungen") ? 1 : Nav.Uri.Contains("schluessel") ? 2 : 0;
+        raeume = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<RaumDienst>().BelegungAsync(Spieluhr.HeuteDatum)) ?? [];
+        await Laden();
+    }
+
+    private async Task Laden()
+    {
+        maengel = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<GebaeudeDienst>().MaengelAsync()) ?? [];
+        fristen = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<GebaeudeDienst>().FristenAsync(); } catch (FachlicherFehler) { return []; } });
+        schluessel = await Arbeit.MitAsync(async sp => { try { return await sp.GetRequiredService<GebaeudeDienst>().SchluesselAsync(); } catch (FachlicherFehler) { return []; } });
+    }
+
+    private async Task FotoGewaehlt(InputFileChangeEventArgs e)
+    {
+        using var ms = new MemoryStream();
+        await e.File.OpenReadStream(2_000_000).CopyToAsync(ms);
+        foto = ms.ToArray();
+    }
+
+    private async Task<bool> Melden()
+    {
+        var ok = await Arbeit.VersuchenAsync(async sp => (Guid?)await sp.GetRequiredService<GebaeudeDienst>().MeldenAsync(raum, null, titel, beschreibung, dringlichkeit, foto)) is not null;
+        if (ok)
+        {
+            Arbeit.Erfolg("Gemeldet – die Haustechnik hat eine Aufgabe");
+            titel = beschreibung = "";
+            foto = null;
+        }
+
+        await Laden();
+        return ok;
+    }
+
+    private async Task Status(Guid id, Mangelstatus s)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GebaeudeDienst>().StatusAsync(id, s, bemerkung.Length > 0 ? bemerkung : null); return true; });
+        bemerkung = "";
+        await Laden();
+    }
+
+    private async Task Pruefung(Fristzeile f, bool bestanden)
+    {
+        await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GebaeudeDienst>().PruefungAsync(f.AnlageId, f.Pruefart, Spieluhr.HeuteDatum, bestanden, nachweis); return true; });
+        await Laden();
+    }
+
+    private IEnumerable<Schluesselzeile> GefilterteSchluessel => string.IsNullOrWhiteSpace(schluesselfilter) ? schluessel
+        : SchulPerfekt.Fachregeln.Unscharf.Ordnen(schluesselfilter, schluessel, s => $"{s.Nummer} {s.Schliessbereich} {s.BeiPerson}", int.MaxValue);
+
+    private async Task SchluesselHinzufuegen()
+    {
+        if (await Dialoge.OpenAsync<SchluesselAnlegenDialog>("Schlüssel hinzufügen", options: new DialogOptions { Width = "480px", CloseDialogOnOverlayClick = false }) is true)
+        {
+            Arbeit.Erfolg("Schlüssel angelegt");
+            await Laden();
+        }
+    }
+
+    private async Task Ausgeben(Schluesselzeile s)
+    {
+        var person = await PersonZuordnenDialog.OeffnenAsync(Dialoge, $"Schlüssel {s.Nummer} ausgeben", "Ausgeben",
+            $"Schließbereich {s.Schliessbereich}. Schlüssel gehen an Beschäftigte der Schule – einfach den Namen tippen, Tippfehler sind kein Problem.",
+            "Beschäftigte Person", (sp, text) => sp.GetRequiredService<GebaeudeDienst>().EmpfaengerSuchenAsync(text));
+        if (person is null)
+        {
+            return;
+        }
+
+        if (await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GebaeudeDienst>().AusgebenAsync(s.Id, person.Id); return true; }))
+        {
+            Arbeit.Erfolg($"Schlüssel {s.Nummer} an {person.Anzeigename} ausgegeben");
+        }
+
+        await Laden();
+    }
+
+    private async Task Zurueck(Schluesselzeile s, bool verloren)
+    {
+        var ja = verloren
+            ? await Dialoge.BestaetigenAsync($"Schlüssel {s.Nummer} ({s.Schliessbereich}) bei {s.BeiPerson} als verloren melden? Er gilt danach nicht mehr als ausgegeben; je nach Schließbereich ist ein Zylindertausch zu prüfen.",
+                "Schlüssel verloren?", "Als verloren melden")
+            : await Dialoge.BestaetigenAsync($"Hat {s.BeiPerson} den Schlüssel {s.Nummer} ({s.Schliessbereich}) zurückgegeben?", "Schlüssel zurücknehmen?", "Zurückgenommen");
+        if (!ja)
+        {
+            return;
+        }
+
+        if (await Arbeit.VersuchenAsync(async sp => { await sp.GetRequiredService<GebaeudeDienst>().ZurueckAsync(s.Id, verloren); return true; }))
+        {
+            Arbeit.Erfolg(verloren ? $"Schlüssel {s.Nummer} als verloren vermerkt" : $"Schlüssel {s.Nummer} zurückgenommen");
+        }
+
+        await Laden();
+    }
+}
