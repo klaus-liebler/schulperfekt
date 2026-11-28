@@ -12,7 +12,10 @@ namespace SchulPerfekt.Application.Daten;
 /// Fremdschlüssel werden aus den Namen der Id-Spalten abgeleitet (<see cref="Fremdschluessel"/>). Die PostgreSQL-Besonderheiten
 /// (Ausschlussbedingungen, Collation, nur-anhängendes Protokoll) ergänzt die Infrastruktur.
 /// </summary>
-public abstract class Datenbank(DbContextOptions optionen) : DbContext(optionen)
+public abstract class Datenbank(DbContextOptions optionen)
+    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Zugang.Anmeldekonto, Guid,
+        Microsoft.AspNetCore.Identity.IdentityUserClaim<Guid>, Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid>,
+        Microsoft.AspNetCore.Identity.IdentityUserToken<Guid>, Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>(optionen)
 {
     public static IReadOnlyList<Type> Entitaetstypen { get; } = typeof(Vorgang).Assembly.GetTypes()
         .Where(t => t is { IsClass: true, IsAbstract: false } && t.GetCustomAttribute<ZeitlichkeitAttribute>() is not null)
@@ -50,6 +53,8 @@ public abstract class Datenbank(DbContextOptions optionen) : DbContext(optionen)
 
     protected override void OnModelCreating(ModelBuilder modell)
     {
+        base.OnModelCreating(modell);   // ASP.NET Core Identity (Anmeldekonten, Verknüpfungen, Passkeys …; Baustein Zugang)
+        Zugang.AnmeldeModell.Konfigurieren(modell);
         foreach (var typ in Entitaetstypen)
         {
             var e = modell.Entity(typ);

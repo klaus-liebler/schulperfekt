@@ -16,31 +16,9 @@ using SchulPerfekt.Fachregeln;
 
 namespace SchulPerfekt.Application.Identitaet;
 
-/// <summary>Passwort-Prüfwerte (PBKDF2-SHA256) und Einmalcodes; Klartexte werden nie gespeichert.</summary>
+/// <summary>Einmalcodes (Zugangsbrief, Elterneinladung); gespeichert wird nur der Prüfwert. Passwörter und zweiter Faktor: ASP.NET Core Identity.</summary>
 public static class Geheimnisse
 {
-    private const int Runden = 210_000;
-
-    public static string PasswortPruefwert(string passwort)
-    {
-        var salz = RandomNumberGenerator.GetBytes(16);
-        var hash = Rfc2898DeriveBytes.Pbkdf2(passwort, salz, Runden, HashAlgorithmName.SHA256, 32);
-        return $"pbkdf2-sha256${Runden}${Convert.ToBase64String(salz)}${Convert.ToBase64String(hash)}";
-    }
-
-    public static bool PasswortPruefen(string passwort, string? pruefwert)
-    {
-        var teile = pruefwert?.Split('$');
-        if (teile is not { Length: 4 })
-        {
-            return false;
-        }
-
-        var hash = Rfc2898DeriveBytes.Pbkdf2(passwort, Convert.FromBase64String(teile[2]), int.Parse(teile[1], CultureInfo.InvariantCulture),
-            HashAlgorithmName.SHA256, 32);
-        return CryptographicOperations.FixedTimeEquals(hash, Convert.FromBase64String(teile[3]));
-    }
-
     /// <summary>Lesbarer Einmalcode (ohne verwechselbare Zeichen), z. B. „K7PM-4XQR“.</summary>
     public static string Einmalcode()
     {
@@ -54,61 +32,9 @@ public static class Geheimnisse
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(code.Trim().ToUpperInvariant().Replace(" ", "", StringComparison.Ordinal))));
 }
 
-/// <summary>Zeitbasierte Einmalpasswörter (TOTP, RFC 6238) für den zweiten Faktor der Beschäftigten (architektur.md „Sicherheit“).</summary>
-public static class Totp
-{
-    private const string Base32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-
-    public static byte[] NeuesGeheimnis() => RandomNumberGenerator.GetBytes(20);
-
-    public static string AlsBase32(byte[] daten)
-    {
-        var sb = new StringBuilder();
-        int puffer = 0, bits = 0;
-        foreach (var b in daten)
-        {
-            puffer = (puffer << 8) | b;
-            bits += 8;
-            while (bits >= 5)
-            {
-                sb.Append(Base32[(puffer >> (bits - 5)) & 31]);
-                bits -= 5;
-            }
-        }
-
-        if (bits > 0)
-        {
-            sb.Append(Base32[(puffer << (5 - bits)) & 31]);
-        }
-
-        return sb.ToString();
-    }
-
-    public static string Code(byte[] geheimnis, DateTimeOffset zeit)
-    {
-        var zaehler = BitConverter.GetBytes(zeit.ToUnixTimeSeconds() / 30);
-        if (BitConverter.IsLittleEndian)
-        {
-            Array.Reverse(zaehler);
-        }
-
-        var hash = HMACSHA1.HashData(geheimnis, zaehler);
-        var o = hash[^1] & 0x0F;
-        var wert = ((hash[o] & 0x7F) << 24) | (hash[o + 1] << 16) | (hash[o + 2] << 8) | hash[o + 3];
-        return (wert % 1_000_000).ToString("D6", CultureInfo.InvariantCulture);
-    }
-
-    public static bool Pruefen(byte[] geheimnis, string code, DateTimeOffset zeit) =>
-        new[] { -30, 0, 30 }.Any(d => Code(geheimnis, zeit.AddSeconds(d)) == code.Trim());
-
-    public static string Uri(string konto, byte[] geheimnis) => $"otpauth://totp/SchulPerfekt:{System.Uri.EscapeDataString(konto)}?secret={AlsBase32(geheimnis)}&issuer=SchulPerfekt";
-}
-
-public sealed record Anmeldeergebnis(Konto Konto, bool ZweiterFaktorNoetig, bool ZweiterFaktorEingerichtet);
-
-/// <summary>Konten, Zugangscodes, Elterneinladungen, Anmeldung (FK-01, UC-101 bis UC-107).</summary>
+/// <summary>Konten, Zugangscodes, Elterneinladungen (FK-01, UC-101 bis UC-107). Anmeldung: Baustein Zugang (ASP.NET Core Identity).</summary>
 public sealed class KontoDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaenge vorgaenge, AufgabenDienst aufgaben, Schulregeln regeln,
-    Rechtepruefer rechte, ISchluesseldienst schluessel, IProtokoll protokoll, Familienmodell familie)
+    Rechtepruefer rechte, Familienmodell familie)
 {
     /// <summary>Konto für eine Person anlegen, falls keines existiert (UC-101 Schritte 1–3). Liefert Konto und ggf. Zugangscode im Klartext (einmalig).</summary>
     public async Task<(Konto Konto, string? Zugangscode)> AnlegenAsync(Vorgang v, Guid personId, Kontoart art, Guid? klasseFuerBrief, CancellationToken abbruch = default)
@@ -202,14 +128,12 @@ public sealed class KontoDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaenge
         return code;
     }
 
-    /// <summary>Code einlösen und Passwort setzen (UC-102 bzw. Erstanmeldung mit Zugangsbrief).</summary>
-    public async Task<Konto> EinloesenAsync(string code, string passwort, CancellationToken abbruch = default)
+    /// <summary>
+    /// Code einlösen (UC-102 bzw. Erstanmeldung mit Zugangsbrief): Konto aktiv, Elternkonto ggf. anlegen. Das Passwort setzt danach der
+    /// Baustein Zugang (ASP.NET Core Identity) – die Oberfläche prüft es vorher gegen die Passwortregeln.
+    /// </summary>
+    public async Task<Konto> EinloesenAsync(string code, CancellationToken abbruch = default)
     {
-        if (passwort.Length < 10)
-        {
-            throw new FachlicherFehler("PASSWORT_KURZ", "Das Passwort braucht mindestens 10 Zeichen.");
-        }
-
         var pruefwert = Geheimnisse.CodePruefwert(code);
         var z = await db.Q<Zugangscode>().SingleOrDefaultAsync(x => x.Pruefwert == pruefwert, abbruch);
         if (z is null || z.EingeloestAm is not null || z.Ablauf < ausfuehrung.Jetzt)
@@ -232,82 +156,27 @@ public sealed class KontoDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaenge
             var v = vorgaenge.Neu("Elternkonto registriert", Umkehrbarkeit.NurKorrigierbar);
             konto = (await AnlegenAsync(v, s.PersonId.Value, Kontoart.Eltern, null, abbruch)).Konto;
             z.EingeloestAm = ausfuehrung.Jetzt;
-            await AktivierenAsync(v, konto, passwort, abbruch);
+            await AktivierenAsync(v, konto, abbruch);
         }
         else
         {
             konto = await db.Q<Konto>().SingleAsync(k => k.Id == z.KontoId, abbruch);
             var v = vorgaenge.Neu("Zugang eingerichtet", Umkehrbarkeit.NurKorrigierbar);
             z.EingeloestAm = ausfuehrung.Jetzt;
-            await AktivierenAsync(v, konto, passwort, abbruch);
+            await AktivierenAsync(v, konto, abbruch);
         }
 
         await db.SaveChangesAsync(abbruch);
         return konto;
     }
 
-    private async Task AktivierenAsync(Vorgang v, Konto konto, string passwort, CancellationToken abbruch)
+    private async Task AktivierenAsync(Vorgang v, Konto konto, CancellationToken abbruch)
     {
-        foreach (var alt in await db.Q<Anmeldeverfahren>().Where(a => a.KontoId == konto.Id && a.Art == Anmeldeart.Passwort && a.WiderrufenAm == null).ToListAsync(abbruch))
-        {
-            alt.WiderrufenAm = ausfuehrung.Jetzt;
-        }
-
-        var totp = await db.Q<Anmeldeverfahren>().Where(a => a.KontoId == konto.Id && a.ZweiterFaktorGeheimnis != null && a.WiderrufenAm == null)
-            .Select(a => a.ZweiterFaktorGeheimnis).FirstOrDefaultAsync(abbruch);
-        db.Add(new Anmeldeverfahren { KontoId = konto.Id, Art = Anmeldeart.Passwort, PasswortPruefwert = Geheimnisse.PasswortPruefwert(passwort), ZweiterFaktorGeheimnis = totp, EingerichtetAm = ausfuehrung.Jetzt });
         var status = await db.Q<KontoStatusVersion>().Where(s => s.KontoId == konto.Id).ToListAsync(abbruch);
         status.AddRange(db.ChangeTracker.Entries<KontoStatusVersion>().Where(e => e.State == EntityState.Added && e.Entity.KontoId == konto.Id).Select(e => e.Entity));
         db.Anwenden(Zeitachse.Setzen(status.Distinct().ToList(), new KontoStatusVersion { KontoId = konto.Id, Status = Kontostatus.Aktiv }, ausfuehrung.Heute, null, v,
             Erfassungsart.AenderungAbDatum));
         await aufgaben.AutomatischSchliessenAsync(v, Aufgabenregeln.Zugangsbrief, konto.Id, abbruch);
-    }
-
-    /// <summary>Anmeldung mit Benutzername und Passwort; zweiter Faktor für Beschäftigte, wenn eingerichtet (FK-01 R6).</summary>
-    public async Task<Anmeldeergebnis?> AnmeldenAsync(string benutzername, string passwort, CancellationToken abbruch = default)
-    {
-        var konto = await db.Q<Konto>().SingleOrDefaultAsync(k => k.Benutzername == benutzername.Trim().ToLowerInvariant(), abbruch);
-        var verfahren = konto is null ? null : await db.Q<Anmeldeverfahren>()
-            .Where(a => a.KontoId == konto.Id && a.Art == Anmeldeart.Passwort && a.WiderrufenAm == null).OrderByDescending(a => a.EingerichtetAm).FirstOrDefaultAsync(abbruch);
-        var aktiv = konto is not null && await db.Gueltig<KontoStatusVersion>(ausfuehrung.Heute).AnyAsync(s => s.KontoId == konto.Id && s.Status == Kontostatus.Aktiv, abbruch);
-        if (konto is null || verfahren is null || !aktiv || !Geheimnisse.PasswortPruefen(passwort, verfahren.PasswortPruefwert))
-        {
-            await protokoll.SchreibenAsync(Protokollart.Anmeldung, null, konto?.Id, "Konto", konto?.Id, "Anmeldung fehlgeschlagen", abbruch);
-            return null;
-        }
-
-        await protokoll.SchreibenAsync(Protokollart.Anmeldung, null, konto.Id, "Konto", konto.Id, "Anmeldung mit Passwort", abbruch);
-        return new Anmeldeergebnis(konto, verfahren.HatZweitenFaktor, verfahren.HatZweitenFaktor);
-    }
-
-    public async Task<bool> ZweitenFaktorPruefenAsync(Guid kontoId, string code, CancellationToken abbruch = default)
-    {
-        var geheim = await db.Q<Anmeldeverfahren>().Where(a => a.KontoId == kontoId && a.WiderrufenAm == null && a.ZweiterFaktorGeheimnis != null)
-            .Select(a => a.ZweiterFaktorGeheimnis).FirstOrDefaultAsync(abbruch);
-        return geheim is not null && Totp.Pruefen(schluessel.Entschluesseln(geheim), code, ausfuehrung.Jetzt);
-    }
-
-    /// <summary>Zweiten Faktor einrichten: Geheimnis erzeugen; gültig erst nach Bestätigung mit einem Code.</summary>
-    public static byte[] ZweitenFaktorVorbereiten() => Totp.NeuesGeheimnis();
-
-    public async Task<NaechsteSchritte> ZweitenFaktorBestaetigenAsync(byte[] geheimnis, string code, CancellationToken abbruch = default)
-    {
-        if (!Totp.Pruefen(geheimnis, code, ausfuehrung.Jetzt))
-        {
-            throw new FachlicherFehler("CODE_FALSCH", "Der Code passt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben.");
-        }
-
-        var konto = await db.Q<Konto>().SingleAsync(k => k.PersonId == ausfuehrung.Person, abbruch);
-        var v = vorgaenge.Neu("Zweiter Faktor eingerichtet", Umkehrbarkeit.NurKorrigierbar);
-        vorgaenge.Bezug(v, "Konto", konto.Id);
-        var verfahren = await db.Q<Anmeldeverfahren>().Where(a => a.KontoId == konto.Id && a.Art == Anmeldeart.Passwort && a.WiderrufenAm == null).ToListAsync(abbruch);
-        foreach (var a in verfahren)
-        {
-            a.ZweiterFaktorGeheimnis = schluessel.Verschluesseln(geheimnis);
-        }
-
-        await db.SaveChangesAsync(abbruch);
-        return NaechsteSchritte.Mit("Zweiter Faktor ist eingerichtet. Freigaben sind ab der nächsten Anmeldung möglich.", new Folgeschritt("Zur Startseite", "", true));
     }
 
     /// <summary>Volljährigkeit (UC-107): wird zur Laufzeit berechnet; hier nur die Automatik „Schüler/in und Eltern informieren“ als Liste.</summary>

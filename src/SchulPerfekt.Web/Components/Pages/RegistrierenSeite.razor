@@ -15,8 +15,8 @@
         <form method="post" action="registrieren">
             <label for="c">Code (z. B. K7PM-4XQR)</label>
             <input id="c" name="code" required autocomplete="off" />
-            <label for="p">Neues Passwort (mindestens 10 Zeichen)</label>
-            <input id="p" name="passwort" type="password" minlength="10" autocomplete="new-password" required />
+            <label for="p">Neues Passwort (mindestens 12 Zeichen)</label>
+            <input id="p" name="passwort" type="password" minlength="12" autocomplete="new-password" required />
             <button class="sc-knopf" type="submit">Zugang einrichten</button>
         </form>
         @if (Benutzer is { Length: > 0 })

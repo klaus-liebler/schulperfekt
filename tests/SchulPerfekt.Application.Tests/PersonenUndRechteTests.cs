@@ -155,7 +155,7 @@ public sealed class PersonenUndRechteTests(Testumgebung umgebung)
     }
 
     [Fact]
-    public async Task Elterneinladung_einloesen_und_mit_Passwort_anmelden()
+    public async Task Elterneinladung_einloesen_legt_Elternkonto_an_und_gilt_nur_einmal()
     {
         string code;
         Guid oma;
@@ -173,11 +173,11 @@ public sealed class PersonenUndRechteTests(Testumgebung umgebung)
         {
             var a = s.ServiceProvider.GetRequiredService<Kern.Ausfuehrung>();
             a.SchuleId = umgebung.Demo.SchuleId;
-            var konto = await s.ServiceProvider.GetRequiredService<KontoDienst>().EinloesenAsync(code, "sehr-geheimes-passwort");
+            // Das Passwort setzt danach der Baustein Zugang (ASP.NET Core Identity); hier nur das Fachliche
+            var konto = await s.ServiceProvider.GetRequiredService<KontoDienst>().EinloesenAsync(code);
             konto.PersonId.ShouldBe(oma);
-            (await s.ServiceProvider.GetRequiredService<KontoDienst>().AnmeldenAsync(konto.Benutzername, "sehr-geheimes-passwort")).ShouldNotBeNull();
-            (await s.ServiceProvider.GetRequiredService<KontoDienst>().AnmeldenAsync(konto.Benutzername, "falsch")).ShouldBeNull();
-            await Should.ThrowAsync<FachlicherFehler>(() => s.ServiceProvider.GetRequiredService<KontoDienst>().EinloesenAsync(code, "nochmal-geheimes-passwort"));
+            konto.Art.ShouldBe(Kontoart.Eltern);
+            await Should.ThrowAsync<FachlicherFehler>(() => s.ServiceProvider.GetRequiredService<KontoDienst>().EinloesenAsync(code));
         }
     }
 
@@ -186,12 +186,5 @@ public sealed class PersonenUndRechteTests(Testumgebung umgebung)
     {
         KoelnerPhonetik.Code("Müller-Lüdenscheidt").ShouldBe("65752682");
         KoelnerPhonetik.Code("Meyer").ShouldBe(KoelnerPhonetik.Code("Maier"));
-    }
-
-    [Fact]
-    public void Totp_nach_RFC_6238()
-    {
-        var geheim = "12345678901234567890"u8.ToArray();
-        Totp.Code(geheim, DateTimeOffset.FromUnixTimeSeconds(59)).ShouldBe("287082");
     }
 }

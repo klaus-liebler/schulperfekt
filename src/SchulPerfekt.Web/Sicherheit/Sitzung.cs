@@ -13,10 +13,19 @@ public static class Anspruch
     public const string PersonId = "sc:person";
     public const string SchuleId = "sc:schule";
     public const string Kontext = "sc:kontext";
-    public const string ZweiterFaktor = "sc:2fa";
     public const string EchteKontoId = "sc:echtkonto";
 
     public static Guid? Wert(ClaimsPrincipal p, string art) => Guid.TryParse(p.FindFirstValue(art), out var g) ? g : null;
+
+    /// <summary>
+    /// Mit zweitem Faktor angemeldet (FK-01 R6: Freigaben)? Identity setzt „amr=mfa“ (TOTP, Passkey mit Nutzerprüfung, MFA-Nachweis des
+    /// Identitätsdienstes). Die Klick-Anmeldung (nur Testsystem, Schulung, Lerninstanz) gilt wie bisher als Anmeldung mit zweitem Faktor.
+    /// </summary>
+    public static bool MitZweitemFaktor(ClaimsPrincipal p)
+    {
+        ArgumentNullException.ThrowIfNull(p);
+        return p.HasClaim("amr", "mfa") || p.HasClaim(ClaimTypes.AuthenticationMethod, nameof(Zugang.Anmeldeart.Test));
+    }
 
     /// <summary>Überträgt die Anmeldung auf den Ausführungskontext eines Dienstbereichs.</summary>
     public static void Uebertragen(ClaimsPrincipal p, Ausfuehrung a, Kanal kanal)
@@ -24,7 +33,7 @@ public static class Anspruch
         a.KontoId = Wert(p, KontoId);
         a.PersonId = Wert(p, PersonId);
         a.SchuleId = Wert(p, SchuleId);
-        a.ZweiterFaktor = p.FindFirstValue(ZweiterFaktor) == "ja";
+        a.ZweiterFaktor = MitZweitemFaktor(p);
         a.Kontext = Enum.TryParse<Ausfuehrungskontext>(p.FindFirstValue(Kontext), out var k) ? k : Ausfuehrungskontext.Echtbetrieb;
         a.Kanal = kanal;
     }

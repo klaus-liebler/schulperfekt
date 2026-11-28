@@ -49,8 +49,8 @@ flowchart LR
 | Netz | Eigener Server je Träger; ufw mit 80/443, SSH wahlweise nur aus einem Netz; Anwendung und PostgreSQL nur lokal bzw. im Docker-Netz. |
 | Webserver (nginx) | TLS 1.2/1.3, HSTS, nosniff, Referrer-Policy, optional mTLS für Geräte; **kein `server_tokens off`, keine CSP, kein `limit_req`**. |
 | Anwendung | Rechte im Dienst, Row-Level Security in PostgreSQL als zweite Linie, Antiforgery, EF Core; **keine CSP und kein Rate-Limit in der Anwendung**. |
-| Anmeldung | Lokales Passwort mit TOTP als zweitem Faktor; OIDC/SAML im Konzept, **nicht im Code**. |
-| Daten | **AES-256-GCM-Feldverschlüsselung** für Gesundheit/Notfall, Verbandbuch, Förder- und Beratungstexte sowie TOTP-Geheimnisse; Schlüssel außerhalb der Datenbank. Krankmeldungen sind **nicht** verschlüsselt. |
+| Anmeldung | **ASP.NET Core Identity** (seit 28.11.2026, Baustein Zugang wie VibeVHS und FraktionPerfekt): Passwort + TOTP (Pflicht für Rollen mit Freigaben, R6), Passkeys, SAML (Sustainsys) und OIDC per Konfiguration; Zugangscode aus dem Brief setzt das erste Passwort. |
+| Daten | **AES-256-GCM-Feldverschlüsselung** für Gesundheit/Notfall, Verbandbuch, Förder- und Beratungstexte sowie (bis 11/2026) TOTP-Geheimnisse – seitdem schützt ASP.NET Core Identity die Authenticator-Schlüssel mit Data Protection; Schlüssel außerhalb der Datenbank. Krankmeldungen sind **nicht** verschlüsselt. |
 | Betrieb | Docker Compose (App + PostgreSQL 17), nächtliches `pg_dump` mit Rücksicherungsprobe, hash-verkettetes Protokoll; Logs nur lokal. |
 
 Ausführlich: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
@@ -221,7 +221,7 @@ OWASP ASVS Stufe 2 (NFA-07); Anmeldung per OIDC und lokal mit zweitem Faktor (TO
 Geräte nur mit Gerätezertifikat; Protokoll aller Zugriffe auf sensible Daten (FK-00 R6).
 
 
-> **Ist-Stand 26.11.2026:** Umgesetzt sind lokales Passwort mit TOTP, Rechte im Dienst, Row-Level Security und die Feldverschlüsselung.
+> **Ist-Stand 28.11.2026:** Umgesetzt sind die Anmeldung mit ASP.NET Core Identity (Passwort + TOTP, Passkeys, SAML/OIDC per Konfiguration), Rechte im Dienst, Row-Level Security und die Feldverschlüsselung.
 > OIDC, CSP und Rate-Limits fehlen noch; Details in [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
 
 ## Tests
@@ -244,7 +244,7 @@ Geräte nur mit Gerätezertifikat; Protokoll aller Zugriffe auf sensible Daten (
 | Datenzugriff | `Datenbank` (abstrakter EF-Kontext) in `SchulPerfekt.Application`, Modell per Konvention aus allen Klassen mit `[Zeitlichkeit]`; `PostgresDatenbank` in `SchulPerfekt.Infrastructure/Persistenz` ergänzt Ausschlussbedingungen, ICU-Collation (DIN 5007-2, deterministisch, damit Suche mit LIKE funktioniert) und Protokollkette |
 | Fremdschlüssel | aus Spaltennamen abgeleitet (`KindId` → Person); bewusst polymorphe Spalten (`BezugId`, `GegenstandId` …) sind aufgezählt; ein Architekturtest prüft, dass jede andere Id-Spalte aufgelöst wird |
 | Oberfläche | Blazor-Server-Seiten führen jede Aktion in einem eigenen Dienstbereich aus (`Arbeitsbereich`), mit der Anmeldung als Ausführungskontext; fachliche Ablehnungen erscheinen als erklärte Meldung |
-| Anmeldung | lokal mit Passwort (PBKDF2) und TOTP; Testanmeldung nur in der Entwicklung (`Anmeldung:Testanmeldung`) |
+| Anmeldung | ASP.NET Core Identity (Passwort + TOTP, Passkeys, SAML/OIDC); Klick-Anmeldung („Übungszugang“) nur im Testsystem (`Anmeldung:Testanmeldung`), im Schulungsbetrieb und in einer Lerninstanz |
 | Gestaltung | Designschema (`designschema.md`); alle Gestaltungswerte als CSS-Variablen in `wwwroot/design/schulperfekt.css`, von Verwaltung und PWA eingebunden; Logo-Dateien im selben Ordner |
 | Demodaten | erfundene „Grundschule am Lindenhof“ (Lindenbrück, NRW) und „Übungsschule am Lindenhof“ (Kontext Übung), beim ersten Start angelegt |
 | Trockenlauf | Schuljahreswechsel und Aufnahme rechnen im Trockenlauf mit derselben Übernahmelogik in einem eigenen Dienstbereich innerhalb einer Datenbanktransaktion (Kontext Trockenlauf), die am Ende zurückgerollt wird; Ausgänge werden nur gesammelt. Die temporäre Datenbank aus den offenen Punkten ist damit vorerst nicht nötig |

@@ -1,0 +1,46 @@
+/* Gemeinsamer Baustein „Anmeldung“ (SchulPerfekt, VibeVHS): Anmeldeseite, zweiter Faktor, Zugang, Anmeldung und Sicherheit, Zugänge.
+   Farben und Schrift kommen aus der Anwendung über die Variablen --anm-… (in app.css gesetzt); hier nur neutrale Vorgaben. */
+.anm-seite { max-width: 980px; margin: 32px auto; padding: 0 16px; color: var(--anm-text, #1E2A3A); font-family: var(--anm-schrift, inherit); }
+.anm-schmal { max-width: 560px; }
+.anm-breit { max-width: 1200px; }
+.anm-seite h1 { margin: 8px 0 16px; font-size: 26px; }
+.anm-seite h2 { margin: 0 0 8px; font-size: 17px; }
+.anm-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+.anm-kachel { background: var(--anm-flaeche, #FFFFFF); border: 1px solid var(--anm-linie, #D3DEE2); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.anm-kachel > .anm-knopf, .anm-kachel form > .anm-knopf { align-self: flex-start; }
+.anm-test { margin: 16px 0; border-style: dashed; }
+.anm-felder { display: flex; flex-direction: column; gap: 10px; }
+.anm-feld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.anm-eingabe { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--anm-linie, #B8C6CC); border-radius: 6px; background: #FFFFFF; color: inherit; }
+.anm-eingabe:focus { outline: 2px solid var(--anm-akzent, #1E2A3A); outline-offset: 1px; }
+.anm-knopf { display: inline-block; font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--anm-akzent, #1E2A3A);
+    background: #FFFFFF; color: var(--anm-akzent, #1E2A3A); text-decoration: none; cursor: pointer; }
+.anm-knopf:hover { background: var(--anm-akzent-schwach, #EAF2F4); }
+.anm-knopf:disabled { opacity: .6; cursor: progress; }
+.anm-haupt { background: var(--anm-akzent, #1E2A3A); color: var(--anm-akzent-text, #FFFFFF); }
+.anm-haupt:hover { background: var(--anm-akzent-hell, #34465C); }
+.anm-gefahr { border-color: var(--anm-krit, #A8231C); color: var(--anm-krit, #A8231C); }
+.anm-hinweis { padding: 10px 14px; border-radius: 8px; margin: 12px 0; border: 1px solid transparent; }
+.anm-gut { background: var(--anm-gut-schwach, #DBEEE2); border-color: var(--anm-gut, #1F6B3F); }
+.anm-warn { background: var(--anm-warn-schwach, #FBEBCF); border-color: var(--anm-warn, #8A4F00); }
+.anm-krit { background: var(--anm-krit-schwach, #F7DCD9); border-color: var(--anm-krit, #A8231C); }
+.anm-leise { color: var(--anm-leise, #4F5D6B); }
+.anm-klein { font-size: 12px; }
+.anm-mono { font-family: var(--anm-mono, ui-monospace, Consolas, monospace); }
+.anm-umbruch { word-break: break-all; }
+.anm-liste { display: flex; flex-direction: column; gap: 6px; }
+.anm-liste > div { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--anm-linie, #D3DEE2); border-radius: 8px; background: var(--anm-flaeche, #FFFFFF); }
+.anm-wachsen { flex: 1; min-width: 0; }
+.anm-codes { columns: 2; font-family: var(--anm-mono, ui-monospace, Consolas, monospace); font-size: 15px; }
+.anm-qr-zeile { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.anm-qr { background: #FFFFFF; padding: 6px; border: 1px solid var(--anm-linie, #D3DEE2); border-radius: 6px; }
+.anm-tabelle { width: 100%; border-collapse: collapse; background: var(--anm-flaeche, #FFFFFF); }
+.anm-tabelle th, .anm-tabelle td { text-align: left; padding: 8px; border-bottom: 1px solid var(--anm-linie, #D3DEE2); vertical-align: top; }
+.anm-aktionen { display: flex; flex-wrap: wrap; gap: 6px; }
+.anm-aktionen form { display: inline; }
+@media (max-width: 600px) {
+    .anm-seite { margin: 16px auto; }
+    .anm-tabelle thead { display: none; }
+    .anm-tabelle tr { display: block; border-bottom: 2px solid var(--anm-linie, #D3DEE2); }
+    .anm-tabelle td { display: block; border: 0; padding: 4px 8px; }
+}

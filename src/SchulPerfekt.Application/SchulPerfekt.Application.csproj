@@ -2,6 +2,7 @@
   <!-- Dienste je Modul, Ports, Rechteprüfung, Protokoll. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SchulPerfekt.Domain\SchulPerfekt.Domain.csproj" />

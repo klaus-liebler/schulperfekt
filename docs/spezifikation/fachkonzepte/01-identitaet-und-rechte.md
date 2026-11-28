@@ -77,6 +77,10 @@ Regeln:
 - **R4** „Vertretung in Stunde“ gibt der Vertretungslehrkraft für den Tag der Stunde dieselben Rechte an der Lerngruppe wie der Fachlehrkraft für Klassenbuch und Anwesenheit, nicht für Noten.
 - **R5** Ein Elternteil sieht ein Kind nur über das Familienmodell, nie über eine Kontoeinstellung. Das Konto ist nur der Zugang.
 - **R6** Eine Rolle, die Freigaben erteilt (Vertretungsplan, Schuljahreswechsel), braucht ein Anmeldeverfahren mit zweitem Faktor.
+- **R6a (Umsetzung seit 28.11.2026)** Anmeldeverfahren liegen in ASP.NET Core Identity (Tabellen `Anmeldekonten`, `AnmeldeTokens`,
+  `AnmeldeVerknuepfungen`, `AnmeldePasskeys`; Id = Konto-Id): Passwort (mind. 12 Zeichen) + TOTP, Passkeys (Passkey mit Nutzerprüfung gilt als zweiter
+  Faktor), externe Anbieter per SAML/OIDC. Zweiter Faktor Pflicht für Schulleitung, Vertretungsplanung, Stundenplanung, Systemverwaltung; die
+  Sitzung weiß, ob mit zweitem Faktor angemeldet wurde (Freigaben). Der Zugangscode (UC-102) aktiviert das Konto und setzt das erste Passwort.
 - **R7** Ämter aus Wahlen (Phase 2) sind vergebene Rollen mit Amtszeit und Verweis auf das Wahlprotokoll; sie entstehen automatisch mit der Feststellung des Wahlergebnisses und enden mit der Amtszeit oder mit dem Ende der Voraussetzung (Kind verlässt die Klasse), ohne Handarbeit (FA-3305). Wahlberechtigung und Wählbarkeit werden nie gepflegt, sondern zum Wahltag abgeleitet (FA-3302).
 
 ## Abläufe

@@ -334,7 +334,7 @@ public static class DatenbankInitialisierung
 
             return ist is not null && Migrationsskript(ist, soll) is { } skript
                 ? new(name, Standart.Migrierbar, ist, soll, $"Migration {Path.GetFileName(skript)} wird beim Start eingespielt")
-                : new(name, Standart.Veraltet, ist, soll, "Schema weicht ab, kein Migrationsskript – nur Neuaufbau (-DbNeu) hilft");
+                : new(name, Standart.Neuaufbau, ist, soll, "Schema weicht ab, kein Migrationsskript – nur Neuaufbau (-DbNeu) hilft");
         }
         catch (Exception e) when (e is NpgsqlException or TimeoutException or InvalidOperationException)
         {
@@ -375,8 +375,8 @@ public enum Standart
     /// <summary>Schema weicht ab, ein Migrationsskript führt es über; der Start spielt es ein.</summary>
     Migrierbar,
 
-    /// <summary>Schema weicht ab, kein Migrationsskript: der Start bricht ab („passt nicht zum Modell“).</summary>
-    Veraltet,
+    /// <summary>Schema weicht ab, kein Migrationsskript: der Start bricht ab („passt nicht zum Modell“), nur ein Neuaufbau hilft (-DbNeu).</summary>
+    Neuaufbau,
 
     /// <summary>Server nicht erreichbar oder Anmeldung abgelehnt.</summary>
     KeineVerbindung,
@@ -385,7 +385,7 @@ public enum Standart
 public sealed record Datenbankzustand(string Datenbank, Standart Stand, string? Ist, string Soll, string Hinweis)
 {
     /// <summary>0 = startbereit, 3 = Neuaufbau nötig, 5 = keine Verbindung (wie VibeVHS).</summary>
-    public int Exitcode => Stand switch { Standart.KeineVerbindung => 5, Standart.Veraltet => 3, _ => 0 };
+    public int Exitcode => Stand switch { Standart.KeineVerbindung => 5, Standart.Neuaufbau => 3, _ => 0 };
 
     /// <summary>Eine Zeile für Skripte: „DATENBANKSTAND|haupt|Datenbank|Stand|ist|soll|Hinweis“.</summary>
     public string Zeile => $"DATENBANKSTAND|haupt|{Datenbank}|{Stand}|{Ist ?? "-"}|{Soll}|{Hinweis.ReplaceLineEndings(" ")}";

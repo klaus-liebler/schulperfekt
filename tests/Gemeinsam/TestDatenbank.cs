@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using SchulPerfekt.Application.Zugang;
 using SchulPerfekt.Infrastructure.Persistenz;
 
 namespace SchulPerfekt.Tests.Gemeinsam;
@@ -17,7 +18,7 @@ public sealed class TestDatenbank : IAsyncLifetime
 
     public string Verbindung => new NpgsqlConnectionStringBuilder(Basisverbindung) { Database = Name }.ConnectionString;
 
-    public DbContextOptions<PostgresDatenbank> Optionen => new DbContextOptionsBuilder<PostgresDatenbank>().UseNpgsql(Verbindung).Options;
+    public DbContextOptions<PostgresDatenbank> Optionen => new DbContextOptionsBuilder<PostgresDatenbank>().UseNpgsql(Verbindung).MitAnmeldeSchema().Options;
 
     public PostgresDatenbank Neu() => new(Optionen);
 

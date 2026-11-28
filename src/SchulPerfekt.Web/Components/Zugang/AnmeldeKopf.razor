@@ -1,0 +1,12 @@
+@* Kopf der Anmeldeseiten (systemeigen; der Rest des Bausteins „Anmeldung“ ist in FraktionPerfekt, VibeVHS und SchulPerfekt gleich). *@
+<img src="design/logo.svg" alt="SchulPerfekt" height="44" style="align-self:flex-start" />
+<h1>@Titel</h1>
+@if (Titel == "Anmelden")
+{
+    <p class="anm-leise">Erstes Mal hier? <a href="registrieren">Zugangscode aus dem Brief einlösen</a>.</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Titel { get; set; } = "";
+}

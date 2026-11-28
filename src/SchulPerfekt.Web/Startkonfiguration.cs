@@ -12,6 +12,8 @@ using SchulPerfekt.Infrastructure.Persistenz;
 using SchulPerfekt.Infrastructure.Startdaten;
 using SchulPerfekt.Web.Sicherheit;
 
+using SchulPerfekt.Web.Zugang;
+
 namespace SchulPerfekt.Web;
 
 /// <summary>Dienste und Pipeline des Servers (Verwaltung, REST-API, PWA-Auslieferung, Monitore).</summary>
@@ -33,28 +35,28 @@ public static class Startkonfiguration
 
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         builder.Services.AddRadzenComponents();
-        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-            .AddCookie(o =>
+        // Anmeldung (seit 28.11.2026): ASP.NET Core Identity, Baustein Zugang wie in VibeVHS und FraktionPerfekt – Passwort + zweiter Faktor
+        // (Pflicht für Rollen mit Freigaben, FK-01 R6), Passkeys, SAML/OIDC der Schulträger per Konfiguration; Klick-Anmeldung nur im
+        // Testsystem, im Schulungsbetrieb und in einer Lerninstanz. Cookie je Schulungsinstanz (FK-14 R8), Sitzung in Realzeit (FK-14 R6).
+        builder.Services.AddAnmeldung<Application.Daten.Datenbank, Zugang.SchulPerfektBruecke>(builder.Configuration,
+            Path.Combine(datenverzeichnis, "schluessel"), schulung.Aktiv ? "schulperfekt." + schulung.Instanz : "schulperfekt",
+            builder.Configuration["OeffentlicheAdresse"] ?? "http://localhost:5300/", Zugang.SchulPerfektBruecke.SitzungUebernehmen, o =>
             {
-                o.LoginPath = "/anmelden";
-                o.AccessDeniedPath = "/anmelden";
-                o.Cookie.Name = schulung.Aktiv ? "schulperfekt.anmeldung." + schulung.Instanz : "schulperfekt.anmeldung"; // FK-14 R8
-                o.TimeProvider = TimeProvider.System; // Anmeldesitzung in Realzeit (FK-14 R6)
                 o.ExpireTimeSpan = TimeSpan.FromHours(10);
-                o.SlidingExpiration = true;
-                // Anmeldung aus einer inzwischen neu aufgebauten Datenbank (Konto oder Schule gibt es nicht mehr, z. B. nach Vorlagen-Neubau oder
-                // Sprung im Schulungsbetrieb): verwerfen statt Fehler 500 – die Person landet auf der Anmeldeseite
+                // Anmeldung aus einer inzwischen neu aufgebauten Datenbank (Schule gibt es nicht mehr, z. B. nach Vorlagen-Neubau oder Sprung im
+                // Schulungsbetrieb): verwerfen statt Fehler 500 – die Person landet auf der Anmeldeseite. Das Konto prüft der Baustein.
+                var baustein = o.Events.OnValidatePrincipal;
                 o.Events.OnValidatePrincipal = async k =>
                 {
-                    var db = k.HttpContext.RequestServices.GetRequiredService<Application.Daten.Datenbank>();
-                    var konto = Anspruch.Wert(k.Principal!, Anspruch.KontoId);
-                    var schule = Anspruch.Wert(k.Principal!, Anspruch.SchuleId);
-                    var gueltig = konto is { } kid && await db.Q<Domain.Identitaet.Konto>().AnyAsync(x => x.Id == kid)
-                                  && (schule is not { } sid || await db.Q<Domain.Mandanten.Schule>().AnyAsync(x => x.Id == sid));
-                    if (!gueltig)
+                    await baustein(k);
+                    if (k.Principal is { } p && Anspruch.Wert(p, Anspruch.SchuleId) is { } sid)
                     {
-                        k.RejectPrincipal();
-                        await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.SignOutAsync(k.HttpContext, CookieAuthenticationDefaults.AuthenticationScheme);
+                        var db = k.HttpContext.RequestServices.GetRequiredService<Application.Daten.Datenbank>();
+                        if (!await db.Q<Domain.Mandanten.Schule>().AnyAsync(x => x.Id == sid))
+                        {
+                            k.RejectPrincipal();
+                            await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.SignOutAsync(k.HttpContext, Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme);
+                        }
                     }
                 };
                 // REST-API: 401 statt Umleitung (PWA)
@@ -238,9 +240,11 @@ public static class Startkonfiguration
 
         app.UseStatusCodePagesWithReExecute("/nicht-gefunden");
         app.UseStaticFiles();
-        app.UseAntiforgery();
+        app.UseAnmeldung();
         app.UseAuthentication();
         app.UseAuthorization();
+        // nach der Anmeldung: Formular-Token gehören zur angemeldeten Person (sonst schlagen Formulare angemeldeter Personen fehl)
+        app.UseAntiforgery();
         app.Use(async (http, weiter) =>
         {
             if (http.User.Identity?.IsAuthenticated == true)
@@ -248,6 +252,12 @@ public static class Startkonfiguration
                 var kanal = !http.Request.Path.StartsWithSegments("/api") ? Domain.Gemeinsam.Kanal.Verwaltung
                     : http.User.IsInRole("Eltern") ? Domain.Gemeinsam.Kanal.Elternportal : Domain.Gemeinsam.Kanal.LehrkraefteApp;
                 Anspruch.Uebertragen(http.User, http.RequestServices.GetRequiredService<Application.Kern.Ausfuehrung>(), kanal);
+                // Eltern und Kinder arbeiten in der App: Startseite nach der Anmeldung dorthin (wie vor dem Baustein Zugang)
+                if (HttpMethods.IsGet(http.Request.Method) && http.Request.Path == "/" && (http.User.IsInRole("Eltern") || http.User.IsInRole("Schueler")))
+                {
+                    http.Response.Redirect($"{http.Request.PathBase}/app/");
+                    return;
+                }
             }
 
             await weiter(http);
@@ -255,7 +265,8 @@ public static class Startkonfiguration
         app.MapGet("/gesund", () => Results.Text("gesund"));
         // Uhr des Servers für die App (im Schulungsbetrieb die Spielzeit, FK-14 R5)
         app.MapGet("/api/uhr", (TimeProvider uhr) => Results.Ok(new { Jetzt = uhr.GetUtcNow(), Tempo = uhr is Spielzeit s ? s.Tempo : 1.0 })).AllowAnonymous();
-        AnmeldeEndpunkte.Abbilden(app);
+        app.MapAnmeldung();
+        Sicherheit.AnmeldeEndpunkte.Abbilden(app);
         Api.Endpunkte.Abbilden(app);
         Api.Oeffentlich.Abbilden(app);
         Api.GeraeteApi.Abbilden(app, app.Configuration);

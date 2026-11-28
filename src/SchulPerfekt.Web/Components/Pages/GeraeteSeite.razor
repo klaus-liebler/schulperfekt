@@ -6,10 +6,20 @@
 @using SchulPerfekt.Domain.Geraete
 @inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
 @inject DialogService Dialoge
+@inject GeraeteApp GeraeteEinstellung
 
 <PageTitle>Geräte – SchulPerfekt</PageTitle>
 <h1>Geräte</h1>
 <p class="sc-unter">Eigene Geräteverwaltung für Android ohne Fremd-MDM (FA-1501): Einrichtung per QR-Code, Richtlinie und Befehle über die SchulPerfekt-Geräte-App, Ist-Stand-Meldung, Ausgabe und Rückgabe.</p>
+@if (!GeraeteEinstellung.ZertifikatPflicht)
+{
+    @* Klaus, 28.11.2026: in der Testphase ohne Client-Zertifikat (mTLS), aber sichtbar *@
+    <div class="sc-hinweis sc-geraete-ohne-zertifikat" role="status">
+        <b>Geräteauthentifizierung ist nicht aktiv.</b> Geräte weisen sich nur mit ihrem Geräte-Token aus; das Gerätezertifikat (mTLS über nginx) wird
+        nicht verlangt (<code>Geraete:ZertifikatPflicht</code> bzw. <code>GERAETE_ZERTIFIKAT_PFLICHT</code> = false). Für den Pilotbetrieb einschalten –
+        dafür braucht SchulPerfekt einen eigenen Hostnamen.
+    </div>
+}
 <NaechsteSchritteAnzeige Schritte="@folge" />
 @if (verwalten is { Erlaubt: false } && liste.Count == 0)
 {

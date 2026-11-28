@@ -9,6 +9,11 @@
     --rz-border-radius: var(--sc-ecke-klein);
     --rz-danger: var(--sc-krit); --rz-danger-dark: var(--sc-krit); --rz-on-danger: var(--sc-weiss);
     --rz-warning: var(--sc-sonne); --rz-warning-dark: var(--sc-sonne); --rz-on-warning: var(--sc-tinte);
+    /* Baustein „Anmeldung“ (anmeldung.css) */
+    --anm-text: var(--sc-tinte); --anm-leise: var(--sc-schiefer); --anm-flaeche: var(--sc-weiss); --anm-linie: var(--sc-linie);
+    --anm-akzent: var(--sc-tanne); --anm-akzent-hell: var(--sc-tanne-hell); --anm-akzent-schwach: var(--sc-salbei); --anm-akzent-text: var(--sc-weiss);
+    --anm-gut: var(--sc-gut); --anm-gut-schwach: var(--sc-gut-hell); --anm-warn: var(--sc-warn); --anm-warn-schwach: var(--sc-warn-hell);
+    --anm-krit: var(--sc-krit); --anm-krit-schwach: var(--sc-krit-hell); --anm-schrift: var(--sc-schrift); --anm-mono: var(--sc-schrift-mono);
 }
 
 .sc-uebung { --sc-akzent: var(--sc-uebung); --sc-akzent-hell: var(--sc-uebung-hell); --rz-primary: var(--sc-uebung); }
@@ -229,3 +234,6 @@ a.sc-start-kpi:hover { border-color: var(--sc-tanne-hell); }
 /* Fortschritt eines Massenauftrags (FA-1530) */
 .sc-fortschritt { height: 8px; background: var(--sc-salbei); border-radius: 999px; overflow: hidden; margin-bottom: 4px; }
 .sc-fortschritt i { display: block; height: 100%; background: var(--sc-tanne); border-radius: 999px; }
+
+/* Geräteverwaltung ohne Gerätezertifikat (Testphase): gut sichtbarer gelber Hinweis */
+.sc-geraete-ohne-zertifikat { background: #fff3c4; color: var(--sc-tinte); border: 1px solid #e3b400; margin: 8px 0 12px; max-width: 900px; }

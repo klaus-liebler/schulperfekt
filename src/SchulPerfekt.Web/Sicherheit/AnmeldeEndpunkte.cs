@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SchulPerfekt.Application.Daten;
 using SchulPerfekt.Application.Identitaet;
@@ -10,68 +10,65 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Mandanten;
 using SchulPerfekt.Domain.Personen;
+using SchulPerfekt.Application.Zugang;
+using SchulPerfekt.Web.Zugang;
 
 namespace SchulPerfekt.Web.Sicherheit;
 
-/// <summary>Anmeldung (lokal mit Passwort und TOTP, Testanmeldung in der Entwicklung), Abmelden, Schulwechsel, Übung betreten (FK-11 R13).</summary>
+/// <summary>SchulPerfekt-eigene Wege rund um die Anmeldung: Klick-Anmeldung für Werkzeuge, Zugangscode einlösen, Übung betreten und verlassen (FK-11 R13).</summary>
 public static class AnmeldeEndpunkte
 {
     public static void Abbilden(WebApplication app)
     {
-        app.MapPost("/anmelden", async (HttpContext http, KontoDienst konten, Datenbank db, Ausfuehrung a) =>
+        // Anmelden mit Passwort, zweitem Faktor, Passkey, SAML/OIDC und Abmelden: Baustein Zugang (ASP.NET Core Identity, MapAnmeldung).
+
+        // Klick-Anmeldung für Werkzeuge und Touren (wie der Übungszugang der Anmeldeseite; nur Testsystem, Schulungsbetrieb, Lerninstanz)
+        app.MapPost("/anmelden/test", async (HttpContext http, Datenbank db, IAnmeldeBruecke bruecke, Zugaenge zugaenge, Anmeldeabschluss abschluss) =>
         {
-            var form = await http.Request.ReadFormAsync();
-            var ziel = Sicher(form["ReturnUrl"]);
-            var ergebnis = await konten.AnmeldenAsync(form["benutzername"].ToString(), form["passwort"].ToString());
-            if (ergebnis is null)
-            {
-                return Results.Redirect($"/anmelden?fehler=1&ReturnUrl={Uri.EscapeDataString(ziel)}");
-            }
-
-            if (ergebnis.ZweiterFaktorNoetig)
-            {
-                var code = form["code"].ToString();
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    return Results.Redirect($"/anmelden?zweiterfaktor=1&benutzer={Uri.EscapeDataString(ergebnis.Konto.Benutzername)}&ReturnUrl={Uri.EscapeDataString(ziel)}");
-                }
-
-                if (!await konten.ZweitenFaktorPruefenAsync(ergebnis.Konto.Id, code))
-                {
-                    return Results.Redirect($"/anmelden?fehler=2&ReturnUrl={Uri.EscapeDataString(ziel)}");
-                }
-            }
-
-            await AnmeldenAsync(http, db, a, ergebnis.Konto, ergebnis.ZweiterFaktorNoetig, null);
-            return Results.Redirect(ZielFuer(ergebnis.Konto, ziel));
-        }).DisableAntiforgery();
-
-        app.MapPost("/anmelden/test", async (HttpContext http, Datenbank db, Ausfuehrung a, IConfiguration konfiguration) =>
-        {
-            if (!konfiguration.GetValue("Anmeldung:Testanmeldung", false))
+            if (!bruecke.TestanmeldungErlaubt)
             {
                 return Results.NotFound();
             }
 
             var form = await http.Request.ReadFormAsync();
-            var konto = await db.Q<Konto>().SingleOrDefaultAsync(k => k.Benutzername == form["benutzername"].ToString());
-            if (konto is null)
+            if (await bruecke.KontoNachKennungAsync(form["benutzername"].ToString()) is not { Aktiv: true } fach)
             {
-                return Results.Redirect("/anmelden?fehler=1");
+                return Results.Redirect("/anmelden?fehler=gesperrt");
             }
 
-            // Testanmeldung gilt in der Entwicklung als Anmeldung mit zweitem Faktor (Freigaben sind damit möglich).
-            await AnmeldenAsync(http, db, a, konto, true, null);
+            var konto = await db.Q<Konto>().SingleAsync(k => k.Id == fach.Id);
+            await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), Zugang.Anmeldeart.Test, mfa: false);
             return Results.Redirect(ZielFuer(konto, Sicher(form["ReturnUrl"])));
         }).DisableAntiforgery();
 
-        app.MapPost("/registrieren", async (HttpContext http, KontoDienst konten) =>
+        // Code aus dem Zugangsbrief einlösen und Passwort setzen (UC-102): Passwortregeln von Identity, dann Einlösen, dann Passwort
+        app.MapPost("/registrieren", async (HttpContext http, KontoDienst konten, IAnmeldeBruecke bruecke, Zugaenge zugaenge,
+            UserManager<Anmeldekonto> anmeldekonten) =>
         {
             var form = await http.Request.ReadFormAsync();
+            var passwort = form["passwort"].ToString();
+            foreach (var pruefer in anmeldekonten.PasswordValidators)
+            {
+                if (await pruefer.ValidateAsync(anmeldekonten, new Anmeldekonto(), passwort) is { Succeeded: false } e)
+                {
+                    return Results.Redirect($"/registrieren?fehler={Uri.EscapeDataString(string.Join(" ", e.Errors.Select(x => x.Description)))}");
+                }
+            }
+
             try
             {
-                var konto = await konten.EinloesenAsync(form["code"].ToString(), form["passwort"].ToString());
-                return Results.Redirect($"/registrieren?benutzer={Uri.EscapeDataString(konto.Benutzername)}");
+                var konto = await konten.EinloesenAsync(form["code"].ToString());
+                var fach = await bruecke.KontoAsync(konto.Id) ?? throw new FachlicherFehler("CODE_UNGUELTIG", "Bitte wenden Sie sich an das Sekretariat.");
+                var anmeldekonto = await zugaenge.SicherstellenAsync(fach);
+                if (await anmeldekonten.HasPasswordAsync(anmeldekonto))
+                {
+                    await anmeldekonten.RemovePasswordAsync(anmeldekonto);
+                }
+
+                var ergebnis = await anmeldekonten.AddPasswordAsync(anmeldekonto, passwort);
+                return ergebnis.Succeeded
+                    ? Results.Redirect($"/registrieren?benutzer={Uri.EscapeDataString(konto.Benutzername)}")
+                    : Results.Redirect($"/registrieren?fehler={Uri.EscapeDataString(string.Join(" ", ergebnis.Errors.Select(x => x.Description)))}");
             }
             catch (FachlicherFehler fehler)
             {
@@ -79,14 +76,10 @@ public static class AnmeldeEndpunkte
             }
         }).DisableAntiforgery();
 
-        app.MapPost("/abmelden", async (HttpContext http) =>
-        {
-            await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return Results.Redirect("/anmelden");
-        }).DisableAntiforgery();
-
-        // Übungsumgebung betreten und verlassen (FK-11 R13): Übungsidentität mit derselben Rolle, anderes Farbschema.
-        app.MapPost("/uebung/betreten", async (HttpContext http, Datenbank db, Ausfuehrung a) =>
+        // Übungsumgebung betreten und verlassen (FK-11 R13): Übungsidentität mit derselben Rolle, anderes Farbschema; die Sitzung merkt sich
+        // das echte Konto und ob mit zweitem Faktor angemeldet wurde.
+        app.MapPost("/uebung/betreten", async (HttpContext http, Datenbank db, Ausfuehrung a, IAnmeldeBruecke bruecke, Zugaenge zugaenge,
+            Anmeldeabschluss abschluss) =>
         {
             var echt = Anspruch.Wert(http.User, Anspruch.KontoId);
             var konto = await db.Q<Konto>().SingleOrDefaultAsync(k => k.Id == echt);
@@ -95,29 +88,35 @@ public static class AnmeldeEndpunkte
                 return Results.Redirect("/anmelden");
             }
 
+            // Die Übungsschule ist ein anderer Mandant: ohne Schulbindung suchen (Row-Level Security der eigenen Schule sähe sie nicht)
+            (a.KontoId, a.PersonId, a.SchuleId) = (null, null, null);
             var uebungsKonto = await Uebung.IdentitaetAsync(db, konto, a.Heute);
-            if (uebungsKonto is null)
+            if (uebungsKonto is null || await bruecke.KontoAsync(uebungsKonto.Id) is not { } fach)
             {
                 return Results.Redirect("/?uebung=nicht-moeglich");
             }
 
-            await AnmeldenAsync(http, db, a, uebungsKonto, true, konto.Id);
+            await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), ArtDerSitzung(http.User), Anspruch.MitZweitemFaktor(http.User),
+                id => id.AddClaim(new Claim(Anspruch.EchteKontoId, konto.Id.ToString())));
             return Results.Redirect("/");
         }).DisableAntiforgery();
 
-        app.MapPost("/uebung/verlassen", async (HttpContext http, Datenbank db, Ausfuehrung a) =>
+        app.MapPost("/uebung/verlassen", async (HttpContext http, Ausfuehrung a, IAnmeldeBruecke bruecke, Zugaenge zugaenge, Anmeldeabschluss abschluss) =>
         {
-            var echt = Anspruch.Wert(http.User, Anspruch.EchteKontoId);
-            var konto = await db.Q<Konto>().SingleOrDefaultAsync(k => k.Id == echt);
-            if (konto is null)
+            // zurück zum echten Konto: ohne Bindung an die Übungsschule suchen (sonst fände die Row-Level Security die eigene Schule nicht)
+            (a.KontoId, a.PersonId, a.SchuleId) = (null, null, null);
+            if (Anspruch.Wert(http.User, Anspruch.EchteKontoId) is not { } echt || await bruecke.KontoAsync(echt) is not { Aktiv: true } fach)
             {
                 return Results.Redirect("/");
             }
 
-            await AnmeldenAsync(http, db, a, konto, true, null);
+            await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), ArtDerSitzung(http.User), Anspruch.MitZweitemFaktor(http.User));
             return Results.Redirect("/");
         }).DisableAntiforgery();
     }
+
+    private static Zugang.Anmeldeart ArtDerSitzung(ClaimsPrincipal p)
+        => Enum.TryParse<Zugang.Anmeldeart>(p.FindFirstValue(ClaimTypes.AuthenticationMethod), out var art) ? art : Zugang.Anmeldeart.Passwort;
 
     private static string Sicher(string? ziel) => string.IsNullOrWhiteSpace(ziel) || !ziel.StartsWith('/') || ziel.StartsWith("//", StringComparison.Ordinal) ? "/" : ziel;
 
@@ -131,35 +130,6 @@ public static class AnmeldeEndpunkte
         var schule = eigene ?? await db.Gueltig<Zugehoerigkeit>(tag).Where(z => kinder.Contains(z.PersonId)).Select(z => (Guid?)z.SchuleId).FirstOrDefaultAsync();
         var kontext = schule is null ? Ausfuehrungskontext.Echtbetrieb : await db.Q<Schule>().Where(s => s.Id == schule).Select(s => s.Kontext).SingleAsync();
         return (schule, kontext);
-    }
-
-    private static async Task AnmeldenAsync(HttpContext http, Datenbank db, Ausfuehrung a, Konto konto, bool zweiterFaktor, Guid? echtesKonto)
-    {
-        // eine noch vorhandene ältere Anmeldung (etwa aus einer inzwischen neu angelegten Datenbank) darf die neue nicht beeinflussen
-        (a.KontoId, a.PersonId, a.SchuleId) = (null, null, null);
-        var (schule, kontext) = await SchuleAsync(db, konto.PersonId, a.Heute);
-        var name = await db.Gueltig<Personenname>(a.Heute).Where(n => n.PersonId == konto.PersonId).Select(n => (n.Rufname ?? n.Vorname) + " " + n.Nachname).FirstOrDefaultAsync() ?? konto.Benutzername;
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.Name, name),
-            new(ClaimTypes.NameIdentifier, konto.Id.ToString()),
-            new(Anspruch.KontoId, konto.Id.ToString()),
-            new(Anspruch.PersonId, konto.PersonId.ToString()),
-            new(Anspruch.Kontext, kontext.ToString()),
-            new(Anspruch.ZweiterFaktor, zweiterFaktor ? "ja" : "nein"),
-            new(ClaimTypes.Role, konto.Art.ToString()),
-        };
-        if (schule is { } s)
-        {
-            claims.Add(new(Anspruch.SchuleId, s.ToString()));
-        }
-
-        if (echtesKonto is { } e)
-        {
-            claims.Add(new(Anspruch.EchteKontoId, e.ToString()));
-        }
-
-        await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(new ClaimsIdentity(claims, "SchulPerfekt")));
     }
 }
 

@@ -17,6 +17,8 @@ public static class Registrierung
     {
         var verbindung = konfiguration.GetConnectionString("SchulPerfekt") ?? StandardVerbindung;
         dienste.AddDbContextFactory<PostgresDatenbank>(o => o.UseNpgsql(verbindung, n => n.CommandTimeout(120)).AddInterceptors(new Mandantenbindung()));
+        // Identity-Tabellen (Anmeldung) mit Passkeys: Schemaversion für jeden Kontext aus diesen Diensten, auch ohne Web-Anmeldung (Tests, Werkzeuge)
+        dienste.Configure<Microsoft.AspNetCore.Identity.IdentityOptions>(o => o.Stores.SchemaVersion = Microsoft.AspNetCore.Identity.IdentitySchemaVersions.Version3);
         dienste.AddScoped<Application.Daten.Datenbank>(s =>
         {
             var db = s.GetRequiredService<IDbContextFactory<PostgresDatenbank>>().CreateDbContext();

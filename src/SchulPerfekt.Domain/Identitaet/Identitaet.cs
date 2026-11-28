@@ -47,37 +47,8 @@ public class KontoStatusVersion : BitemporaleVersion
     public Kontostatus Status { get; set; }
 }
 
-public enum Anmeldeart
-{
-    Passwort,
-    [Description("externer Anbieter")]
-    ExternerAnbieter,
-    Einmalcode,
-}
-
-/// <summary>Weg, sich als Konto auszuweisen (FK-01). Passwort nur als PBKDF2-Prüfwert; TOTP-Geheimnis verschlüsselt.</summary>
-[Zeitlichkeit(Zeitlichkeitsart.Ereignis)]
-public class Anmeldeverfahren
-{
-    public Guid Id { get; set; } = Ids.Neu();
-
-    public Guid KontoId { get; set; }
-
-    public Anmeldeart Art { get; set; }
-
-    public string? ExterneKennung { get; set; }
-
-    public string? PasswortPruefwert { get; set; }
-
-    /// <summary>TOTP-Geheimnis, in der Anwendung verschlüsselt (Schlüssel außerhalb der Datenbank).</summary>
-    public byte[]? ZweiterFaktorGeheimnis { get; set; }
-
-    public DateTimeOffset EingerichtetAm { get; set; }
-
-    public DateTimeOffset? WiderrufenAm { get; set; }
-
-    public bool HatZweitenFaktor => ZweiterFaktorGeheimnis is not null;
-}
+// Anmeldeverfahren (Passwort, zweiter Faktor, Passkeys, externe Anbieter) liegen seit 28.11.2026 in ASP.NET Core Identity
+// (Tabellen Anmeldekonten, AnmeldeTokens, AnmeldeVerknuepfungen, AnmeldePasskeys; Baustein Zugang wie in VibeVHS und FraktionPerfekt).
 
 /// <summary>Einmaliger Zugangscode (Zugangsbrief, Elterneinladung je Sorgebeziehung, UC-102). Gespeichert wird nur der Prüfwert.</summary>
 [Zeitlichkeit(Zeitlichkeitsart.Ereignis)]

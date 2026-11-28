@@ -61,7 +61,9 @@ async function gehe(pfad, warte = 2500) { const g = ereignis('Page.loadEventFire
 async function anmelden(name) {
   await gehe('/anmelden', 800);
   const g = ereignis('Page.loadEventFired');
-  const ok = await js(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.innerText.trim().startsWith(${JSON.stringify(name)})); if (!b) return false; b.click(); return true; })()`);
+  // Übungszugang der Anmeldeseite (Baustein Zugang): Zeile mit dem Namen, darin der Knopf „Anmelden“
+  const ok = await js(`(() => { const z = [...document.querySelectorAll('.anm-liste > div')].find(d => (d.querySelector('b')?.innerText ?? '').trim().startsWith(${JSON.stringify(name)}));
+    const b = z?.querySelector('button'); if (!b) return false; b.click(); return true; })()`);
   if (!ok) throw new Error('Testkonto nicht gefunden: ' + name);
   await g; await schlaf(1500);
 }
