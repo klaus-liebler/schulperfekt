@@ -358,7 +358,7 @@ def uebersicht(folie, f, s, ordner):
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
-# Bausteine („bloecke“): designneutrale Elemente aus einer inhalt.json (z. B. sicherheit-datenschutz), untereinander gestapelt.
+# Bausteine („bloecke“): designneutrale Elemente aus einer inhalt.json (z. B. sicherheit-datenschutz-betrieb), untereinander gestapelt.
 # Symbole als PNG in <ordner>/bilder/symbole/<name>.png (Tanne) und <name>-hell.png (Sonne).
 # ---------------------------------------------------------------------------------------------------------------------------
 UNTEN = 960  # unterste Kante für Inhalt (Fußzeile ab 1000)

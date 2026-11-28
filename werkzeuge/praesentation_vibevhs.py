@@ -4,8 +4,8 @@
 Aufruf aus dem Repo-Wurzelverzeichnis:
   python werkzeuge/praesentation_vibevhs.py <inhalt.json> <vorlage.pptx> <ziel.pptx>
 z. B.
-  python werkzeuge/praesentation_vibevhs.py docs/praesentation/sicherheit-datenschutz/inhalt.json \
-      ../vibevhs/docs/praesentation/VibeVHS-Praesentation.pptx %TEMP%/sicherheit-datenschutz-vibevhs.pptx
+  python werkzeuge/praesentation_vibevhs.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json \
+      ../vibevhs/docs/praesentation/VibeVHS-Praesentation.pptx %TEMP%/sicherheit-datenschutz-betrieb-vibevhs.pptx
 
 Die Vorlage wird nur gelesen. Vorgehen: Titelfolie und eine Inhaltsfolie der Vorlage werden kopiert, Texte ersetzt; die Bausteine
 (Karten, Drei-Karten, Spalten, Stationen, Rollen-Pillen, Grundsatz-Balken) werden als Formen aus den Vorlagefolien geklont,

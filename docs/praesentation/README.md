@@ -4,8 +4,8 @@
 | --- | --- | --- |
 | `schulleitung/` | Schulleitungen | `schulleitung.pptx` (bearbeitbar, mit Sprechernotizen), `schulleitung.pdf` |
 | `schultraeger/` | Stadtverwaltung als Schulträger | `schultraeger.pptx`, `schultraeger.pdf` |
-| `sicherheit-datenschutz/` | IT-Leitung und Datenschutzbeauftragte des Schulträgers | `sicherheit-datenschutz.pptx`, `.pdf` – 15 Folien, Endausbau, Landesprofil NRW; dieselben Folien im VibeVHS-Design liegen im vibevhs-Repo unter `docs/praesentation/sicherheit-datenschutz-vibevhs.pptx`, `.pdf` |
-| `schulwoche/` | alle (Vortrag, Messe, Kollegium) | `schulwoche.pptx`, `schulwoche.pdf` – „Eine turbulente Schulwoche in der Lindenhofschule“, 72 Folien mit **echten Bildschirmfotos** |
+| `sicherheit-datenschutz-betrieb/` | IT-Leitung und Datenschutzbeauftragte des Schulträgers | `sicherheit-datenschutz-betrieb.pptx`, `.pdf` – 15 Folien, Endausbau, Landesprofil NRW; dieselben Folien im VibeVHS-Design liegen im vibevhs-Repo unter `docs/praesentation/sicherheit-datenschutz-betrieb-vibevhs.pptx`, `.pdf` |
+| `schulwoche/` | alle (Vortrag, Messe, Kollegium) | `schulwoche.pptx`, `schulwoche.pdf` – „Eine turbulente Schulwoche in der Lindenhofschule“, 93 Folien mit **echten Bildschirmfotos** |
 
 Beide zeigen den **Endausbau** an exemplarischen Abläufen aus dem Schulalltag. Leitbild: „Der ganze Schulalltag. Digital und in
 einer Hand.“ Botschaft: „Egal, was los ist: SchulPerfekt hilft, den Fokus auf das Wesentliche zu legen. Auf die Kinder.“
@@ -35,15 +35,15 @@ Die Geschichte (Prolog, Montag bis Freitag, je ein Kapiteltrenner zum Übersprin
 
 Die Module 23 bis 31 haben inzwischen eine erste Oberfläche; in der Schulwoche stehen sie noch auf der Ausblick-Folie (ohne Bild), im Foliensatz für Schulleitungen mit eigenen Folien (Beratung und Kinderschutz, Konferenzen, Empfang und Mensa, Schulleben).
 
-## „Sicherheit und Datenschutz“ (designneutrale Quelle, zwei Designs)
+## „Sicherheit, Datenschutz und Betrieb“ (designneutrale Quelle, zwei Designs)
 
-Der Inhalt steht designneutral in `sicherheit-datenschutz/inhalt.json` (Folientyp `titel`/`inhalt`, Elemente `karten`, `spalten`,
+Der Inhalt steht designneutral in `sicherheit-datenschutz-betrieb/inhalt.json` (Folientyp `titel`/`inhalt`, Elemente `karten`, `spalten`,
 `schritte`, `begriffe`, `grundsatz` sowie die Diagramme `standort`, `anbindung`, `protokollkette`; Symbole mit neutralen Namen aus
-`sicherheit-datenschutz/symbole.py`). Daraus entstehen zwei Fassungen:
+`sicherheit-datenschutz-betrieb/symbole.py`). Daraus entstehen zwei Fassungen:
 
-- **SchulPerfekt-Design:** `python docs/praesentation/sicherheit-datenschutz/symbole.py` (nur nach Symboländerungen, braucht `resvg-py`),
-  `python docs/praesentation/sicherheit-datenschutz/folien.py` (schreibt `folien.json`), dann `python werkzeuge/praesentation.py sicherheit-datenschutz`.
-- **VibeVHS-Design:** `python werkzeuge/praesentation_vibevhs.py docs/praesentation/sicherheit-datenschutz/inhalt.json <VibeVHS-Praesentation.pptx> <ziel.pptx>`.
+- **SchulPerfekt-Design:** `python docs/praesentation/sicherheit-datenschutz-betrieb/symbole.py` (nur nach Symboländerungen, braucht `resvg-py`),
+  `python docs/praesentation/sicherheit-datenschutz-betrieb/folien.py` (schreibt `folien.json`), dann `python werkzeuge/praesentation.py sicherheit-datenschutz-betrieb`.
+- **VibeVHS-Design:** `python werkzeuge/praesentation_vibevhs.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json <VibeVHS-Praesentation.pptx> <ziel.pptx>`.
   Die VibeVHS-Vorlage wird nur gelesen; Titel- und Inhaltsfolie sowie die Bausteine (Karten, Drei-Karten, Spalten, Stationen, Pillen,
   Grundsatz-Balken) werden daraus geklont und befüllt. Die Diagramme werden dort auf Karten bzw. Spalten abgebildet.
-  Ablage im vibevhs-Repo: `docs/praesentation/sicherheit-datenschutz-vibevhs.pptx` und `.pdf` (PDF mit PowerPoint).
+  Ablage im vibevhs-Repo: `docs/praesentation/sicherheit-datenschutz-betrieb-vibevhs.pptx` und `.pdf` (PDF mit PowerPoint).

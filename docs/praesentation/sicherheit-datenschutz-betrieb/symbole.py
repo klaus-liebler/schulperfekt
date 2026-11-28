@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Symbole für den Foliensatz „Sicherheit und Datenschutz“ (neutrale Namen, Strichstil wie die Modulsymbole).
+"""Symbole für den Foliensatz „Sicherheit, Datenschutz und Betrieb“ (neutrale Namen, Strichstil wie die Modulsymbole).
 
-Aufruf aus dem Repo-Wurzelverzeichnis:  python docs/praesentation/sicherheit-datenschutz/symbole.py
+Aufruf aus dem Repo-Wurzelverzeichnis:  python docs/praesentation/sicherheit-datenschutz-betrieb/symbole.py
 Schreibt bilder/symbole/<name>.png (Tanne, für helle Folien) und <name>-hell.png (Sonne, für dunkle Flächen), je 192 × 192.
 Andere Renderer (z. B. werkzeuge/praesentation_vibevhs.py) holen sich die SVG über svg(name, farbe).
 Braucht resvg-py (pip install resvg-py).

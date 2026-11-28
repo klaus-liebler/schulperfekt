@@ -1,12 +1,12 @@
 {
- "titel": "SchulPerfekt: Sicherheit und Datenschutz",
+ "titel": "SchulPerfekt: Sicherheit, Datenschutz und Betrieb",
  "quelle": "erzeugt aus inhalt.json von folien.py, nicht von Hand ändern",
  "folien": [
   {
    "id": "titel",
    "hintergrund": "tief",
    "eyebrow": "Für die IT-Leitung und den Datenschutzbeauftragten des Schulträgers",
-   "h1": "SchulPerfekt: Sicherheit und Datenschutz",
+   "h1": "SchulPerfekt: Sicherheit, Datenschutz und Betrieb",
    "lead": "Wie SchulPerfekt im Endausbau geschützt ist – und was der Schulträger in der Hand hat.",
    "logo": "bilder/logo-hell.png",
    "fuss": "Landesprofil NRW · Pilot: Grundschule am Lindenhof, Lindenbrück (fiktiv)",
@@ -50,7 +50,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "SchulPerfekt verarbeitet Daten von Schülerinnen und Schülern, Eltern und Beschäftigten, teils besonders schutzbedürftige. Der Foliensatz zeigt, wie SchulPerfekt im Endausbau geschützt ist und was der Schulträger selbst in der Hand hat. Maßstäbe: DSGVO (Art. 5, 25, 32) und DSG NRW, BSI IT-Grundschutz, OWASP ASVS Stufe 2."
   },
   {
@@ -111,7 +111,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Datenschutz durch Technik und Voreinstellung nach Art. 25 DSGVO: SchulPerfekt ist ab Werk sicher eingestellt. Lockerungen gibt es nur bewusst und an dokumentierten Stellen: Jede Abweichung ist ein benannter Konfigurationsschalter, in der Dokumentation gelistet, beim Start im Log gemeldet und im Sicherheitsbericht sichtbar; das Ausrollskript warnt bzw. bricht bei unzulässigen Lockerungen ab. Der Schutz sitzt in der Anwendung selbst. Nichts Geheimes in Code, Paket oder Abbild. Offene Standards; quelloffen unter EUPL 1.2, der Code ist für Prüfende einsehbar."
   },
   {
@@ -160,7 +160,7 @@
      "text": "Grundsatz: keine Spezialprodukte, keine Eigenexperimente."
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "ASP.NET Core 11 von Microsoft mit Langzeitpflege und monatlichen Sicherheitsupdates. ASP.NET Core Identity für Konten, Passwörter, zweiten Faktor und Passkeys. SAML 2.0 und OIDC über etablierte Bibliotheken; keine selbst erfundene Kryptografie, keine Eigenbau-Anmeldung. .NET ist speichersicher: Pufferüberläufe und ähnliche Speicherfehler sind ausgeschlossen – die von BSI, CISA und NSA empfohlene Sprachklasse. EF Core und die Blazor-Kodierung schützen gegen SQL- und Skript-Einschleusung. PostgreSQL 17, Standard-Linux, Docker oder systemd. nginx-Konfigurationsskripte und -empfehlungen werden mitgeliefert, andere Reverse Proxys nach Anleitung."
   },
   {
@@ -229,7 +229,7 @@
      }
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Betrieb beim Schulträger oder im kommunalen Rechenzentrum, wahlweise mit Docker oder nativ unter Linux. PostgreSQL ist nie aus dem Netz erreichbar. Keine Übermittlung an den Hersteller, keine Telemetrie, keine Cloud-Pflicht, kein Drittland. Mehrere Schulen je Installation, streng getrennt über Row-Level Security in der Datenbank."
   },
   {
@@ -274,7 +274,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Anmeldung über den Identitätsdienst des Landes (z. B. LOGINEO NRW, soweit angebunden) oder des Schulträgers per SAML 2.0 oder OIDC, etwa Entra ID oder Keycloak. Alternativ Passkey oder Passwort mit zweitem Faktor (Authenticator-App). Der zweite Faktor ist Pflicht für Schulleitung, Verwaltung und alle mit weitreichenden Rechten. Eltern melden sich über Elternportal bzw. Eltern-App an, Schulgeräte per Zertifikat. Sperre nach Fehlversuchen; bei Rechte- oder Passwortwechsel enden alle Sitzungen."
   },
   {
@@ -315,7 +315,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Geringste Rechte, geprüft im Dienst und nicht nur in der Oberfläche. Lehrkräfte sehen nur ihre eigenen Klassen und Kurse, Eltern nur ihre eigenen Kinder. Vier-Augen-Prinzip für Löschen und Exporte. Notfallkonto mit eigenem zweiten Faktor."
   },
   {
@@ -362,7 +362,7 @@
      "text": "Ein eigener, abgeleiteter Schlüssel für jede Schule."
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Besonders schutzbedürftig sind Gesundheits- und Notfallangaben, das Verbandbuch, Krankmeldungen, Förder- und Beratungstexte und sonderpädagogischer Förderbedarf. Diese Felder werden einzeln mit AES-256-GCM verschlüsselt, und zwar erst nach der Rechteprüfung. Datenbank und Sicherungen enthalten nur Geheimtext. Jede Schule hat einen eigenen, abgeleiteten Schlüssel."
   },
   {
@@ -397,7 +397,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Der Schlüssel liegt nicht in der Datenbank, nicht im Code und nicht im Abbild. Er wird als verschlüsseltes systemd-Credential abgelegt, TPM-gebunden, wo ein TPM vorhanden ist, oder als Docker Secret. Eine Zweitablage liegt im Passwortsafe des Schulträgers. Der Schlüsselwechsel geht im laufenden Betrieb, weil jeder verschlüsselte Wert seine Schlüsselversion kennt."
   },
   {
@@ -438,7 +438,7 @@
      "text": "Laufwerksverschlüsselung"
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Sicherung täglich und vor jedem Update. Verschlüsselt mit age: Der öffentliche Schlüssel liegt auf dem Server, der private offline beim Schulträger – der Server selbst kann seine Sicherungen also nicht lesen. Kopie außer Haus mit Prüfsumme, automatische Rücksicherungsprobe. Anforderung an den Server: Laufwerksverschlüsselung."
   },
   {
@@ -473,7 +473,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Auskunft nach Art. 15 DSGVO auf Knopfdruck. Die Löschfristen sind je Datenart nach SchulG NRW und VO-DV I/II hinterlegt; ausgeführt wird im Vier-Augen-Prinzip. Berichtigung und Einschränkung der Verarbeitung über die Oberfläche. In den Logs stehen Pseudonyme statt Klarnamen."
   },
   {
@@ -508,7 +508,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "TLS nach Mozilla-Empfehlung, strenge Sicherheitsköpfe, Ratenbegrenzung. Die Verwaltungsoberfläche lässt sich auf das Verwaltungsnetz oder ein VPN beschränken. Sicherheitsupdates laufen automatisch; Anwendungsupdates mit Prüfung vorab und Rückweg jederzeit. Zu jeder Version gibt es Prüfsumme und Stückliste (SBOM)."
   },
   {
@@ -548,7 +548,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Logs gehen per Syslog an Graylog, Loki oder ein SIEM. Metriken über OpenTelemetry und Prometheus, abrufbar nur aus dem Monitoring-Netz. Eine Gesundheitsprüfung für Checkmk, Zabbix oder Icinga. Jeder Reverse Proxy passt; nginx-Vorlagen werden mitgeliefert."
   },
   {
@@ -606,7 +606,7 @@
      ]
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "Das Sicherheitsprotokoll ist vom Betriebslog getrennt, nur anfügend und hash-verkettet; es erfasst Anmeldungen, Rechteänderungen, Exporte und Zugriffe auf besonders schutzbedürftige Daten. Die Rolle „Revision“ liest nur und sieht keine Inhalte. Dazu: Sicherheitsbericht als Export, ein befristetes Serverkonto für Prüfende und eine Testinstanz für Penetrationstests. Unterlagen: TOM nach Art. 32, Vorlagen für Verarbeitungsverzeichnis und DSFA, Rollen-Rechte-Matrix und Zuordnung zu den BSI-Bausteinen."
   },
   {
@@ -656,7 +656,7 @@
      "text": "security.txt"
     }
    ],
-   "fuss": "SchulPerfekt · Sicherheit und Datenschutz · Endausbau · Landesprofil NRW",
+   "fuss": "SchulPerfekt · Sicherheit, Datenschutz und Betrieb · Endausbau · Landesprofil NRW",
    "notiz": "SchulPerfekt liefert Schutzfunktionen, Vorlagen, Unterlagen und Updates. Der Schulträger stellt Server, Identitätsdienst, Schlüsselablage, Sicherungsziel und Monitoring. Gemeinsam vor dem Echtbetrieb: Datenschutz-Folgenabschätzung, AV-Vertrag (falls der Betrieb durch Dritte erfolgt) und Penetrationstest. Sicherheitslücken meldet man über den in security.txt genannten Meldeweg."
   }
  ]

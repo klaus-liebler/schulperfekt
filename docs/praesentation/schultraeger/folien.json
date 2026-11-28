@@ -13,116 +13,6 @@
    "fuss_rechts": "[Datum · Vortragende/r]"
   },
   {
-   "id": "technik-kapitel",
-   "hintergrund": "tief",
-   "eyebrow": "Für Technik · zum Überspringen",
-   "kapitel": "Sicherheit und Betrieb",
-   "lead": "Drei Folien für IT, Datenschutz und die Stadtverwaltung: was heute im Code steckt und was noch fehlt. Wer nur die Abläufe sehen will, überspringt die nächsten drei Folien.",
-   "szenen": [
-    "Was heute umgesetzt ist",
-    "Was noch fehlt – ehrlich",
-    "Betrieb: Standardtechnik"
-   ],
-   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
-   "notiz": "Technischer Block, bewusst früh: Wer aus IT oder Datenschutz kommt, soll seine Fragen zuerst beantwortet bekommen. Ohne Technikpublikum die nächsten drei Folien überspringen. Alle Aussagen sind mit dem Code abgeglichen (docs/sicherheit-und-betrieb.md, Stand 26.11.2026)."
-  },
-  {
-   "id": "technik-stand",
-   "hintergrund": "hell",
-   "eyebrow": "Sicherheit und Betrieb · Ist-Stand",
-   "h2": "Was heute umgesetzt ist",
-   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
-   "karten": [
-    {
-     "marke": "Netz und Webserver",
-     "titel": "Nur das Nötige ist offen",
-     "text": "TLS 1.2/1.3 mit HSTS, Firewall nur 80/443. Anwendung und PostgreSQL lauschen nur lokal bzw. im Docker-Netz."
-    },
-    {
-     "marke": "Anwendung",
-     "titel": "Rechte zweimal geprüft",
-     "text": "Rechteprüfung in jedem Dienst, dazu Row-Level Security je Schule in der Datenbank. Antiforgery, parametrisierte Abfragen."
-    },
-    {
-     "marke": "Anmeldung",
-     "titel": "Passwort plus zweiter Faktor",
-     "text": "PBKDF2-Passwörter, TOTP als zweiter Faktor; Freigaben (z. B. Vertretungsplan) nur mit zweitem Faktor."
-    },
-    {
-     "marke": "Daten",
-     "titel": "Besonderes bleibt verschlüsselt",
-     "text": "AES-256-GCM für Gesundheit, Verbandbuch, Förderung und Beratung. Schlüssel außerhalb der Datenbank. Protokoll nur anhängend, verkettet."
-    }
-   ],
-   "lead": "Gerätezertifikate (mTLS) sind vorbereitet, Sicherungen laufen nächtlich mit Rücksicherungsprobe.",
-   "notiz": "Wichtig für Datenschutzfragen: Wer nur eine Datenbankkopie oder Sicherung hat, kann die besonders geschützten Felder nicht lesen. Root auf dem Server kann es – die Verschlüsselung schützt gegen Daten-, nicht gegen Serverdiebstahl."
-  },
-  {
-   "id": "technik-offen",
-   "hintergrund": "minze",
-   "eyebrow": "Sicherheit und Betrieb · offen",
-   "h2": "Was noch fehlt – ehrlich",
-   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten",
-   "karten": [
-    {
-     "marke": "Webschutz",
-     "titel": "CSP und Rate-Limits",
-     "text": "Content-Security-Policy, Bremse bei Fehlanmeldungen und Rate-Limits kommen nach dem Muster der Schwesterprojekte."
-    },
-    {
-     "marke": "Anmeldung",
-     "titel": "Single Sign-on",
-     "text": "OIDC/SAML (Landesportal, Entra ID) neben Passwort + TOTP, je Installation frei schaltbar."
-    },
-    {
-     "marke": "Daten",
-     "titel": "Mehr verschlüsseln",
-     "text": "Krankmeldungen und sonderpädagogische Angaben, Schlüsselrotation, verschlüsselte Sicherungen."
-    },
-    {
-     "marke": "Betrieb",
-     "titel": "Anschluss an den IT-Betrieb",
-     "text": "Datenbank-Migrationen, Logs an den zentralen Log-Server, Metriken, Betrieb auch ohne Docker."
-    }
-   ],
-   "lead": "Vor dem Echtbetrieb zusätzlich: Penetrationstest und Abstimmung mit der oder dem Datenschutzbeauftragten.",
-   "notiz": "Bewusst offen benennen: Das ist der Stand eines Piloten. Jeder Punkt hat eine Fundstelle in docs/sicherheit-und-betrieb.md."
-  },
-  {
-   "id": "betrieb",
-   "hintergrund": "hell",
-   "notiz": "Betrieb: Container-Abbild plus PostgreSQL, nächtliche Sicherung mit Rücksicherungsprobe. Anbindung an zentrale Überwachung und Log-Server folgt. Schnittstellen zu Landessystemen werden je Landesprofil konfiguriert; Pilot ist NRW.",
-   "eyebrow": "Sicherheit und Betrieb · Technik",
-   "h2": "Standardtechnik, die jeder IT-Dienstleister betreiben kann",
-   "karten": [
-    {
-     "marke": "Open Source",
-     "zahl": null,
-     "titel": "EUPL-1.2",
-     "text": "Europäische Lizenz, Quellcode offen, keine Bindung an einen Anbieter."
-    },
-    {
-     "marke": "Technik",
-     "zahl": null,
-     "titel": "Bewährter Standard",
-     "text": ".NET, PostgreSQL und Container: betreibbar im eigenen Rechenzentrum."
-    },
-    {
-     "marke": "Mandanten",
-     "zahl": null,
-     "titel": "Alle Schulen, eine Installation",
-     "text": "Jede Schule mit eigenen Daten und Rechten, der Träger mit eigener Sicht."
-    },
-    {
-     "marke": "Schnittstellen",
-     "zahl": null,
-     "titel": "Anschluss an Bestehendes",
-     "text": "Amtliche Statistik, Schulverwaltung des Landes, Stundenplan, Telefonanlage, Website."
-    }
-   ],
-   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
-  },
-  {
    "id": "ausgangslage",
    "hintergrund": "hell",
    "notiz": "Ausgangslage aus Sicht der Stadtverwaltung: viele Einzellösungen, steigende Lizenzkosten, verteilte Verantwortung für Datenschutz und Technik, Planungsdaten nur auf Nachfrage.",
@@ -782,6 +672,40 @@
    "bild": "bilder/f-agenten.jpg",
    "bildrahmen": true,
    "bildalt": "Live-Trigger und KI-Agenten",
+   "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
+  },
+  {
+   "id": "betrieb",
+   "hintergrund": "hell",
+   "notiz": "Betrieb: Container-Abbild plus PostgreSQL, nächtliche Sicherung mit Rücksicherungsprobe. Anbindung an zentrale Überwachung und Log-Server folgt. Schnittstellen zu Landessystemen werden je Landesprofil konfiguriert; Pilot ist NRW.",
+   "eyebrow": "Betrieb",
+   "h2": "Standardtechnik, die jeder IT-Dienstleister betreiben kann",
+   "karten": [
+    {
+     "marke": "Open Source",
+     "zahl": null,
+     "titel": "EUPL-1.2",
+     "text": "Europäische Lizenz, Quellcode offen, keine Bindung an einen Anbieter."
+    },
+    {
+     "marke": "Technik",
+     "zahl": null,
+     "titel": "Bewährter Standard",
+     "text": ".NET, PostgreSQL und Container: betreibbar im eigenen Rechenzentrum."
+    },
+    {
+     "marke": "Mandanten",
+     "zahl": null,
+     "titel": "Alle Schulen, eine Installation",
+     "text": "Jede Schule mit eigenen Daten und Rechten, der Träger mit eigener Sicht."
+    },
+    {
+     "marke": "Schnittstellen",
+     "zahl": null,
+     "titel": "Anschluss an Bestehendes",
+     "text": "Amtliche Statistik, Schulverwaltung des Landes, Stundenplan, Telefonanlage, Website."
+    }
+   ],
    "fuss": "SchulPerfekt · für den Schulträger · echte Bildschirmfotos mit erfundenen Daten"
   },
   {
