@@ -221,6 +221,23 @@ public static class Startkonfiguration
             return await Schulung.Vorlagenbau.BauenAsync(app.Services, schulung, app.Logger);
         }
 
+        // Ersten Zugang auf einem neuen Server erzeugen (ohne Oberfläche): Link zum Passwort-Setzen für einen Benutzernamen
+        var args = Environment.GetCommandLineArgs();
+        if (Array.IndexOf(args, "--zugangslink") is var stelle and >= 0)
+        {
+            await using var bereich = app.Services.CreateAsyncScope();
+            var kennung = stelle + 1 < args.Length ? args[stelle + 1] : "";
+            if (await bereich.ServiceProvider.GetRequiredService<IAnmeldeBruecke>().KontoNachKennungAsync(kennung) is not { Aktiv: true } fach)
+            {
+                Console.Error.WriteLine($"Kein aktives Konto mit dem Benutzernamen „{kennung}“.");
+                return 2;
+            }
+
+            var link = await bereich.ServiceProvider.GetRequiredService<Zugaenge>().ZugangslinkAsync(fach.Id);
+            Console.WriteLine(new Uri(new Uri(app.Configuration["OeffentlicheAdresse"] ?? "http://localhost:5300/"), link));
+            return 0;
+        }
+
         // hinter nginx: Verbindungsadresse merken (für den Zertifikatkopf), dann X-Forwarded-* nur aus vertrauten Netzen übernehmen
         var proxy = app.Services.GetRequiredService<Proxyvertrauen>();
         app.Use(async (http, weiter) =>
@@ -232,6 +249,16 @@ public static class Startkonfiguration
         {
             app.UseForwardedHeaders(proxy.Optionen());
         }
+
+        // Betrieb unter einem Pfad (z. B. https://liebler…/schulperfekt): Links, Umleitungen und Cookies beziehen sich auf die Pfad-Basis
+        if (app.Configuration["PathBase"] is { Length: > 1 } pfad)
+        {
+            app.UsePathBase(pfad);
+        }
+
+        // Routing ausdrücklich NACH der Pfad-Basis: sonst ordnet das automatisch vorangestellte Routing den Pfad mit Pfad-Basis zu und
+        // beantwortet POST-Formulare (z. B. die Anmeldeseite) mit 405
+        app.UseRouting();
 
         if (schulung.Aktiv)
         {
@@ -292,16 +319,16 @@ public static class Startkonfiguration
                 .AllowAnonymous().DisableAntiforgery();
             // Vorführung Podium: Leinwand und Auswertung der zuletzt gestarteten Runde
             app.MapGet("/entwicklung/podium/leinwand", () => Startdaten.PodiumRunde.Letzte is { } g
-                ? Results.Redirect($"/podium/#/host/{g.Pin}/{g.HostKey}") : Results.NotFound()).AllowAnonymous();
-            app.MapGet("/entwicklung/werkzeug", () => Results.Redirect($"/werkzeuge/oeffnen.html?id={Startdaten.Schulwoche.LetzterWerkzeugeinsatz}")).AllowAnonymous();
+                ? Results.LocalRedirect($"~/podium/#/host/{g.Pin}/{g.HostKey}") : Results.NotFound()).AllowAnonymous();
+            app.MapGet("/entwicklung/werkzeug", () => Results.LocalRedirect($"~/werkzeuge/oeffnen.html?id={Startdaten.Schulwoche.LetzterWerkzeugeinsatz}")).AllowAnonymous();
             app.MapGet("/entwicklung/podium/auswertung", () => Startdaten.PodiumRunde.Letzte is { } g
-                ? Results.Redirect($"/quiz/runde/{g.RundeId}") : Results.NotFound()).AllowAnonymous();
+                ? Results.LocalRedirect($"~/quiz/runde/{g.RundeId}") : Results.NotFound()).AllowAnonymous();
         }
         app.MapHub<Echtzeit.PlanHub>("/hubs/plan");
         Podium.PodiumApi.Abbilden(app);
         app.MapStaticAssets();
         app.MapRazorComponents<Components.App>().AddInteractiveServerRenderMode();
-        app.MapFallbackToFile("/app/{*pfad:nonfile}", "app/index.html");
+        app.MapGet("/app/{*pfad:nonfile}", PortalIndex.AusliefernAsync).AllowAnonymous();
         await app.RunAsync();
         return 0;
     }

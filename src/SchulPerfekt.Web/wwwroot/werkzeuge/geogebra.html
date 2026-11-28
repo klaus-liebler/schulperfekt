@@ -20,7 +20,7 @@
 <script>
 // GeoGebra selbst gehostet (FA-1428): Bundle der Schule unter /geogebra/, Zustand als .ggb beim Kind speichern (getBase64); keine Anfragen an Dritte ⚑ prüfen.
 const id = new URLSearchParams(location.search).get("id");
-const api = p => `/api/werkzeug/${id}${p}`;
+const api = p => `../api/werkzeug/${id}${p}`;
 const zuB64 = async r => { const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); };
 const zeige = t => { document.getElementById("meldung").hidden = false; document.querySelector("#meldung p").textContent = t; };
 (async () => {
@@ -28,7 +28,7 @@ const zeige = t => { document.getElementById("meldung").hidden = false; document
     if (r.status === 401) { location.href = "/anmelden?ReturnUrl=" + encodeURIComponent(location.pathname + location.search); return; }
     const start = await r.json();
     if (!r.ok) return zeige(start.fehler ?? "Nicht verfügbar.");
-    const k = await (await fetch("/api/werkzeug/konfiguration")).json();
+    const k = await (await fetch("../api/werkzeug/konfiguration")).json();
     if (!k.geogebra) return zeige("GeoGebra ist an dieser Schule noch nicht eingerichtet: Die Systemverwaltung legt das GeoGebra-Bundle (Math Apps Bundle) in den konfigurierten Ordner (Werkzeuge:GeoGebraOrdner). Lizenz beachten ⚑.");
     let ggb = null;
     for (const quelle of start.hatStand ? ["/stand", "/vorlage"] : ["/vorlage"]) {

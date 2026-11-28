@@ -33,12 +33,12 @@ public static class AnmeldeEndpunkte
             var form = await http.Request.ReadFormAsync();
             if (await bruecke.KontoNachKennungAsync(form["benutzername"].ToString()) is not { Aktiv: true } fach)
             {
-                return Results.Redirect("/anmelden?fehler=gesperrt");
+                return Results.LocalRedirect("~/anmelden?fehler=gesperrt");
             }
 
             var konto = await db.Q<Konto>().SingleAsync(k => k.Id == fach.Id);
             await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), Zugang.Anmeldeart.Test, mfa: false);
-            return Results.Redirect(ZielFuer(konto, Sicher(form["ReturnUrl"])));
+            return Results.LocalRedirect("~" + ZielFuer(konto, Sicher(form["ReturnUrl"])));
         }).DisableAntiforgery();
 
         // Code aus dem Zugangsbrief einlösen und Passwort setzen (UC-102): Passwortregeln von Identity, dann Einlösen, dann Passwort
@@ -51,7 +51,7 @@ public static class AnmeldeEndpunkte
             {
                 if (await pruefer.ValidateAsync(anmeldekonten, new Anmeldekonto(), passwort) is { Succeeded: false } e)
                 {
-                    return Results.Redirect($"/registrieren?fehler={Uri.EscapeDataString(string.Join(" ", e.Errors.Select(x => x.Description)))}");
+                    return Results.LocalRedirect($"~/registrieren?fehler={Uri.EscapeDataString(string.Join(" ", e.Errors.Select(x => x.Description)))}");
                 }
             }
 
@@ -67,12 +67,12 @@ public static class AnmeldeEndpunkte
 
                 var ergebnis = await anmeldekonten.AddPasswordAsync(anmeldekonto, passwort);
                 return ergebnis.Succeeded
-                    ? Results.Redirect($"/registrieren?benutzer={Uri.EscapeDataString(konto.Benutzername)}")
-                    : Results.Redirect($"/registrieren?fehler={Uri.EscapeDataString(string.Join(" ", ergebnis.Errors.Select(x => x.Description)))}");
+                    ? Results.LocalRedirect($"~/registrieren?benutzer={Uri.EscapeDataString(konto.Benutzername)}")
+                    : Results.LocalRedirect($"~/registrieren?fehler={Uri.EscapeDataString(string.Join(" ", ergebnis.Errors.Select(x => x.Description)))}");
             }
             catch (FachlicherFehler fehler)
             {
-                return Results.Redirect($"/registrieren?fehler={Uri.EscapeDataString(fehler.Message)}");
+                return Results.LocalRedirect($"~/registrieren?fehler={Uri.EscapeDataString(fehler.Message)}");
             }
         }).DisableAntiforgery();
 
@@ -85,7 +85,7 @@ public static class AnmeldeEndpunkte
             var konto = await db.Q<Konto>().SingleOrDefaultAsync(k => k.Id == echt);
             if (konto is null)
             {
-                return Results.Redirect("/anmelden");
+                return Results.LocalRedirect("~/anmelden");
             }
 
             // Die Übungsschule ist ein anderer Mandant: ohne Schulbindung suchen (Row-Level Security der eigenen Schule sähe sie nicht)
@@ -93,12 +93,12 @@ public static class AnmeldeEndpunkte
             var uebungsKonto = await Uebung.IdentitaetAsync(db, konto, a.Heute);
             if (uebungsKonto is null || await bruecke.KontoAsync(uebungsKonto.Id) is not { } fach)
             {
-                return Results.Redirect("/?uebung=nicht-moeglich");
+                return Results.LocalRedirect("~/?uebung=nicht-moeglich");
             }
 
             await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), ArtDerSitzung(http.User), Anspruch.MitZweitemFaktor(http.User),
                 id => id.AddClaim(new Claim(Anspruch.EchteKontoId, konto.Id.ToString())));
-            return Results.Redirect("/");
+            return Results.LocalRedirect("~/");
         }).DisableAntiforgery();
 
         app.MapPost("/uebung/verlassen", async (HttpContext http, Ausfuehrung a, IAnmeldeBruecke bruecke, Zugaenge zugaenge, Anmeldeabschluss abschluss) =>
@@ -107,11 +107,11 @@ public static class AnmeldeEndpunkte
             (a.KontoId, a.PersonId, a.SchuleId) = (null, null, null);
             if (Anspruch.Wert(http.User, Anspruch.EchteKontoId) is not { } echt || await bruecke.KontoAsync(echt) is not { Aktiv: true } fach)
             {
-                return Results.Redirect("/");
+                return Results.LocalRedirect("~/");
             }
 
             await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), ArtDerSitzung(http.User), Anspruch.MitZweitemFaktor(http.User));
-            return Results.Redirect("/");
+            return Results.LocalRedirect("~/");
         }).DisableAntiforgery();
     }
 

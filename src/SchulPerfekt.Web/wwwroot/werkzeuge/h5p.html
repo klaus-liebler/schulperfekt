@@ -19,7 +19,7 @@
 <script>
 // H5P in SchulPerfekt (FA-1428): Paket der Lehrkraft (h5p-standalone, MIT); Ergebnis (xAPI „completed/answered“ mit Punkten) wird beim Kind gespeichert.
 const id = new URLSearchParams(location.search).get("id");
-const api = p => `/api/werkzeug/${id}${p}`;
+const api = p => `../api/werkzeug/${id}${p}`;
 (async () => {
     const r = await fetch(api(""));
     if (r.status === 401) { location.href = "/anmelden?ReturnUrl=" + encodeURIComponent(location.pathname + location.search); return; }

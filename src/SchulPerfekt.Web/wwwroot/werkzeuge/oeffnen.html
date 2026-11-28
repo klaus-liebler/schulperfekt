@@ -13,7 +13,7 @@
 (async () => {
     const id = new URLSearchParams(location.search).get("id");
     const text = document.querySelector("#meldung p");
-    const r = await fetch(`/api/werkzeug/${id}`);
+    const r = await fetch(`../api/werkzeug/${id}`);
     if (r.status === 401) { location.href = "/anmelden?ReturnUrl=" + encodeURIComponent(location.pathname + location.search); return; }
     const s = await r.json();
     if (!r.ok) { text.textContent = s.fehler ?? "Nicht verfügbar."; return; }

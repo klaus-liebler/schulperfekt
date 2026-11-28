@@ -18,7 +18,7 @@ public sealed class Api(HttpClient http, NavigationManager navigation)
     {
         if (antwort.StatusCode == HttpStatusCode.Unauthorized)
         {
-            navigation.NavigateTo("/anmelden?ReturnUrl=%2Fapp%2F", forceLoad: true);
+            navigation.NavigateTo("../anmelden?ReturnUrl=app%2F", forceLoad: true);   // relativ zur Basis /…/app/
             throw new Ablehnung(new Fehler("NICHT_ANGEMELDET", "Bitte anmelden.", null, null));
         }
 

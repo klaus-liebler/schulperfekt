@@ -8,7 +8,7 @@
     <div class="karte notfall @(lage.Uebung ? "uebung" : "")" role="alert">
         <b>@(lage.Uebung ? "ÜBUNG: " : "NOTFALL: ")@lage.Art seit @lage.Beginn.ToLocalTime().ToString("HH:mm")</b>
         <span>@lage.Anweisung</span>
-        <a class="knopf" href="/notfall">Lagebild öffnen und melden</a>
+        <a class="knopf" href="../notfall">Lagebild öffnen und melden</a>
     </div>
 }
 

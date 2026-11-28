@@ -56,7 +56,7 @@ public static class McpApi
                 <p>Der KI-Agent <b>{WebUtility.HtmlEncode(client.Name)}</b> möchte in Ihrem Namen SmartStatistics nutzen: den Katalog lesen, Statistiken beschreiben,
                 prüfen und ausführen sowie Live-Trigger vorschlagen. Er erhält <b>keine Daten der Schule</b> – nur Prüfergebnisse und Metadaten.
                 Ergebnisse sehen nur Sie in SchulPerfekt. Die Verbindung gilt 8 Stunden und lässt sich unter „Konto“ jederzeit trennen.</p>
-                <form method="post">{felder}<button type="submit">Verbinden</button> <a href="/">Abbrechen</a></form>
+                <form method="post">{felder}<button type="submit">Verbinden</button> <a href="../">Abbrechen</a></form>
                 """), "text/html; charset=utf-8");
         }).RequireAuthorization();
 
@@ -285,6 +285,6 @@ public static class McpApi
     private static string Seite(string titel, string inhalt) =>
         $"""
         <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{titel} – SchulPerfekt</title>
-        <link rel="stylesheet" href="/werkzeuge/werkzeug.css"></head><body><main class="wz-fehler"><h1>{titel}</h1>{inhalt}</main></body></html>
+        <link rel="stylesheet" href="../werkzeuge/werkzeug.css"></head><body><main class="wz-fehler"><h1>{titel}</h1>{inhalt}</main></body></html>
         """;
 }
