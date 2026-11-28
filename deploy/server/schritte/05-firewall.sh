@@ -4,7 +4,7 @@
 # deshalb veröffentlicht compose.yml nichts nach außen.
 # Aufruf: sudo bash 05-firewall.sh [ssh-netz, z. B. 10.0.0.0/8]
 # Rückweg: sudo bash 05-zurueck.sh
-source "$(dirname "$0")/gemeinsam.sh"
+source "$(dirname "$0")/server-gemeinsam.sh"
 als_root
 sichern /etc/ufw
 netz="${1:-}"

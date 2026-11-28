@@ -189,9 +189,9 @@ gesperrt und ein neues erzeugt; bereits signierte Dokumente bleiben gültig.
 
 ## Betrieb
 
-- Auslieferung als ein Container-Image der Anwendung plus `postgres:17`, gemeinsam in `deploy/server/compose.yml`; Konfiguration nur über Umgebungsvariablen in `/opt/schulperfekt/.env` (NFA-02); Geheimnisse nie im Repository. Runbook mit Schritt-Skripten (Sicherung vorher, Prüfung danach, Rückweg) in `deploy/server/README-server.md`; `deploy.ps1` baut das Abbild, lädt es hoch und spielt es mit Gesundheitsprüfung und automatischem Rückweg ein.
+- Auslieferung mit dem gemeinsamen Deploy-Kit (`deploy/server`, seit 28.11.2026): nativ (vorhandene ASP.NET-Core-Runtime 11), self-contained oder als Container, PostgreSQL 17 als eigener Container `schulperfekt-db`; Konfiguration nur über Umgebungsvariablen in `/opt/schulperfekt/.env` (NFA-02); Geheimnisse nie im Repository. Runbook mit Schritt-Skripten (Sicherung vorher, Prüfung danach, Rückweg) in `deploy/server/README-server.md`; `deploy.ps1` baut das Abbild, lädt es hoch und spielt es mit Gesundheitsprüfung und automatischem Rückweg ein.
 - Reverse Proxy (nginx) mit Zertifikat des Trägers vor der Anwendung; Geräte-Endpunkte mit Gerätezertifikat (mTLS, `ssl_verify_client optional`). Weitergereichte Köpfe (`X-Forwarded-*`, `X-Client-Zertifikat`) gelten nur aus den Netzen in `Proxy:Netze`.
-- Sicherung: nächtlich `pg_dump` mit Rücksicherungsprobe (systemd-Timer, `deploy/server/werkzeuge`), Stand unter „Betriebsstand“ (NFA-12); Wiederherstellung einer einzelnen Schule über Export/Import der Schuldaten ist offen.
+- Sicherung: nächtlich `pg_dump` mit Rücksicherungsprobe (Deploy-Kit, `schulperfekt-sicherung.timer`), Stand unter „Betriebsstand“ (NFA-12); Wiederherstellung einer einzelnen Schule über Export/Import der Schuldaten ist offen.
 - Gesundheitsendpunkt `/gesund`, Testsystem-Banner, Protokoll der Nachtläufe (FA-2003).
 - Pilot: ein Server für die (fiktive) Grundschule am Lindenhof in Lindenbrück; das Datenmodell bleibt mandantenfähig (bis 100 Schulen, NFA-03).
 

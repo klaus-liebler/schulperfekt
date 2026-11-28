@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rückweg zu Schritt 03: SchulPerfekt-Site aus nginx nehmen; ältere Sicherung wiederherstellen, wenn angegeben.
 # Aufruf: sudo bash 03-zurueck.sh [/root/schulperfekt-sicherung/<Zeit>-03-nginx]
-source "$(dirname "$0")/gemeinsam.sh"
+source "$(dirname "$0")/server-gemeinsam.sh"
 als_root
 
 rm -f /etc/nginx/sites-enabled/schulperfekt.conf

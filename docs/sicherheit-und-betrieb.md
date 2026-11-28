@@ -27,7 +27,7 @@ Wichtig zur Einordnung: Der Abschnitt „Sicherheit“ in `architektur.md` besch
 |---|---|---|
 | Nur intern / VPN | ⚠️ | Nicht vorgesehen: Eltern-App und Portal brauchen Internetzugang. Für die Verwaltungsoberfläche wäre eine Beschränkung per `allow`/`deny` auf das Schulnetz möglich, ist aber nicht eingerichtet. |
 | Host-Firewall | ✅/⚠️ | `deploy/server/schritte/05-firewall.sh`: `deny incoming`, 80/443 offen. SSH **nur dann** auf ein Netz beschränkt, wenn es beim Aufruf angegeben wird, sonst von überall. |
-| Anwendung nur lokal | ✅ | `127.0.0.1:5300:8080` in `deploy/server/compose.yml`. |
+| Anwendung nur lokal | ✅ | Kestrel bzw. Container nur auf `127.0.0.1:<PORT>` (Deploy-Kit, `deploy/server/konfiguration.env`; liebler: 5083). |
 | Datenbank nicht im Netz | ✅ | PostgreSQL ohne veröffentlichten Port, nur im Compose-Netz. |
 | Proxy-Köpfe | ✅ | `X-Forwarded-*` und `X-Client-Zertifikat` gelten nur aus `Proxy:Netze`; nginx setzt `X-Client-Zertifikat` leer, außer unter `/geraet/`. |
 
@@ -60,7 +60,7 @@ Wichtig zur Einordnung: Der Abschnitt „Sicherheit“ in `architektur.md` besch
 | Zweiter Faktor TOTP | ✅ | RFC 6238; das TOTP-Geheimnis liegt verschlüsselt in der Datenbank. Rollen mit Freigaben brauchen den zweiten Faktor (FK-01 R6). |
 | Einmalcode für Eltern | ✅ | Code nur als SHA-256. |
 | OIDC/SAML (z. B. Landesportal, Entra ID) | 🔜 | Im Datenmodell vorgesehen (`Anmeldeverfahren` mit Art und externer Kennung), im Code nicht angebunden. |
-| Testanmeldung | ⚠️ | Über `TESTANMELDUNG=true` in der `.env`; Standard `false`, wird aber beim Ausrollen nicht erzwungen. |
+| Testanmeldung | ✅ | Klick-Anmeldung nur in einer Lerninstanz bzw. im Schulungsbetrieb; `Anmeldung__Testanmeldung=true` in der Umgebungsdatei bricht das Ausrollen ab (Deploy-Kit, `VERBOTEN_MUSTER`). |
 | Mehrere Verfahren je Instanz | 🔜 | Gemeinsamer Baustein für alle vier Systeme in Planung. |
 
 ## 5. Daten und Verschlüsselung
@@ -76,7 +76,7 @@ Wichtig zur Einordnung: Der Abschnitt „Sicherheit“ in `architektur.md` besch
 
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
-| Auslieferung | ✅ | Container-Abbild plus `postgres:17` (`deploy/server/compose.yml`), `deploy.ps1` mit Gesundheitsprüfung und Rückweg. **Kein nativer Betrieb ohne Docker** auf dem Server. |
+| Auslieferung | ✅ | Gemeinsames Deploy-Kit (seit 28.11.2026, wie ProfOMat, FraktionPerfekt, VibeVHS): nativ mit vorhandener ASP.NET-Core-Runtime 11, self-contained oder als Container; PostgreSQL 17 als eigener Container; Prüflauf, Sicherung mit Rücksicherungsprobe, Beobachtung und automatischer Rückweg. |
 | Datenbankschema | ⚠️ | `EnsureCreated` mit Prüfwert, **keine EF-Migrationen** (laut NFA-17 ab dem Produktivbetrieb). |
 | Sicherung | ✅ | Nächtlich `pg_dump` (14 Tage, 8 Wochen), SHA-256, Rücksicherungsprobe, Stand unter „Betriebsstand“. |
 | Patch-Management | ⚠️ | Neues Abbild bei jedem Ausrollen; Ubuntu-Updates und NuGet-Prüfung nicht automatisiert. |

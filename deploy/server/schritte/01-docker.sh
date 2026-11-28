@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 01 · Pakete: Docker Engine mit Compose-Plugin, nginx, ufw, curl, openssl (aus den Ubuntu-Paketquellen).
 # Startet nginx noch nicht um (das macht Schritt 03). Rückweg: nicht nötig (Pakete bleiben, nichts ist umgeschaltet).
-source "$(dirname "$0")/gemeinsam.sh"
+source "$(dirname "$0")/server-gemeinsam.sh"
 als_root
 
 info "Paketquellen aktualisieren"

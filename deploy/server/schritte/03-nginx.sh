@@ -5,7 +5,7 @@
 # Die Schul-CA für Gerätezertifikate holt das Skript aus der laufenden Anwendung (/geraet/ca); läuft sie noch nicht,
 # bleibt mTLS aus und Schritt 03 wird nach dem ersten Ausrollen wiederholt.
 # Rückweg: sudo bash 03-zurueck.sh
-source "$(dirname "$0")/gemeinsam.sh"
+source "$(dirname "$0")/server-gemeinsam.sh"
 als_root
 
 host="${1:?Hostname fehlt}"; voll="${2:?fullchain.pem fehlt}"; key="${3:?privkey.pem fehlt}"

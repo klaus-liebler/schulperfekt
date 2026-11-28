@@ -1,0 +1,13 @@
+# SchulPerfekt – feste Umgebung der Anwendung (SCHLÜSSEL=WERT, Vorsilbe nativ:/docker:). Platzhalter @HOST@ @PFAD@ @DIENST@ …
+# Geheimnisse und Schalter NICHT hier, sondern in /etc/@DIENST@/@DIENST@.env (Vorlage: umgebung.beispiel).
+ASPNETCORE_ENVIRONMENT=Testsystem
+PathBase=@PFAD@
+OeffentlicheAdresse=https://@HOST@@PFAD@/
+# Nur von nginx (nativ: Loopback, docker: Docker-Netz) gelten X-Forwarded-* und der Kopf des Gerätezertifikats
+nativ:Proxy__Netze=127.0.0.0/8
+docker:Proxy__Netze=172.16.0.0/12
+Speicher__Daten=/var/lib/@DIENST@/daten
+# Gerätezertifikat (mTLS) in der Testphase aus (Klaus, 28.11.2026): die Geräteverwaltung zeigt dazu einen gelben Hinweis
+Geraete__ZertifikatPflicht=false
+# Die Sicherung macht das Kit (nächtlich, mit Rücksicherungsprobe); die frühere Überwachung der eigenen Sicherungsdateien ist aus
+Betrieb__SicherungUeberwachen=false

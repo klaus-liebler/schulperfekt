@@ -1,0 +1,37 @@
+# /etc/schulperfekt/schulperfekt.env – bewusste Schalter und Geheimnisse (root:schulperfekt, 0640). NICHT ins Repository.
+# Der Kit-Schritt einrichten.sh legt die Datei an, falls sie fehlt; postgresql.sh trägt die Datenbankverbindung ein.
+# Nach Änderungen: .\deploy\server\deploy.ps1 -Neustart
+
+# ---- Feldverschlüsselung (Gesundheit, Notfall, Verbandbuch, Förderung) ----
+# Ohne Angabe erzeugt die Anwendung den Schlüssel in /var/lib/schulperfekt/daten (wird mitgesichert). Wer ihn selbst verwalten will:
+#   openssl rand -base64 32
+#Sicherheit__Feldschluessel=
+
+# ---- Anmeldung (ASP.NET Core Identity) ----
+# Ersten Zugang erzeugen (z. B. Systemverwaltung der Demoschule „leon.martens“) – Link zum Passwort-Setzen, danach zweiter Faktor:
+#   sudo -u schulperfekt bash -c 'set -a; . /etc/schulperfekt/schulperfekt.env; cd /opt/schulperfekt; ASPNETCORE_ENVIRONMENT=Testsystem \
+#     PathBase=/schulperfekt OeffentlicheAdresse=https://liebler.iui.hs-osnabrueck.de/schulperfekt/ Speicher__Daten=/var/lib/schulperfekt/daten \
+#     ./SchulPerfekt.Web --zugangslink leon.martens'
+#Anmeldung__Verfahren=Saml,Passwort,Passkey
+#Saml__IdpEntityId=
+#Saml__Anzeigename=Konto des Schulträgers
+#Oidc__Authority=
+#Oidc__ClientId=
+#Oidc__ClientSecret=
+
+# Lerninstanz (Anmeldung per Klick mit Demokonten, nur erfundene Daten): nur auf einer eigenen Instanz setzen
+#Instanz__Art=Lernen
+
+# Demoschulen (Grundschule am Lindenhof, Gymnasium Lindenbrück; erfunden). Für einen Echtbetrieb false.
+#Startdaten__Demoschule=true
+
+# ---- Mailversand (leer: Mails landen im Mock-Postfach) ----
+#Zustellung__Mail__Host=
+#Zustellung__Mail__Port=587
+#Zustellung__Mail__Sicherheit=StartTls
+#Zustellung__Mail__Benutzer=
+#Zustellung__Mail__Kennwort=
+#Zustellung__Mail__Absender=
+
+# Web-Push: Kontakt für die Push-Dienste (mailto: oder https:)
+#Zustellung__Push__Kontakt=
