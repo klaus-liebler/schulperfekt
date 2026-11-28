@@ -24,7 +24,13 @@ public sealed class NotfallTests(NotfallUmgebung umgebung)
 {
     private static readonly DateOnly Montag = new(2026, 11, 23);
 
-    private void Uhr(int stunde, int minute) => umgebung.Zeit.AdjustTime(Schulzeit.AlsUtc(Montag, new TimeOnly(stunde, minute)));
+    // Zurückstellen der Uhr (andere Tests der Klasse liefen später): auch die streng steigende Erfassungszeit der Vorgänge zurücksetzen,
+    // sonst gilt ein jetzt angelegter Eintrag als „später“ erfasst und Zeitfenster stimmen nicht.
+    private void Uhr(int stunde, int minute)
+    {
+        umgebung.Zeit.AdjustTime(Schulzeit.AlsUtc(Montag, new TimeOnly(stunde, minute)));
+        SchulPerfekt.Application.Kern.Vorgaenge.UhrZuruecksetzen(umgebung.Zeit);
+    }
 
     private static Notfalleingabe Erdnuss => new(Gesundheitsart.Allergie, Schweregrad.Lebensbedrohlich, "Erdnussallergie", "EpiPen, 112, Eltern",
         "EpiPen 0,15 mg", "Ranzen", new DateOnly(2026, 12, 10), false);

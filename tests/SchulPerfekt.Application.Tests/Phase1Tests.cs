@@ -88,6 +88,9 @@ public sealed class Phase1Tests(Testumgebung umgebung)
     [Fact]
     public async Task W1_Krankmeldung_Vorbelegung_Erfassung_Fehlzeit_entschuldigt()
     {
+        // Unabhängig von der Reihenfolge: Montagmorgen, Erfassungszeit der Vorgänge passend zur Uhr (andere Tests stellen die Uhr vor)
+        umgebung.Zeit.AdjustTime(Testumgebung.Startzeit);
+        Vorgaenge.UhrZuruecksetzen(umgebung.Zeit);
         var mia = umgebung.Demo.Personen["mia"];
         await using (var s = umgebung.Als("mutter-mia", kanal: Kanal.Elternportal))
         {

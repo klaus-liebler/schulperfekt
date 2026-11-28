@@ -30,9 +30,12 @@ public sealed class TestDatenbank : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         NpgsqlConnection.ClearAllPools();
-        await using var db = Neu();
-        // Unter Last (viele Testklassen parallel) dauert das Löschen der Wegwerf-Datenbank länger als die Standardzeit von 30 Sekunden.
-        db.Database.SetCommandTimeout(TimeSpan.FromMinutes(3));
-        await db.Database.EnsureDeletedAsync();
+        // Löschen über die Verwaltungsdatenbank mit FORCE (beendet hängende Verbindungen statt auf sie zu warten) und langer Zeitgrenze:
+        // EnsureDeleted nutzte die Standardzeit der Verwaltungsverbindung (30 s) und lief unter Last in einen Lese-Timeout.
+        var verwaltung = new NpgsqlConnectionStringBuilder(Basisverbindung) { Database = "postgres", CommandTimeout = 180, Timeout = 60 }.ConnectionString;
+        await using var verbindung = new NpgsqlConnection(verwaltung);
+        await verbindung.OpenAsync();
+        await using var befehl = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{Name}\" WITH (FORCE)", verbindung);
+        await befehl.ExecuteNonQueryAsync();
     }
 }
