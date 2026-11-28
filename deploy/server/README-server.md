@@ -17,12 +17,13 @@ SchulPerfekt-eigen sind `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`
 | Datenbank | Container `schulperfekt-db` (postgres:17 mit `-c max_locks_per_transaction=256`), nur `127.0.0.1:5440` |
 | Daten | `/var/lib/schulperfekt/daten` (Schlüssel, Feldschlüssel, Push-Schlüssel, Logs – wird mitgesichert) |
 | Umgebung | `/etc/schulperfekt/schulperfekt.env` (Vorlage [`umgebung.beispiel`](umgebung.beispiel)) |
-| Zugangspasswort | keins: nur erfundene Demoschulen, Anmeldung in der Anwendung (ASP.NET Core Identity) |
+| Zugangspasswort | nginx Basic Auth davor (`/etc/nginx/schulperfekt.htpasswd`, Klaus 28.11.2026), zusätzlich zur Anmeldung in der Anwendung. Ohne Passwort: `/gesund`, Geräte-API `/geraet/` samt APK, App-Schnittstellen `/api/` (Liste: `nginx/locations.conf`) |
 | Gerätezertifikate | **aus** (`Geraete__ZertifikatPflicht=false`): mTLS gilt in nginx für den ganzen Server-Block und damit für alle Anwendungen auf liebler. Die Geräteverwaltung zeigt dazu einen gelben Hinweis |
 
 ```powershell
 .\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx-Einbindung liebler.d/schulperfekt.conf
 .\deploy\server\deploy.ps1 -Schritt postgresql    # Datenbank-Container, Passwort, Verbindung
+ssh -t liebler "sudo htpasswd -cB /etc/nginx/schulperfekt.htpasswd schul-test"   # Zugangspasswort (Benutzer für alle Tester)
 .\deploy\server\deploy.ps1 -Pruefen               # Trockenlauf
 .\deploy\server\deploy.ps1                        # testen, bauen, hochladen, einspielen (Erststart mit Demoschulen: einige Minuten)
 ```
