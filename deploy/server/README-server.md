@@ -1,6 +1,6 @@
 # SchulPerfekt bereitstellen (Runbook)
 
-Seit 28.11.2026 rollt SchulPerfekt mit dem **gemeinsamen Deploy-Kit** aus, wie ProfOMat, FraktionPerfekt und VibeVHS. Beschreibung des
+Seit 28.11.2026 rollt SchulPerfekt mit dem **gemeinsamen Deploy-Kit** aus, wie ProfOMat, FraktionPerfekt und VhsPerfekt. Beschreibung des
 Kits (Ablauf, Prüfungen, Rückweg, Betriebsarten framework/self-contained/docker, Simulation): [`README.md`](README.md). Kit-Dateien nie hier
 allein ändern, sondern in einem Repo ändern, Simulation laufen lassen und mit `kit-abgleich.ps1 -Quelle <repo> -Uebernehmen` übernehmen.
 
@@ -13,7 +13,7 @@ SchulPerfekt-eigen sind `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`
 | | |
 |---|---|
 | Adresse | `https://liebler.iui.hs-osnabrueck.de/schulperfekt/` (Pfad-Basis `/schulperfekt`) |
-| Anwendung | `127.0.0.1:5083` (VibeVHS 5080, FraktionPerfekt 5081, ProfOMat 5082, Podium 5090) |
+| Anwendung | `127.0.0.1:5083` (VhsPerfekt 5080, FraktionPerfekt 5081, ProfOMat 5082, Podium 5090) |
 | Datenbank | Container `schulperfekt-db` (postgres:17 mit `-c max_locks_per_transaction=256`), nur `127.0.0.1:5440` |
 | Daten | `/var/lib/schulperfekt/daten` (Schlüssel, Feldschlüssel, Push-Schlüssel, Logs – wird mitgesichert) |
 | Umgebung | `/etc/schulperfekt/schulperfekt.env` (Vorlage [`umgebung.beispiel`](umgebung.beispiel)) |

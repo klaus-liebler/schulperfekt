@@ -7,7 +7,7 @@ zeigt, was umgesetzt ist, was als Nächstes kommt und woran eine Iteration als f
 **Vorschlag** und werden angepasst, sobald Rückmeldungen aus der Erprobung vorliegen.
 
 Pilot ist die fiktive vierzügige **Grundschule am Lindenhof in Lindenbrück (NRW)**. Weil es keine echte Pilotschule gibt, wird jede
-Phase mit den Demodaten und einem Abnahme-Drehbuch erprobt (wie `docs/abnahme-a.md` in VibeVHS); ⚑-Stellen werden vor einem
+Phase mit den Demodaten und einem Abnahme-Drehbuch erprobt (wie `docs/abnahme-a.md` in VhsPerfekt); ⚑-Stellen werden vor einem
 echten Einsatz gegen das geltende Landesrecht geprüft.
 
 ## Überblick

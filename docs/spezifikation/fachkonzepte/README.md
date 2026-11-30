@@ -5,7 +5,7 @@ Stand: 22.11.2026 · Entwurf 6 (zuletzt: Pilot Grundschule NRW im fiktiven Ort L
 Die Fachkonzepte sind Schritt 2 nach der [Anforderungsanalyse](../anforderungen/README.md). Sie beschreiben **fachlich**, wie SchulPerfekt
 die Anforderungen erfüllt: welche Begriffe und Daten es gibt, welche Abläufe und Regeln gelten, wer was darf und welche Ereignisse
 andere Module auslösen. Sie sind bewusst **technikneutral** (kein Tabellen- oder Klassenentwurf); die Umsetzung folgt in
-`architektur.md` und `datenmodell.md`. Vorbild ist der Teil „Fachkonzepte“ in `architektur.md` von VibeVHS (Zeitliche Gültigkeit,
+`architektur.md` und `datenmodell.md`. Vorbild ist der Teil „Fachkonzepte“ in `architektur.md` von VhsPerfekt (Zeitliche Gültigkeit,
 Buchungsrechte mit Prüfablauf, Aufgabenmodell): Kurzfassung vorneweg, dann Datenmodell als Tabelle, Abläufe als nummerierte
 Schritte, Beispiele mit echten Zahlen.
 
@@ -123,5 +123,5 @@ Von Klaus am 22.11.2026 entschieden (Vorschläge übernommen):
 
 ## Offene Fragen
 
-- Tech-Stack, Lizenz, MDM und Pilotschule sind seit 22.11.2026 entschieden (Anforderungen, „Entscheidungen und offene Fragen“): VibeVHS-Stack mit PostgreSQL, EUPL-1.2, eigene Android-Geräteverwaltung, Pilot vierzügige Grundschule im fiktiven Ort Lindenbrück (NRW). Die Fachkonzepte sind landesneutral; Beispiele und ⚑-Stellen nennen zuerst NRW. Technik siehe [`architektur.md`](../architektur.md).
+- Tech-Stack, Lizenz, MDM und Pilotschule sind seit 22.11.2026 entschieden (Anforderungen, „Entscheidungen und offene Fragen“): VhsPerfekt-Stack mit PostgreSQL, EUPL-1.2, eigene Android-Geräteverwaltung, Pilot vierzügige Grundschule im fiktiven Ort Lindenbrück (NRW). Die Fachkonzepte sind landesneutral; Beispiele und ⚑-Stellen nennen zuerst NRW. Technik siehe [`architektur.md`](../architektur.md).
 - Alle mit ⚑ markierten Rechtsfragen bleiben vor der jeweiligen Phase zu prüfen.

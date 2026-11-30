@@ -3,7 +3,7 @@
 
 Aufruf aus dem Repo-Wurzelverzeichnis:  python docs/praesentation/sicherheit-datenschutz-betrieb/symbole.py
 Schreibt bilder/symbole/<name>.png (Tanne, für helle Folien) und <name>-hell.png (Sonne, für dunkle Flächen), je 192 × 192.
-Andere Renderer (z. B. werkzeuge/praesentation_vibevhs.py) holen sich die SVG über svg(name, farbe).
+Andere Renderer (z. B. werkzeuge/praesentation_vhsperfekt.py) holen sich die SVG über svg(name, farbe).
 Braucht resvg-py (pip install resvg-py).
 Gestaltung: 24×24, Linie 1,75, runde Enden, keine Füllung (Designschema, Abschnitt Modulsymbole).
 """

@@ -7,7 +7,7 @@ namespace SchulPerfekt.Application.Zugang;
 /// <summary>
 /// Anmeldekonto nach ASP.NET Core Identity (Passwort-Hash, Sperre nach Fehlversuchen, Sicherheitsstempel, zweiter Faktor, Passkeys,
 /// verknüpfte Identitätsdienste). Die Id ist die Id der Person bzw. des Fachkontos – Rollen und Rechte bleiben im Fachmodell, das
-/// Anmeldekonto weiß nur, WIE sich jemand ausweist. Gemeinsamer Baustein „Anmeldung“ (gleich in SchulPerfekt und VibeVHS).
+/// Anmeldekonto weiß nur, WIE sich jemand ausweist. Gemeinsamer Baustein „Anmeldung“ (gleich in SchulPerfekt und VhsPerfekt).
 /// </summary>
 public sealed class Anmeldekonto : IdentityUser<Guid>
 {

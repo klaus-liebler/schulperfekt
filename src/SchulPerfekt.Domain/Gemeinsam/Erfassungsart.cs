@@ -1,7 +1,7 @@
 using System.ComponentModel;
 namespace SchulPerfekt.Domain.Gemeinsam;
 
-/// <summary>Wie eine Version entstanden ist (wie VibeVHS).</summary>
+/// <summary>Wie eine Version entstanden ist (wie VhsPerfekt).</summary>
 public enum Erfassungsart
 {
     Ersterfassung,

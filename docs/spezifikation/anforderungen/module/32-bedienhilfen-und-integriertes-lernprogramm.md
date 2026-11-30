@@ -4,7 +4,7 @@ Modul 32 der [Anforderungen](../README.md). Anwendungsfälle (UC-32nn) und funkt
 
 ## Anwendungsfälle
 
-Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bedienregel aus VibeVHS: „Folgeschritte anbieten“).
+Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bedienregel aus VhsPerfekt: „Folgeschritte anbieten“).
 
 
 | ID | Anwendungsfall | Hauptakteur | Angebotener Folgeschritt | Phase |
@@ -25,7 +25,7 @@ Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bed
 
 
 
-Übernommen und erweitert aus VibeVHS (QA-10, QA-11, QA-46, QA-56, QA-57, Touren in `wwwroot/touren/*.json`, automatische Tourprüfung).
+Übernommen und erweitert aus VhsPerfekt (QA-10, QA-11, QA-46, QA-56, QA-57, Touren in `wwwroot/touren/*.json`, automatische Tourprüfung).
 
 | ID | Anforderung | Prio | Phase |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bed
 | FA-3228 | Zuordnungsdialoge suchen nur im passenden Kreis (z. B. Schlüssel an Beschäftigte) und nur mit dem Recht der jeweiligen Verwaltung; fehlt das Recht, erklärt der Dialog warum | Muss | 1 |
 | FA-3229 | **Einheitliches Anlegen:** Schaltfläche „+ ‹Objekt› hinzufügen“ öffnet einen modalen Dialog mit OK und Abbrechen; OK nennt, was fehlt, solange es nicht geht; bei Fehlern bleibt die Eingabe erhalten | Muss | 1 |
 | FA-3230 | **Löschen nur nach Rückfrage:** Löschen, Entfernen, Sperren, Stornieren, Zurücknehmen und Beenden mit Wirkung für andere fragen vorher nach, nennen das betroffene Objekt und die Folge; die Schaltfläche heißt wie die Folge („Löschen“, nicht „OK“) | Muss | 1 |
-| FA-3231 | **Alles-Suche** in der Kopfzeile (wie VibeVHS QA-12/QA-55): Personen, Klassen, Räume, Schlüssel, Mängel und Funktionen in einem Feld, fehlertolerant, <kbd>Strg</kbd>+<kbd>K</kbd>; **streng nur Treffer mit Leserecht** – dieselbe Prüfung wie beim Öffnen, Gesperrtes erscheint weder als Treffer noch als Anzahl | Muss | 1 |
+| FA-3231 | **Alles-Suche** in der Kopfzeile (wie VhsPerfekt QA-12/QA-55): Personen, Klassen, Räume, Schlüssel, Mängel und Funktionen in einem Feld, fehlertolerant, <kbd>Strg</kbd>+<kbd>K</kbd>; **streng nur Treffer mit Leserecht** – dieselbe Prüfung wie beim Öffnen, Gesperrtes erscheint weder als Treffer noch als Anzahl | Muss | 1 |
 | FA-3232 | **Schnellauswahl** für Anrufe und Anliegen am Tresen (Klaus, 24.11.2026, [FK-16](../../fachkonzepte/16-schnellauswahl-und-hilferuf.md)): Schaltfläche „⚡ Schnell“ und Taste <kbd>F8</kbd> auf jeder Seite der Verwaltung (Sekretariat, Schulleitung), Tastenkürzel beim Darüberfahren sichtbar; nummerierte Punkte, Ziffer wählt | Muss | 1 |
 | FA-3233 | Krankmeldung in der Schnellauswahl für Kinder, Lehrkräfte und Personal mit einer Eingabe; SchulPerfekt erkennt die Art an der Zugehörigkeit; fehlertolerante Personensuche (FA-3227) | Muss | 1 |
 | FA-3234 | **Letzte Sicherheitsabfrage** vor Notfällen mit automatischen Folgen: Vollbild, roter Hintergrund, Frage mit Ort und Folgen, große „Ja“-, kleine „Nein“-Schaltfläche, <kbd>Esc</kbd> = Nein | Muss | 1 |

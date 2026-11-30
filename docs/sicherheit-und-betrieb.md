@@ -76,7 +76,7 @@ Wichtig zur Einordnung: Der Abschnitt „Sicherheit“ in `architektur.md` besch
 
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
-| Auslieferung | ✅ | Gemeinsames Deploy-Kit (seit 28.11.2026, wie ProfOMat, FraktionPerfekt, VibeVHS): nativ mit vorhandener ASP.NET-Core-Runtime 11, self-contained oder als Container; PostgreSQL 17 als eigener Container; Prüflauf, Sicherung mit Rücksicherungsprobe, Beobachtung und automatischer Rückweg. |
+| Auslieferung | ✅ | Gemeinsames Deploy-Kit (seit 28.11.2026, wie ProfOMat, FraktionPerfekt, VhsPerfekt): nativ mit vorhandener ASP.NET-Core-Runtime 11, self-contained oder als Container; PostgreSQL 17 als eigener Container; Prüflauf, Sicherung mit Rücksicherungsprobe, Beobachtung und automatischer Rückweg. |
 | Datenbankschema | ⚠️ | `EnsureCreated` mit Prüfwert, **keine EF-Migrationen** (laut NFA-17 ab dem Produktivbetrieb). |
 | Sicherung | ✅ | Nächtlich `pg_dump` (14 Tage, 8 Wochen), SHA-256, Rücksicherungsprobe, Stand unter „Betriebsstand“. |
 | Patch-Management | ⚠️ | Neues Abbild bei jedem Ausrollen; Ubuntu-Updates und NuGet-Prüfung nicht automatisiert. |
@@ -84,7 +84,7 @@ Wichtig zur Einordnung: Der Abschnitt „Sicherheit“ in `architektur.md` besch
 
 ## Nächste Schritte
 
-1. CSP und Sicherheitsheader wie in VibeVHS, Rate-Limit und Anmeldebremse, `server_tokens off`.
+1. CSP und Sicherheitsheader wie in VhsPerfekt, Rate-Limit und Anmeldebremse, `server_tokens off`.
 2. OIDC/SAML neben Passwort + TOTP, je Instanz freischaltbar.
 3. Feldverschlüsselung auf alle Felder der Kategorie „besonders“ ausdehnen, Schlüsselversion und Rotation.
 4. EF-Migrationen, verschlüsselte Sicherungen, Log-Versand und Metriken.

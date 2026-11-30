@@ -4,7 +4,7 @@ Modul 5 der [Anforderungen](../README.md). Anwendungsfälle (UC-5nn) und funktio
 
 ## Anwendungsfälle
 
-Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bedienregel aus VibeVHS: „Folgeschritte anbieten“).
+Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bedienregel aus VhsPerfekt: „Folgeschritte anbieten“).
 
 
 | ID | Anwendungsfall | Hauptakteur | Angebotener Folgeschritt | Phase |

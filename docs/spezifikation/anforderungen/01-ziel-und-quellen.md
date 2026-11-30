@@ -2,7 +2,7 @@
 
 SchulPerfekt ist eine offene, selbst betreibbare Plattform für das ganze Schulleben: Verwaltung, Unterrichtsorganisation, Pädagogik, Kommunikation, Sicherheit, Gebäude und Schulträger. Sie soll den Funktionsumfang gängiger Schulplattformen abdecken und dort besser sein, wo heutige Schulen zwischen mehreren Programmen hin und her kopieren (Schulverwaltung, Stundenplan, Klassenbuch, Elternkommunikation, Notfall-App, Excel-Listen).
 
-Dieses Dokument beschreibt den **Endausbau**. Es ist Schritt 1 (Anforderungen) vor Datenmodell, Architektur, Fahrplan und klickbarem Prototyp, nach dem Vorbild von VibeVHS (`docs/spezifikation/`). Die Fachkonzepte (Schritt 2) liegen in [`fachkonzepte/`](fachkonzepte/README.md).
+Dieses Dokument beschreibt den **Endausbau**. Es ist Schritt 1 (Anforderungen) vor Datenmodell, Architektur, Fahrplan und klickbarem Prototyp, nach dem Vorbild von VhsPerfekt (`docs/spezifikation/`). Die Fachkonzepte (Schritt 2) liegen in [`fachkonzepte/`](fachkonzepte/README.md).
 
 **Leitbild in fünf Sätzen**
 
@@ -12,7 +12,7 @@ Dieses Dokument beschreibt den **Endausbau**. Es ist Schritt 1 (Anforderungen) v
 4. **Datenschutz als Grundregel:** feingranulare Rechte, besonders geschützte Gesundheits- und Förderdaten, Protokoll jedes Zugriffs auf sensible Daten, KI nur mit pseudonymisierten Daten oder lokal.
 5. **Offen und landesneutral:** Open Source, selbst hostbar beim Schulträger oder kommunalen Rechenzentrum, Landesrecht (Schlüsseltabellen, Zeugnisformulare, Statistik) als austauschbares Landesprofil. Pilotprofil ist **NRW** (Pilotschule: vierzügige Grundschule im fiktiven Ort Lindenbrück); Baden-Württemberg bleibt als zweites Profil vorbereitet.
 
-**Quellen.** Ideengeber sind der Chat vom 22.11.2026 (KI-generiert, Inhalte und Marktangaben **nicht verifiziert**), VibeVHS (Bedienkonzepte, Datenregeln, Automatisierung mit Protokoll) und öffentlich bekanntes Wissen über Schulverwaltung in NRW (Pilot-Landesprofil). Rechtliche Vorgaben (z. B. Klausurhöchstzahlen, Mehrarbeitsregeln, Aufbewahrungsfristen, Statistikfelder) sind hier bewusst **als konfigurierbare Regeln** formuliert und vor der Umsetzung gegen die geltende Fassung zu prüfen: für den Pilot NRW (SchulG NRW, AO-GS, APO-SI, APO-GOSt, VO-DV I/II, BASS), für Baden-Württemberg als zweites Profil (SchG BW, Grundschulordnung, Notenbildungsverordnung, Verwaltungsvorschriften zum Datenschutz an Schulen ⚑ prüfen). Solche Stellen sind mit „⚑ prüfen“ markiert.
+**Quellen.** Ideengeber sind der Chat vom 22.11.2026 (KI-generiert, Inhalte und Marktangaben **nicht verifiziert**), VhsPerfekt (Bedienkonzepte, Datenregeln, Automatisierung mit Protokoll) und öffentlich bekanntes Wissen über Schulverwaltung in NRW (Pilot-Landesprofil). Rechtliche Vorgaben (z. B. Klausurhöchstzahlen, Mehrarbeitsregeln, Aufbewahrungsfristen, Statistikfelder) sind hier bewusst **als konfigurierbare Regeln** formuliert und vor der Umsetzung gegen die geltende Fassung zu prüfen: für den Pilot NRW (SchulG NRW, AO-GS, APO-SI, APO-GOSt, VO-DV I/II, BASS), für Baden-Württemberg als zweites Profil (SchG BW, Grundschulordnung, Notenbildungsverordnung, Verwaltungsvorschriften zum Datenschutz an Schulen ⚑ prüfen). Solche Stellen sind mit „⚑ prüfen“ markiert.
 
 ## Kennzeichnungen
 

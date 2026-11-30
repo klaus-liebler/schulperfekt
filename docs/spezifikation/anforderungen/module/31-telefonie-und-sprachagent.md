@@ -4,7 +4,7 @@ Modul 31 der [Anforderungen](../README.md). Anwendungsfälle (UC-31nn) und funkt
 
 ## Anwendungsfälle
 
-Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bedienregel aus VibeVHS: „Folgeschritte anbieten“).
+Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bedienregel aus VhsPerfekt: „Folgeschritte anbieten“).
 
 
 | ID | Anwendungsfall | Hauptakteur | Angebotener Folgeschritt | Phase |

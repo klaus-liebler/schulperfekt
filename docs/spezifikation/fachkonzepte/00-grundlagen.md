@@ -15,7 +15,7 @@ neben Ja/Nein einen Grund; daraus entstehen erklärte Sperren und Folgeschritte.
 - Querschnittsanforderungen „Zeitliche Gültigkeit und Nachvollziehbarkeit“, „Datenschutz“, „Landesprofile“; FA-104, FA-105, FA-201,
   FA-2002, FA-2003, FA-220, FA-3207, FA-3214; NFA-03, NFA-08, NFA-13, NFA-14
 - Alle Wirkungsketten W1–W17 nutzen das Ereignismodell dieses Konzepts.
-- Übernommen aus VibeVHS: Bausteine 1–3 der zeitlichen Gültigkeit, Änderungsvorgang, Protokoll, `Freigabe` mit Grund, `NaechsteSchritte`.
+- Übernommen aus VhsPerfekt: Bausteine 1–3 der zeitlichen Gültigkeit, Änderungsvorgang, Protokoll, `Freigabe` mit Grund, `NaechsteSchritte`.
 
 ## Begriffe
 
@@ -61,7 +61,7 @@ bleibt dort (Aufbewahrung), die neue Schule erhält das Übergabepaket wie bei e
 
 ## Zeitlichkeit der Daten
 
-Jeder Gegenstand hat genau eine der vier Zeitlichkeiten. Das Datenmodell muss sie je Tabelle ausweisen (Architekturtest wie in VibeVHS).
+Jeder Gegenstand hat genau eine der vier Zeitlichkeiten. Das Datenmodell muss sie je Tabelle ausweisen (Architekturtest wie in VhsPerfekt).
 
 | Art | Bedeutung | Korrektur | Beispiele |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Regeln:
 
 - **R1** Gültigkeit ist in Tagen (Stammdaten) oder in Zeitpunkten mit Zeitzone (Abwesenheiten, Ereignisse) angegeben; Zeitpunkte werden in UTC gespeichert und in der Zeitzone der Schule angezeigt.
 - **R2** Eine Änderung ab Datum in der Vergangenheit ist erlaubt, braucht aber einen Grund; liegt sie vor einem eingefrorenen Dokument, zeigt das System, welche Dokumente betroffen wären (sie bleiben, wie sie sind).
-- **R3** Abgeleitete Angaben (Klassenleitung einer Person, Geschwisterstatus, Fehlstunden, Alter, Volljährigkeit) werden nie gespeichert, sondern zur Laufzeit zum gefragten Stichtag berechnet (Normalisierung wie VibeVHS).
+- **R3** Abgeleitete Angaben (Klassenleitung einer Person, Geschwisterstatus, Fehlstunden, Alter, Volljährigkeit) werden nie gespeichert, sondern zur Laufzeit zum gefragten Stichtag berechnet (Normalisierung wie VhsPerfekt).
 - **R4** Jede gehaltene Unterrichtsstunde verweist auf den Planstand, aus dem sie entstand (Querschnittsanforderung).
 
 ## Vorgang und Protokoll

@@ -2,7 +2,7 @@ using System.Security.Claims;
 
 namespace SchulPerfekt.Web.Zugang;
 
-// Gemeinsamer Baustein „Anmeldung“ (ASP.NET Core Identity mit SAML, OIDC, Passwort + TOTP, Passkey) – gleich in FraktionPerfekt, VibeVHS und
+// Gemeinsamer Baustein „Anmeldung“ (ASP.NET Core Identity mit SAML, OIDC, Passwort + TOTP, Passkey) – gleich in FraktionPerfekt, VhsPerfekt und
 // SchulPerfekt, nach dem Vorbild von ProfOMat und Podium. Systemeigen ist nur die Brücke (IAnmeldeBruecke) zum Fachmodell.
 
 /// <summary>Anmeldeverfahren, die eine Instanz freischalten kann (Kacheln auf der Anmeldeseite).</summary>

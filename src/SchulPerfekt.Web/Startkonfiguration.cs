@@ -35,7 +35,7 @@ public static class Startkonfiguration
 
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
         builder.Services.AddRadzenComponents();
-        // Anmeldung (seit 28.11.2026): ASP.NET Core Identity, Baustein Zugang wie in VibeVHS und FraktionPerfekt – Passwort + zweiter Faktor
+        // Anmeldung (seit 28.11.2026): ASP.NET Core Identity, Baustein Zugang wie in VhsPerfekt und FraktionPerfekt – Passwort + zweiter Faktor
         // (Pflicht für Rollen mit Freigaben, FK-01 R6), Passkeys, SAML/OIDC der Schulträger per Konfiguration; Klick-Anmeldung nur im
         // Testsystem, im Schulungsbetrieb und in einer Lerninstanz. Cookie je Schulungsinstanz (FK-14 R8), Sitzung in Realzeit (FK-14 R6).
         builder.Services.AddAnmeldung<Application.Daten.Datenbank, Zugang.SchulPerfektBruecke>(builder.Configuration,

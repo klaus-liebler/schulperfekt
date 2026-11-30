@@ -4,7 +4,7 @@
 
 - **Trockenlauf als allgemeines Muster:** Jeder Massenvorgang (Schuljahreswechsel, Importe, Stundenplanübernahme, Massenbriefe, Einsammlungen an viele Familien, Löschläufe) lässt sich zuerst als Trockenlauf ohne Wirkung nach außen ausführen, mit Bericht, Kontrolle und anschließendem Scharfschalten.
 
-- Stammdaten, Rollen, Merkmale, Zuordnungen und Pläne sind **bitemporal** (gültig ab/bis und erfasst am). Änderung ab Datum und Korrektur sind getrennte Vorgänge mit Grund. Die Datenhistorie zeigt alles (aus VibeVHS übernommen).
+- Stammdaten, Rollen, Merkmale, Zuordnungen und Pläne sind **bitemporal** (gültig ab/bis und erfasst am). Änderung ab Datum und Korrektur sind getrennte Vorgänge mit Grund. Die Datenhistorie zeigt alles (aus VhsPerfekt übernommen).
 - Stunden- und Vertretungsplan sind **versionierte Planstände**; jede tatsächlich gehaltene Stunde verweist auf den Planstand, aus dem sie entstand.
 - Protokoll jedes schreibenden Vorgangs (wer, wann, was, warum), personenbezogene Daten im Systemlog nur pseudonymisiert.
 
@@ -14,7 +14,7 @@
 - **Gesperrte Aktionen erklären** („Bitte zuerst Klasse zuordnen“) statt grauer Knöpfe ohne Grund.
 - **Folgeschritte anbieten** nach jeder Aktion, Hauptschritt hervorgehoben.
 - **Zurück zur gefilterten Liste**, Filter in der URL, zuletzt geöffnete Zeile markiert.
-- Geführte Touren, Übungsumgebung, „Was als Nächstes?“ und alle weiteren Bedienhilfen: siehe Modul 32 (aus VibeVHS übernommen und erweitert).
+- Geführte Touren, Übungsumgebung, „Was als Nächstes?“ und alle weiteren Bedienhilfen: siehe Modul 32 (aus VhsPerfekt übernommen und erweitert).
 - Häufige Vorgänge in höchstens drei Schritten (Krankmeldung, Anwesenheit, Mangelmeldung, Vertretung freigeben).
 
 ## Mehrsprachigkeit und Teilhabe

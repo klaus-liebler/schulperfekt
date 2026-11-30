@@ -1,7 +1,7 @@
 namespace SchulPerfekt.Domain.Gemeinsam;
 
 /// <summary>
-/// Prüfergebnis (FK-00 R12, wie VibeVHS „Freigabe“): erlaubt ja/nein, Grundcode, Text, wer darf, Abhilfe als Sprungziel.
+/// Prüfergebnis (FK-00 R12, wie VhsPerfekt „Freigabe“): erlaubt ja/nein, Grundcode, Text, wer darf, Abhilfe als Sprungziel.
 /// Jede fachliche Prüfung liefert es; die Oberfläche zeigt nur das Ergebnis (gesperrte Schaltfläche mit Grund).
 /// </summary>
 public sealed record Freigabe(bool Erlaubt, string Grundcode, string Text, string? WerDarf = null, Sprungziel? Abhilfe = null)
@@ -47,7 +47,7 @@ public sealed class FachlicherFehler(string grundcode, string text, string? werD
 /// <summary>Ein angebotener nächster Schritt nach einer Aktion (FK-00 R13, FK-11 R6).</summary>
 public sealed record Folgeschritt(string Text, string Adresse, bool Hauptschritt = false);
 
-/// <summary>Ergebnis einer erfolgreichen Aktion: Meldung plus Folgeschritte, einer davon Hauptschritt (wie VibeVHS „NaechsteSchritte“).</summary>
+/// <summary>Ergebnis einer erfolgreichen Aktion: Meldung plus Folgeschritte, einer davon Hauptschritt (wie VhsPerfekt „NaechsteSchritte“).</summary>
 public sealed record NaechsteSchritte(string Meldung, IReadOnlyList<Folgeschritt> Schritte)
 {
     public static NaechsteSchritte Mit(string meldung, params Folgeschritt[] schritte) => new(meldung, schritte);

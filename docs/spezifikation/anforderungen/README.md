@@ -18,7 +18,7 @@ Die Anforderungen sind auf Einzeldateien verteilt (seit 22.11.2026, vorher eine 
 | [08-nichtfunktionale-anforderungen.md](08-nichtfunktionale-anforderungen.md) | Nichtfunktionale Anforderungen |
 | [09-phasenplan-und-pilot.md](09-phasenplan-und-pilot.md) | Phasenplan, Pilot und Abgrenzungen |
 | [10-entscheidungen-und-offene-fragen.md](10-entscheidungen-und-offene-fragen.md) | Entscheidungen und offene Fragen |
-| [11-quellen-und-vibevhs.md](11-quellen-und-vibevhs.md) | Quellen und übernommene Ideen |
+| [11-quellen-und-vhsperfekt.md](11-quellen-und-vhsperfekt.md) | Quellen und übernommene Ideen |
 
 ## Module (Anwendungsfälle und funktionale Anforderungen)
 

@@ -16,7 +16,7 @@ public sealed record Suchtreffer(string Gruppe, string Titel, string? Zusatz, st
 public sealed record Suchergebnis(IReadOnlyList<Suchtreffer> Treffer, IReadOnlyDictionary<string, int> Anzahl);
 
 /// <summary>
-/// Alles-Suche in der Kopfzeile (FA-3231, nach VibeVHS QA-12/QA-55): ein Eingabefeld für Personen, Klassen, Räume, Schlüssel und Mängel,
+/// Alles-Suche in der Kopfzeile (FA-3231, nach VhsPerfekt QA-12/QA-55): ein Eingabefeld für Personen, Klassen, Räume, Schlüssel und Mängel,
 /// fehlertolerant (FA-3227). <b>Streng nur mit Leserecht:</b> Jeder Treffer wird mit derselben Prüfung gefiltert, die beim Öffnen gilt
 /// (Personen wie die Akte, Klassen wie die Mitgliederliste, Gebäude und Räume wie ihre Seiten); was nicht gelesen werden darf, taucht
 /// nicht auf – auch nicht als Zahl. Funktionen (Seiten) ergänzt die Oberfläche aus ihrer bereits gefilterten Navigation.

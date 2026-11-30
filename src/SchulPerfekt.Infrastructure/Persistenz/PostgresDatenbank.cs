@@ -232,7 +232,7 @@ public sealed class Mandantenbindung : Microsoft.EntityFrameworkCore.Diagnostics
         ConnectionOpenedAsync(verbindung, daten).GetAwaiter().GetResult();
 }
 
-/// <summary>Datenbank anlegen bzw. Schema gegen den Prüfwert des Modells prüfen (Entwicklungsphase ohne Migrationen, wie VibeVHS).</summary>
+/// <summary>Datenbank anlegen bzw. Schema gegen den Prüfwert des Modells prüfen (Entwicklungsphase ohne Migrationen, wie VhsPerfekt).</summary>
 public static class DatenbankInitialisierung
 {
     public static string SchemaPruefwert(DbContext db)
@@ -306,7 +306,7 @@ public static class DatenbankInitialisierung
 
     /// <summary>
     /// Was ein Start DIESER Version mit der vorhandenen Datenbank täte – ohne etwas zu ändern (Vorabprüfung beim Ausrollen,
-    /// <c>SchulPerfekt.Web.dll --datenbankstand</c>; gleiches Muster wie VibeVHS).
+    /// <c>SchulPerfekt.Web.dll --datenbankstand</c>; gleiches Muster wie VhsPerfekt).
     /// </summary>
     public static async Task<Datenbankzustand> StandAsync(PostgresDatenbank db, CancellationToken abbruch = default)
     {
@@ -384,7 +384,7 @@ public enum Standart
 
 public sealed record Datenbankzustand(string Datenbank, Standart Stand, string? Ist, string Soll, string Hinweis)
 {
-    /// <summary>0 = startbereit, 3 = Neuaufbau nötig, 5 = keine Verbindung (wie VibeVHS).</summary>
+    /// <summary>0 = startbereit, 3 = Neuaufbau nötig, 5 = keine Verbindung (wie VhsPerfekt).</summary>
     public int Exitcode => Stand switch { Standart.KeineVerbindung => 5, Standart.Neuaufbau => 3, _ => 0 };
 
     /// <summary>Eine Zeile für Skripte: „DATENBANKSTAND|haupt|Datenbank|Stand|ist|soll|Hinweis“.</summary>

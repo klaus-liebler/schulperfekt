@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Baut aus einer designneutralen inhalt.json ein Foliendeck im Design von VibeVHS.
+"""Baut aus einer designneutralen inhalt.json ein Foliendeck im Design von VhsPerfekt.
 
 Aufruf aus dem Repo-Wurzelverzeichnis:
-  python werkzeuge/praesentation_vibevhs.py <inhalt.json> <vorlage.pptx> <ziel.pptx>
+  python werkzeuge/praesentation_vhsperfekt.py <inhalt.json> <vorlage.pptx> <ziel.pptx>
 z. B.
-  python werkzeuge/praesentation_vibevhs.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json \
-      ../vibevhs/docs/praesentation/VibeVHS-Praesentation.pptx %TEMP%/sicherheit-datenschutz-betrieb-vibevhs.pptx
+  python werkzeuge/praesentation_vhsperfekt.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json \
+      ../vhsperfekt/docs/praesentation/VhsPerfekt-Praesentation.pptx %TEMP%/sicherheit-datenschutz-betrieb-vhsperfekt.pptx
 
 Die Vorlage wird nur gelesen. Vorgehen: Titelfolie und eine Inhaltsfolie der Vorlage werden kopiert, Texte ersetzt; die Bausteine
 (Karten, Drei-Karten, Spalten, Stationen, Rollen-Pillen, Grundsatz-Balken) werden als Formen aus den Vorlagefolien geklont,
@@ -563,7 +563,7 @@ def bauen(inhalt_pfad, vorlage_pfad, ziel):
     fusszeile_setzen(praes, inhalt.get('fuss', ''))
     praes.core_properties.title = inhalt['titel']
     praes.save(ziel)
-    print(f'{ziel}: {len(inhalt["folien"])} Folien (Design VibeVHS)')
+    print(f'{ziel}: {len(inhalt["folien"])} Folien (Design VhsPerfekt)')
 
 
 if __name__ == '__main__':

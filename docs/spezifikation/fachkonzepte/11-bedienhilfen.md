@@ -13,7 +13,7 @@ automatisch durchgespielt; Einarbeitungspfade bündeln sie je Rolle; die Übungs
 ## Bezug
 
 - UC-3201 bis UC-3205, UC-3207, UC-3209 (UC-3206, UC-3208 Phase 2); FA-3201 bis FA-3210, FA-3212 bis FA-3214, FA-3216 bis FA-3218 (FA-3211, FA-3215 Phase 2)
-- Übernommen aus VibeVHS: `BegruendeterButton` mit `Freigabe`, `NaechsteSchritte`, Touren als JSON mit automatischer Tourprüfung
+- Übernommen aus VhsPerfekt: `BegruendeterButton` mit `Freigabe`, `NaechsteSchritte`, Touren als JSON mit automatischer Tourprüfung
 - Benachbart: alle Fachkonzepte (Abschnitte „Bedienung“), [FK-09](09-aufgaben-und-dokumente.md)
 
 ## Begriffe
@@ -71,7 +71,7 @@ Regeln:
 | Version | gehört zur Oberflächenversion |
 
 - **R9** Touren sind Daten im Repository und werden mit der Oberfläche versioniert.
-- **R10** Die Testpipeline spielt jede Tour in der Übungsumgebung durch (wie `tests/Touren/tourpruefung.mjs` in VibeVHS); eine Tour, deren Ziel nicht mehr gefunden wird, lässt den Build scheitern.
+- **R10** Die Testpipeline spielt jede Tour in der Übungsumgebung durch (wie `tests/Touren/tourpruefung.mjs` in VhsPerfekt); eine Tour, deren Ziel nicht mehr gefunden wird, lässt den Build scheitern.
 - **R11** Touren sind tastaturbedienbar, ohne Zeitlimit, mit Bildschirmleser-Text und auf 360 px Breite nutzbar; Eltern- und Schüler-App haben eigene Touren.
 
 Einarbeitungspfade (FA-3203, UC-3201): je Rolle eine Folge, z. B. Klassenleitung: Anmelden und App → Stunde erfassen → Thema und
@@ -98,7 +98,7 @@ Daten wie die Touren. Eine Suche findet Hilfe, Touren und Funktionen.
 
 „Hier komme ich nicht weiter“ speichert Seite, Tourschritt, Rolle und Zeitpunkt, keine Inhalte der Seite. Die Auswertung zeigt Schritte,
 an denen viele abbrechen. Für Projekt- und Pilotphase sind Dokumentation und Spezifikation in der Anwendung je Abschnitt kommentierbar
-(wie VibeVHS: Kommentare mit Status, Export als Markdown).
+(wie VhsPerfekt: Kommentare mit Status, Export als Markdown).
 
 ## Rollen und Rechte
 
@@ -119,4 +119,4 @@ an denen viele abbrechen. Für Projekt- und Pilotphase sind Dokumentation und Sp
 ## Entscheidungen und offene Punkte
 
 - Festlegung F5 (Übung als Ausführungskontext, gleicher Code wie Echtbetrieb).
-- Offen: Format der Touren (JSON wie VibeVHS) und Testwerkzeug hängen vom Tech-Stack ab; fachlich gelten R9–R11 unabhängig davon.
+- Offen: Format der Touren (JSON wie VhsPerfekt) und Testwerkzeug hängen vom Tech-Stack ab; fachlich gelten R9–R11 unabhängig davon.

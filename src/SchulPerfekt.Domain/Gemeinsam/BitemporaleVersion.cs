@@ -1,7 +1,7 @@
 namespace SchulPerfekt.Domain.Gemeinsam;
 
 /// <summary>
-/// Eine Version mit zwei Zeitachsen (FK-00, wie VibeVHS):
+/// Eine Version mit zwei Zeitachsen (FK-00, wie VhsPerfekt):
 /// <list type="bullet">
 /// <item><b>Gültigkeit</b> (fachlich, in Tagen): <see cref="GueltigVon"/> inklusive bis <see cref="GueltigBis"/> exklusive, <c>null</c> = offen.</item>
 /// <item><b>Wissen</b> (System): ab dem Zeitpunkt des erfassenden Vorgangs bis zum Zeitpunkt des ersetzenden Vorgangs.</item>

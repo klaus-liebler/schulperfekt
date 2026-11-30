@@ -1,4 +1,4 @@
-// Gemeinsamer Baustein „Anmeldung“ (SchulPerfekt, VibeVHS) – ohne Inline-JavaScript (CSP).
+// Gemeinsamer Baustein „Anmeldung“ (SchulPerfekt, VhsPerfekt) – ohne Inline-JavaScript (CSP).
 //
 // 1. Passkeys: Ein Knopf mit data-passkey="anmelden" bzw. "hinzufuegen" und data-optionen="<Pfad>" in einem Formular mit verstecktem Feld
 //    „Anmeldedaten“: Optionen vom Server holen (mit Antiforgery-Token im Kopf), den Browser den Passkey prüfen bzw. erzeugen lassen und das

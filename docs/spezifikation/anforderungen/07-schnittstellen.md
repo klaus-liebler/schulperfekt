@@ -1,6 +1,6 @@
 # Schnittstellen
 
-Alle Schnittstellen laufen über austauschbare Adapter; in frühen Phasen als Mocks mit realistischem Datenformat (Vorgehen wie VibeVHS).
+Alle Schnittstellen laufen über austauschbare Adapter; in frühen Phasen als Mocks mit realistischem Datenformat (Vorgehen wie VhsPerfekt).
 
 | Partner | Richtung | Inhalt | Format/Weg | Phase |
 | --- | --- | --- | --- | --- |

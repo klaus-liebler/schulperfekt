@@ -1,4 +1,4 @@
-/* Gemeinsamer Baustein „Anmeldung“ (SchulPerfekt, VibeVHS): Anmeldeseite, zweiter Faktor, Zugang, Anmeldung und Sicherheit, Zugänge.
+/* Gemeinsamer Baustein „Anmeldung“ (SchulPerfekt, VhsPerfekt): Anmeldeseite, zweiter Faktor, Zugang, Anmeldung und Sicherheit, Zugänge.
    Farben und Schrift kommen aus der Anwendung über die Variablen --anm-… (in app.css gesetzt); hier nur neutrale Vorgaben. */
 .anm-seite { max-width: 980px; margin: 32px auto; padding: 0 16px; color: var(--anm-text, #1E2A3A); font-family: var(--anm-schrift, inherit); }
 .anm-schmal { max-width: 560px; }

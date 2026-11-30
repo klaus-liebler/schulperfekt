@@ -48,7 +48,7 @@ public class KontoStatusVersion : BitemporaleVersion
 }
 
 // Anmeldeverfahren (Passwort, zweiter Faktor, Passkeys, externe Anbieter) liegen seit 28.11.2026 in ASP.NET Core Identity
-// (Tabellen Anmeldekonten, AnmeldeTokens, AnmeldeVerknuepfungen, AnmeldePasskeys; Baustein Zugang wie in VibeVHS und FraktionPerfekt).
+// (Tabellen Anmeldekonten, AnmeldeTokens, AnmeldeVerknuepfungen, AnmeldePasskeys; Baustein Zugang wie in VhsPerfekt und FraktionPerfekt).
 
 /// <summary>Einmaliger Zugangscode (Zugangsbrief, Elterneinladung je Sorgebeziehung, UC-102). Gespeichert wird nur der Prüfwert.</summary>
 [Zeitlichkeit(Zeitlichkeitsart.Ereignis)]

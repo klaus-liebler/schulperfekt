@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `schulleitung/` | Schulleitungen | `schulleitung.pptx` (bearbeitbar, mit Sprechernotizen), `schulleitung.pdf` |
 | `schultraeger/` | Stadtverwaltung als Schulträger | `schultraeger.pptx`, `schultraeger.pdf` |
-| `sicherheit-datenschutz-betrieb/` | IT-Leitung und Datenschutzbeauftragte des Schulträgers | `sicherheit-datenschutz-betrieb.pptx`, `.pdf` – 15 Folien, Endausbau, Landesprofil NRW; dieselben Folien im VibeVHS-Design liegen im vibevhs-Repo unter `docs/praesentation/sicherheit-datenschutz-betrieb-vibevhs.pptx`, `.pdf` |
+| `sicherheit-datenschutz-betrieb/` | IT-Leitung und Datenschutzbeauftragte des Schulträgers | `sicherheit-datenschutz-betrieb.pptx`, `.pdf` – 15 Folien, Endausbau, Landesprofil NRW; dieselben Folien im VhsPerfekt-Design liegen im vhsperfekt-Repo unter `docs/praesentation/sicherheit-datenschutz-betrieb-vhsperfekt.pptx`, `.pdf` |
 | `schulwoche/` | alle (Vortrag, Messe, Kollegium) | `schulwoche.pptx`, `schulwoche.pdf` – „Eine turbulente Schulwoche in der Lindenhofschule“, 93 Folien mit **echten Bildschirmfotos** |
 
 Beide zeigen den **Endausbau** an exemplarischen Abläufen aus dem Schulalltag. Leitbild: „Der ganze Schulalltag. Digital und in
@@ -43,7 +43,7 @@ Der Inhalt steht designneutral in `sicherheit-datenschutz-betrieb/inhalt.json` (
 
 - **SchulPerfekt-Design:** `python docs/praesentation/sicherheit-datenschutz-betrieb/symbole.py` (nur nach Symboländerungen, braucht `resvg-py`),
   `python docs/praesentation/sicherheit-datenschutz-betrieb/folien.py` (schreibt `folien.json`), dann `python werkzeuge/praesentation.py sicherheit-datenschutz-betrieb`.
-- **VibeVHS-Design:** `python werkzeuge/praesentation_vibevhs.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json <VibeVHS-Praesentation.pptx> <ziel.pptx>`.
-  Die VibeVHS-Vorlage wird nur gelesen; Titel- und Inhaltsfolie sowie die Bausteine (Karten, Drei-Karten, Spalten, Stationen, Pillen,
+- **VhsPerfekt-Design:** `python werkzeuge/praesentation_vhsperfekt.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json <VhsPerfekt-Praesentation.pptx> <ziel.pptx>`.
+  Die VhsPerfekt-Vorlage wird nur gelesen; Titel- und Inhaltsfolie sowie die Bausteine (Karten, Drei-Karten, Spalten, Stationen, Pillen,
   Grundsatz-Balken) werden daraus geklont und befüllt. Die Diagramme werden dort auf Karten bzw. Spalten abgebildet.
-  Ablage im vibevhs-Repo: `docs/praesentation/sicherheit-datenschutz-betrieb-vibevhs.pptx` und `.pdf` (PDF mit PowerPoint).
+  Ablage im vhsperfekt-Repo: `docs/praesentation/sicherheit-datenschutz-betrieb-vhsperfekt.pptx` und `.pdf` (PDF mit PowerPoint).

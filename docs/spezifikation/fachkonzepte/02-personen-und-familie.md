@@ -4,7 +4,7 @@ Stand: 22.11.2026 · Entwurf 1
 
 ## Kurzfassung
 
-Personendaten sind bitemporal wie in VibeVHS: jede Angabe als versioniertes Merkmal, nie als überschreibbare Spalte. Darüber liegt das
+Personendaten sind bitemporal wie in VhsPerfekt: jede Angabe als versioniertes Merkmal, nie als überschreibbare Spalte. Darüber liegt das
 **Familienmodell** als eigene, zeitlich versionierte Struktur aus Sorgebeziehungen mit Befugnissen, Sperren, Haushalten,
 Bezugspersonen und Geschwisterbeziehungen. Es ist die **einzige Quelle** für alles, was Familien betrifft (Rechte, Zustellung,
 Bestätigungsregeln, Abholung, Ermäßigungen; FA-214), und jede Ableitung kann sich erklären („3 € wegen Geschwisterkind Lena, 7c“).
@@ -119,7 +119,7 @@ Regeln zum Familienmodell:
 
 ### Änderung ab Datum oder Korrektur (UC-203)
 
-Wie VibeVHS: Die Maske fragt „Ändert sich etwas ab einem Datum?“ oder „War es schon immer so (Korrektur)?“, Standard ist Änderung ab heute,
+Wie VhsPerfekt: Die Maske fragt „Ändert sich etwas ab einem Datum?“ oder „War es schon immer so (Korrektur)?“, Standard ist Änderung ab heute,
 Grund ist bei Korrektur Pflicht. Änderungen aus dem Elternportal (UC-809) sind Anträge, die das Sekretariat übernimmt (FA-810); die
 Übernahme ist der Vorgang, der Antrag bleibt als Ereignis erhalten.
 

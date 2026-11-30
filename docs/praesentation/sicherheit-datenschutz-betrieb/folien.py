@@ -5,7 +5,7 @@ Aufruf aus dem Repo-Wurzelverzeichnis:
   python docs/praesentation/sicherheit-datenschutz-betrieb/symbole.py     (Symbole, nur nach Änderungen)
   python docs/praesentation/sicherheit-datenschutz-betrieb/folien.py
   python werkzeuge/praesentation.py sicherheit-datenschutz-betrieb
-Dieselbe inhalt.json baut werkzeuge/praesentation_vibevhs.py im Design von VibeVHS.
+Dieselbe inhalt.json baut werkzeuge/praesentation_vhsperfekt.py im Design von VhsPerfekt.
 """
 import json
 from pathlib import Path

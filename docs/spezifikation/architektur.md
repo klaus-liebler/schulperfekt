@@ -3,13 +3,13 @@
 Stand: 22.11.2026 · Entwurf 2 (Umsetzungsstand ergänzt: Trockenlauf, PWA, Geräte) · Ansprechpartner: Klaus
 
 Dieses Dokument setzt die [Anforderungen](anforderungen/README.md) und die [Fachkonzepte](fachkonzepte/README.md) technisch um. Grundlage
-sind die Entscheidungen von Klaus vom 22.11.2026: VibeVHS-Stack übernehmen, PostgreSQL wenn es ohne Aufwand per Docker läuft, eigene
+sind die Entscheidungen von Klaus vom 22.11.2026: VhsPerfekt-Stack übernehmen, PostgreSQL wenn es ohne Aufwand per Docker läuft, eigene
 Geräteverwaltung für Android statt MDM-Adapter (Test mit Android-Emulator), Lizenz EUPL-1.2, Pilot vierzügige Grundschule in
 NRW im fiktiven Ort Lindenbrück („Grundschule am Lindenhof“).
 
 ## Kurzfassung
 
-SchulPerfekt ist ein **modularer Monolith** auf .NET wie VibeVHS: eine Server-Anwendung (ASP.NET Core, Blazor), eine
+SchulPerfekt ist ein **modularer Monolith** auf .NET wie VhsPerfekt: eine Server-Anwendung (ASP.NET Core, Blazor), eine
 PostgreSQL-Datenbank im offiziellen Docker-Image, Hintergrunddienste im selben Prozess. Dazu kommen zwei Clients mit eigenem Lauf auf
 dem Gerät: die **PWA** für Lehrkräfte, Eltern und Schüler/innen (offline-fähig) und die **SchulPerfekt-Geräte-App** für Android, die
 als Device Owner die Geräteverwaltung übernimmt. Alles läuft mit `docker compose up` auf einem Server des Trägers.
@@ -49,7 +49,7 @@ flowchart LR
 | Netz | Eigener Server je Träger; ufw mit 80/443, SSH wahlweise nur aus einem Netz; Anwendung und PostgreSQL nur lokal bzw. im Docker-Netz. |
 | Webserver (nginx) | TLS 1.2/1.3, HSTS, nosniff, Referrer-Policy, optional mTLS für Geräte; **kein `server_tokens off`, keine CSP, kein `limit_req`**. |
 | Anwendung | Rechte im Dienst, Row-Level Security in PostgreSQL als zweite Linie, Antiforgery, EF Core; **keine CSP und kein Rate-Limit in der Anwendung**. |
-| Anmeldung | **ASP.NET Core Identity** (seit 28.11.2026, Baustein Zugang wie VibeVHS und FraktionPerfekt): Passwort + TOTP (Pflicht für Rollen mit Freigaben, R6), Passkeys, SAML (Sustainsys) und OIDC per Konfiguration; Zugangscode aus dem Brief setzt das erste Passwort. |
+| Anmeldung | **ASP.NET Core Identity** (seit 28.11.2026, Baustein Zugang wie VhsPerfekt und FraktionPerfekt): Passwort + TOTP (Pflicht für Rollen mit Freigaben, R6), Passkeys, SAML (Sustainsys) und OIDC per Konfiguration; Zugangscode aus dem Brief setzt das erste Passwort. |
 | Daten | **AES-256-GCM-Feldverschlüsselung** für Gesundheit/Notfall, Verbandbuch, Förder- und Beratungstexte sowie (bis 11/2026) TOTP-Geheimnisse – seitdem schützt ASP.NET Core Identity die Authenticator-Schlüssel mit Data Protection; Schlüssel außerhalb der Datenbank. Krankmeldungen sind **nicht** verschlüsselt. |
 | Betrieb | Docker Compose (App + PostgreSQL 17), nächtliches `pg_dump` mit Rücksicherungsprobe, hash-verkettetes Protokoll; Logs nur lokal. |
 
@@ -59,22 +59,22 @@ Ausführlich: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
 
 | Bereich | Wahl | Begründung |
 | --- | --- | --- |
-| Laufzeit, Sprache | .NET 11, C# | wie VibeVHS; deutsche Fachbegriffe im Code (NFA-16) |
-| Verwaltungsoberfläche | ASP.NET Core Blazor (SSR + InteractiveServer), Radzen | wie VibeVHS; große Bildschirme, Echtzeit über die Server-Verbindung |
+| Laufzeit, Sprache | .NET 11, C# | wie VhsPerfekt; deutsche Fachbegriffe im Code (NFA-16) |
+| Verwaltungsoberfläche | ASP.NET Core Blazor (SSR + InteractiveServer), Radzen | wie VhsPerfekt; große Bildschirme, Echtzeit über die Server-Verbindung |
 | Portale und Lehrkräfte-App | **Blazor WebAssembly als PWA** (installierbar, Service Worker, IndexedDB), Radzen | Offline-Klassenbuch (FA-503) und Notfallmappe brauchen Logik auf dem Gerät; Fachregeln (Validierung, Bewertung von Fehlzeiten) als gemeinsame C#-Bibliothek im Server und im Client |
 | Echtzeit | SignalR | Vertretungsplan, Lagebild, Monitore (Querschnitt „Offline und Robustheit“) |
 | Datenbank | **PostgreSQL 17**, offizielles Image `postgres:17` | siehe [Datenbank](#datenbank) |
-| Datenzugriff | EF Core mit Npgsql | wie VibeVHS; Bereichstypen und Ausschlussbedingungen von PostgreSQL für die Bitemporalität |
+| Datenzugriff | EF Core mit Npgsql | wie VhsPerfekt; Bereichstypen und Ausschlussbedingungen von PostgreSQL für die Bitemporalität |
 | Hintergrund | Quartz.NET, Ereignis-Ausgang in derselben Datenbank | Nachtläufe (FA-2003), Fristen, Ereignisverarbeitung (FK-00 R8) |
 | Optimierer | Google OR-Tools (CP-SAT, Apache-2.0, NuGet `Google.OrTools`) plus eigene Heuristik | Vertretung exakt in Phase 1, Stundenplan ab Phase 3 (FK-05); Lizenz mit EUPL-1.2 vereinbar ⚑ prüfen |
-| PDF | PDFsharp/MigraDoc, QRCoder | wie VibeVHS (Briefe mit QR-Code „Translate this letter“) |
+| PDF | PDFsharp/MigraDoc, QRCoder | wie VhsPerfekt (Briefe mit QR-Code „Translate this letter“) |
 | Excel/CSV | ClosedXML | Importe (Schulanmeldungen, Landesprogramm) |
-| Logging | Serilog, Personen nur pseudonym | wie VibeVHS |
+| Logging | Serilog, Personen nur pseudonym | wie VhsPerfekt |
 | Geräte-App | Kotlin, Android Device Policy Controller (Android Enterprise), minSdk Android 10 ⚑ prüfen | DevicePolicyManager-Schnittstellen sind nativ; kleinste, robusteste App |
 | Tests | xUnit v3, Shouldly, Bogus, Verify; Playwright (Browser); Android-Emulator mit Instrumentierungstests | NFA-15, FA-1525, Tourprüfung (FK-11 R10) |
 | Lizenz | EUPL-1.2 (Datei `LICENSE`) | Entscheidung 22.11.2026 |
 
-Nicht verwendet (wie VibeVHS): QuestPDF, MediatR, AutoMapper, FluentAssertions. Neue Pakete nur nach Rückfrage.
+Nicht verwendet (wie VhsPerfekt): QuestPDF, MediatR, AutoMapper, FluentAssertions. Neue Pakete nur nach Rückfrage.
 
 ## Struktur
 
@@ -93,7 +93,7 @@ tests/…                         je Projekt; tests/Touren (Tourprüfung), tests
 deploy/                         docker-compose.yml, Server-Runbook
 ```
 
-Abhängigkeitsrichtung wie VibeVHS: Web → Application → Domain; Infrastructure und Adapter implementieren Ports der Application.
+Abhängigkeitsrichtung wie VhsPerfekt: Web → Application → Domain; Infrastructure und Adapter implementieren Ports der Application.
 Architekturtests sichern die Richtung, die Postausgangsregel (FK-00 R10) und die Datenregeln (siehe unten).
 
 ## Datenbank
@@ -122,7 +122,7 @@ die SQLite nicht hat.
 
 **Schema-Regeln (Vorgabe Klaus, CLAUDE.md):** von Anfang an normalisiert; keine Kopien, keine JSON-Spalten für Listen, abgeleitete Werte
 zur Laufzeit (FK-00 R3); Ids als UUIDv7 (Kurzkennungen nie als Präfix der Id, sondern über `Pseudonym.Kurz`, NFA-20); Zeitpunkte als `timestamptz` (UTC), Tage als `date`. In der Entwicklungsphase mit Testdaten
-wird das Schema aus dem Modell erzeugt und gegen eine Schemaversion geprüft (Vorgehen wie VibeVHS); bei Änderungen werden keine
+wird das Schema aus dem Modell erzeugt und gegen eine Schemaversion geprüft (Vorgehen wie VhsPerfekt); bei Änderungen werden keine
 Altlasten mitgeschleppt, und vor Migrationscode für Alt-Datenbanken wird gefragt. Ab dem ersten Produktivbetrieb EF-Migrationen (NFA-17).
 Die Tabellen stehen in [datenmodell.md](datenmodell.md) (aus dem Code erzeugt), die Reihenfolge der Arbeit in [fahrplan.md](fahrplan.md).
 
@@ -136,7 +136,7 @@ Die Tabellen stehen in [datenmodell.md](datenmodell.md) (aus dem Code erzeugt), 
 | Postausgang und Ausführungskontext (F5) | ein Dienst `IPostausgang`; im Kontext Trockenlauf/Übung schreibt er in eine Prüfliste statt in Adapter |
 | Trockenlauf (FK-03, NFA-18) | Probekopie als **eigene, temporäre Datenbank** im selben PostgreSQL, befüllt mit den Daten der einen Schule; Fachlogik läuft unverändert mit Kontext Trockenlauf; ⚑ Prototyp misst NFA-18 (unter 5 Minuten für 2.000 Schüler/innen) |
 | Übungsumgebung (FK-11) | eigene Schule „Übungsschule“ in der Echtdatenbank mit Kontext Übung, nächtlich zurückgesetzt |
-| Prüfergebnis und Folgeschritte (FK-00 R12, R13) | Typen `Freigabe` und `NaechsteSchritte` wie VibeVHS; Oberflächenbausteine `BegruendeterButton`, `NaechsteSchritte` |
+| Prüfergebnis und Folgeschritte (FK-00 R12, R13) | Typen `Freigabe` und `NaechsteSchritte` wie VhsPerfekt; Oberflächenbausteine `BegruendeterButton`, `NaechsteSchritte` |
 | Anlegen und Rückfragen (FA-3229, FA-3230) | Baustein `Anlegen` („+ ‹Objekt› hinzufügen“, modaler Dialog, Felder bleiben Teil der Seite, OK nur bei Erfolg geschlossen), `Hinzufuegen`, `Dialogknoepfe`; `Rueckfragen.BestaetigenAsync/LoeschenAsync` (Radzen-Dialog) vor allem Unumkehrbaren |
 | Fehlertolerante Suche (FA-3227) | `Fachregeln.Unscharf` (Normalisierung von Umlauten, ß, Akzenten; Präfix; Damerau-Levenshtein ≤ 1 bzw. 2); `Personenverzeichnis.SuchenAsync` bewertet die Namen der Schule im Arbeitsspeicher; Baustein `Personenauswahl` und Dialog `PersonZuordnenDialog` |
 | Schnellauswahl und Hilferuf (FK-16) | Baustein `Schnellauswahl` (<kbd>F8</kbd> über `verhalten.js`, Ziffern im Dialog), `Notfallbestaetigung` (rotes Vollbild), `Hilferufleiste` (Abfrage alle 5 s); Dienste `Schnellmeldung` (Krankmeldung Kind oder Beschäftigte) und `HilferufDienst` (Tabelle `Hilferuf`, Push über den Postausgang, Empfänger über vergebene Rollen inkl. „Ersthelfer“) |
@@ -217,7 +217,7 @@ gesperrt und ein neues erzeugt; bereits signierte Dokumente bleiben gültig.
 ## Sicherheit
 
 OWASP ASVS Stufe 2 (NFA-07); Anmeldung per OIDC und lokal mit zweitem Faktor (TOTP) für Beschäftigte; CSP ohne Inline-Skripte
-(Verhalten in einer Skriptdatei über data-Attribute, wie VibeVHS); Rechte immer im Dienst; Feldverschlüsselung der Kategorie „besonders“;
+(Verhalten in einer Skriptdatei über data-Attribute, wie VhsPerfekt); Rechte immer im Dienst; Feldverschlüsselung der Kategorie „besonders“;
 Geräte nur mit Gerätezertifikat; Protokoll aller Zugriffe auf sensible Daten (FK-00 R6).
 
 

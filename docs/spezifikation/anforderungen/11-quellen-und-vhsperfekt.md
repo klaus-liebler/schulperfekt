@@ -15,6 +15,6 @@ Die Suche diente der Vollständigkeit des Funktionskatalogs. Die Treffer sind Hi
 - Förderverein: [Softguide-Ausschreibung „Förderverein sucht Mitgliederverwaltung“](https://www.softguide.de/ausschreibungen/foerderverein-sucht-mitgliederverwaltung)
 - MDM: [Umsetzungshinweise MDM Bayern](https://stmbw.bayern.de/download/4-24-02/Umsetzungshinweise-f%FCr-die-Einf%FChrung-eines-MDMs.pdf), [Headwind MDM (Open Source, Android)](https://h-mdm.com/), [Überblick Open-Source-MDM](https://aimultiple.com/open-source-mdm-software/), Leistungsbeschreibungen kommerzieller Geräteverwaltungen siehe [Bestehende Systeme](03-bestehende-systeme.md)
 
-## Aus VibeVHS übernommene Ideen
+## Aus VhsPerfekt übernommene Ideen
 
 Bitemporale Stammdaten mit Änderung/Korrektur und Grund · Automatisierung mit Protokoll und „Heute automatisch erledigt“ · Aufgabenkörbe mit Eskalation und Vertretung · gesperrte Aktionen erklären, Folgeschritte anbieten, Zurück zur gefilterten Liste · Übersetzungslink in Mails, QR-Code „Translate this letter“ auf Briefen · Dokumentarchiv mit SHA-256 · Adapter mit Mocks für alle Schnittstellen · Abnahme-/Schulungsmodus mit geführten Touren · Spezifikation im Repo als führende Quelle mit stabilen FA-/NFA-Nummern · Normalisierung ohne Kopien, Statistik zur Laufzeit.

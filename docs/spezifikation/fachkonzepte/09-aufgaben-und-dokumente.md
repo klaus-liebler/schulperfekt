@@ -5,7 +5,7 @@ Stand: 22.11.2026 · Entwurf 1
 ## Kurzfassung
 
 Aufgaben entstehen aus Regeln, landen im Korb einer Gruppe, schließen sich selbst, wenn ihr Anlass entfällt, und eskalieren nach Frist
-(Modell aus VibeVHS). Jede Automatik ist ein protokollierter Vorgang und erscheint gruppiert unter „Heute automatisch erledigt“, mit
+(Modell aus VhsPerfekt). Jede Automatik ist ein protokollierter Vorgang und erscheint gruppiert unter „Heute automatisch erledigt“, mit
 Rückgängig, wo das geht. Der Zeitplaner führt Nachtläufe mit eigenem Laufprotokoll aus. Dokumente (Briefe, Bescheide, Bescheinigungen)
 werden aus Vorlagen mit historisch korrekten Daten erzeugt, mit Prüfsumme archiviert und nie verändert; jeder Brief an Familien trägt
 den QR-Code „Translate this letter in your language“.
@@ -42,7 +42,7 @@ den QR-Code „Translate this letter in your language“.
 
 ## Aufgaben
 
-Lebenszyklus (wie VibeVHS):
+Lebenszyklus (wie VhsPerfekt):
 
 1. **Offen im Korb:** Die Regel erzeugt die Aufgabe einmal je Anlass (Schlüssel, z. B. `Nachfrage:2027-09-14:Person-…`).
 2. **In Bearbeitung:** Person übernimmt oder bekommt sie zugewiesen.
@@ -93,7 +93,7 @@ Trockenlauf mit Bericht und brauchen eine Freigabe (Querschnitt „Trockenlauf a
 
 ## Dokumente
 
-Stichtagsregeln (wie VibeVHS Baustein 3):
+Stichtagsregeln (wie VhsPerfekt Baustein 3):
 
 | Dokumentart (Phase 1) | Inhalt zum Stichtag | Versandanschrift |
 | --- | --- | --- |
