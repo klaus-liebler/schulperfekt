@@ -68,6 +68,9 @@ Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrie
 ## Schnellstart
 
 Voraussetzungen: .NET SDK 11 und Docker (unter Windows Docker Desktop).
+Nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/webkern`, MIT: Befehlssuche und Tastenkürzel –
+Alt+1 … Alt+0 für die ersten zehn Menüpunkte, Strg+K oder / für die Alles-Suche, ? für alle Kürzel; Registrierung in
+`src/SchulPerfekt.Web/SchulPerfektBefehle.cs`).
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d db     # PostgreSQL 17 auf Port 5440

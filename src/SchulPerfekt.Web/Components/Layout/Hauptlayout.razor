@@ -4,8 +4,10 @@
 @using SchulPerfekt.Web.Sicherheit
 @inject Arbeitsbereich Arbeit
 @inject IConfiguration Konfiguration
+@inject Webkern.Oberflaeche.Befehle.Befehlsregister Befehle
 
 <RadzenComponents />
+<WebkernKuerzel />
 <Spielzeitleiste />
 <AuthorizeView>
     <Authorized>
@@ -32,7 +34,7 @@
                             }
                             else
                             {
-                                <NavLink href="@p.Ziel" Match="@(p.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">@p.Titel</NavLink>
+                                <NavLink href="@p.Ziel" Match="@(p.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" title="@Befehle.Tooltip(p.Ziel)" aria-keyshortcuts="@Befehle.Aria(p.Ziel)">@p.Titel</NavLink>
                             }
                         }
                     }
@@ -41,7 +43,7 @@
             </aside>
             <div class="sc-haupt">
                 <header class="sc-oben">
-                    <AllesSuchfeld Funktionen="@funktionen" />
+                    <AllesSuchfeld />
                     @if (schnell)
                     {
                         <Schnellauswahl />
@@ -71,10 +73,7 @@
 </AuthorizeView>
 
 @code {
-    private sealed record Punkt(string Gruppe, string Titel, string Ziel, string? Gesperrt);
-
-    private List<Punkt> punkte = [];
-    private IReadOnlyList<(string Titel, string Ziel)> funktionen = [];
+    private List<Menuepunkt> punkte = [];
     private bool uebung, schnell;
     private string schulname = "";
     private string landesprofil = "nrw";
@@ -101,94 +100,6 @@
         landesprofil = profil;
         bool Hat(params Rolle[] r) => r.Any(rollen.Contains);
         schnell = Hat(Rolle.Sekretariat, Rolle.Schulleitung); // Schnellauswahl für Anrufe und Anliegen (FK-16)
-        string? Nur(string wer, params Rolle[] r) => Hat(r) ? null : $"Nur für {wer}.";
-        var verwaltung = Nur("Sekretariat und Schulleitung", Rolle.Schulleitung, Rolle.Sekretariat);
-        var lehrkraft = Nur("Lehrkräfte", Rolle.Lehrkraft, Rolle.Schulleitung);
-        punkte =
-        [
-            new("Heute", "Was als Nächstes?", "", null),
-            new("Heute", "Aufgaben", "aufgaben", null),
-            new("Heute", "Tagesplan", "tagesplan", null),
-            new("Heute", "Vertretung", "vertretung", Nur("Vertretungsplanung und Schulleitung", Rolle.Vertretungsplanung, Rolle.Schulleitung)),
-            new("Heute", "Klassenbuch", "klassenbuch", lehrkraft),
-            new("Heute", "Bildschirme", "bildschirme", lehrkraft),
-            new("Heute", "Krankmeldungen", "krankmeldungen", Nur("Sekretariat, Klassenleitungen und Schulleitung", Rolle.Sekretariat, Rolle.Schulleitung, Rolle.Klassenleitung)),
-            new("Unterricht", "Noten und Kompetenzen", "leistung", lehrkraft),
-            new("Unterricht", "Zeugnisse", "zeugnisse", lehrkraft),
-            new("Unterricht", "Portfolio und Wettbewerbe", "portfolio", lehrkraft),
-            new("Unterricht", "Schulsport", "sport", lehrkraft),
-            new("Unterricht", "Unterrichts-Apps", "unterrichts-apps", lehrkraft is null || Hat(Rolle.Paedagogik, Rolle.Systemverwaltung) ? null : lehrkraft),
-            new("Unterricht", "Kurswahl (Oberstufe)", "kurswahl", Nur("Oberstufe: Schülerinnen und Schüler, Stufenleitung, Beratung, Koordination", Rolle.Schueler, Rolle.Klassenleitung, Rolle.Beratung, Rolle.Koordination, Rolle.Schulleitung)),
-            new("Unterricht", "Wahlen (AG, Projekt)", "wahlen", Nur("Schülerinnen und Schüler, Klassen- und Stufenleitungen", Rolle.Schueler, Rolle.Klassenleitung, Rolle.Beratung, Rolle.Koordination, Rolle.Schulleitung)),
-            new("Heute", "Ganztag", "ganztag", Nur("Ganztag, Sekretariat und Schulleitung", Rolle.Paedagogik, Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Schule", "Arbeitsschutz und Ausbildung", "arbeitsschutz", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat, Rolle.Haustechnik)),
-            new("Schule", "Förderverein", "foerderverein", Nur("den Vorstand des Fördervereins (eigener Bereich, auch nicht für die Schulleitung)", Rolle.Foerderverein)),
-            new("Schule", "Finanzen", "finanzen", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Schule", "Personal", "personal", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Haus", "Räume und Buchung", "raeume", null),
-            new("Haus", "Mängel und Prüffristen", "maengel", null),
-            new("Haus", "Schlüssel", "schluessel", Nur("Haustechnik, Sekretariat und Schulleitung", Rolle.Haustechnik, Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Heute", "Schulbegleitung", "schulbegleitung", Nur("Schulbegleitungen, Sekretariat und Schulleitung", Rolle.Schulbegleitung, Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Haus", "Empfang und Campus", "campus", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Sekretariat, Rolle.Schulleitung, Rolle.Haustechnik)),
-            new("Haus", "Mensa", "mensa", Nur("Sekretariat, Ganztag und Schulleitung", Rolle.Sekretariat, Rolle.Paedagogik, Rolle.Schulleitung)),
-            new("Haus", "Fundbüro", "fundbuero", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Sekretariat, Rolle.Schulleitung, Rolle.Haustechnik)),
-            new("Haus", "Ausleihe", "ausleihe", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Sicherheit", "Beratung und Kinderschutz", "beratung", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Beratungsteam, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Sicherheit", "Beschwerden", "beschwerden", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Unterricht", "Feedback", "feedback", Nur("Lehrkräfte", Rolle.Lehrkraft, Rolle.Schulleitung)),
-            new("Sicherheit", "Wohlbefinden", "wohlbefinden", Nur("Klassenleitungen, Beratungsteam und Schulleitung", Rolle.Klassenleitung, Rolle.Beratungsteam, Rolle.Schulleitung)),
-            new("Sicherheit", "Notfall und Lagebild", "notfall", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat, Rolle.Krisenteam)),
-            new("Sicherheit", "Verbandbuch", "verbandbuch", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Kommunikation", "Nachrichten", "nachrichten", lehrkraft is null || verwaltung is null ? null : "Nur für Beschäftigte."),
-            new("Kommunikation", "Monitore und Schwarzes Brett", "monitore", Nur("Sekretariat, Schulleitung und Systemverwaltung", Rolle.Sekretariat, Rolle.Schulleitung, Rolle.Systemverwaltung)),
-            new("Kommunikation", "Telefon", "telefon", Nur("Sekretariat und Schulleitung", Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Kommunikation", "Öffentlichkeitsarbeit", "oeffentlichkeit", Nur("Sekretariat, Schulleitung und Koordination", Rolle.Sekretariat, Rolle.Schulleitung, Rolle.Koordination)),
-            new("Kommunikation", "Beurlaubungen", "beurlaubungen", Nur("Klassenleitungen und Schulleitung", Rolle.Klassenleitung, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Schule", "Personen", "personen", verwaltung is null || Hat(Rolle.Klassenleitung) ? null : verwaltung),
-            new("Schule", "Neuaufnahme", "personen/neu", verwaltung),
-            new("Schule", "Import (SchILD)", "personen/import", verwaltung),
-            new("Schule", "Schuljahr und Kalender", "schuljahr", Nur("Schulleitung und Stundenplanung", Rolle.Schulleitung, Rolle.Stundenplanung)),
-            new("Schule", "Stundenplan", "stundenplan", lehrkraft is null || verwaltung is null ? null : "Nur für Beschäftigte."),
-            new("Schule", "Planung und Wünsche", "planung", lehrkraft),
-            new("Schule", "Stundenplaner", "stundenplaner", Nur("Stundenplanung und Schulleitung", Rolle.Stundenplanung, Rolle.Schulleitung)),
-            new("Schule", "Dokumente", "dokumente", verwaltung is null || Hat(Rolle.Klassenleitung) ? null : verwaltung),
-            new("Jahresplanung", "Termine", "termine", null),
-            new("Jahresplanung", "Konferenzen und Sitzungen", "sitzungen", Nur("Beschäftigte", Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Beschaeftigt, Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Jahresplanung", "Ausflüge und Veranstaltungen", "veranstaltungen", lehrkraft),
-            new("Jahresplanung", "Elternsprechtag", "sprechtag", lehrkraft),
-            new("Jahresplanung", "Gremien und Wahlen", "gremien", Nur("Klassenleitungen, Sekretariat und Schulleitung", Rolle.Klassenleitung, Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Jahresplanung", "Schulprogramm und Fortbildung", "schulprogramm", lehrkraft is null || Hat(Rolle.Koordination, Rolle.Paedagogik) ? null : lehrkraft),
-            new("Jahresplanung", "Statistik", "statistik", Nur("Schulleitung und Sekretariat", Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Jahresplanung", "SmartStatistics", "smartstatistik", Nur("Rollen mit schulweitem Leserecht (Schulleitung, Sekretariat, Koordination)", Rolle.Schulleitung, Rolle.Sekretariat, Rolle.Koordination, Rolle.Lehrkraft)),
-            new("Unterricht", "Dateien", "dateien", null),
-            new("Unterricht", "Videoräume", "video", null),
-            new("Außen", "Schulträger", "traeger", Nur("den Schulträger", Rolle.Schultraeger)),
-            new("Außen", "Schulaufsicht", "aufsicht", Nur("Schulleitung und Schulaufsicht", Rolle.Schulleitung, Rolle.Schulaufsicht)),
-            new("Jahresplanung", "Schulanmeldung", "aufnahme", Nur("Schulleitung und Sekretariat", Rolle.Schulleitung, Rolle.Sekretariat, Rolle.Koordination)),
-            new("Jahresplanung", "Schuljahreswechsel", "schuljahreswechsel", Nur("Schulleitung und Sekretariat", Rolle.Schulleitung, Rolle.Sekretariat)),
-            new("Betrieb", "Signatur", "signatur", null),
-            new("Betrieb", "Geräte", "geraete", Nur("Systemverwaltung und Sekretariat", Rolle.Systemverwaltung, Rolle.Sekretariat, Rolle.Schulleitung)),
-            new("Betrieb", "Einstellungen", "einstellungen", Nur("Schulleitung und Systemverwaltung", Rolle.Schulleitung, Rolle.Systemverwaltung)),
-            new("Betrieb", "Betriebsstand", "betrieb", Nur("Systemverwaltung und Schulleitung", Rolle.Systemverwaltung, Rolle.Schulleitung)),
-            new("Betrieb", "Protokoll", "protokoll", Nur("Datenschutzbeauftragte und Systemverwaltung", Rolle.Datenschutzbeauftragte, Rolle.Systemverwaltung)),
-            new("Betrieb", "Hilfe und Touren", "hilfe", null),
-        ];
-        if (Konfiguration.GetValue("Anmeldung:Testanmeldung", false))
-        {
-            punkte.Add(new("Entwicklung", "Postfach (Mock)", "entwicklung/postfach", null));
-        }
-
-        // Alles-Suche findet nur Seiten, die die Person öffnen darf
-        funktionen = punkte.Where(p => p.Gesperrt is null).Select(p => (p.Titel, p.Ziel == "" ? "/" : p.Ziel)).ToList();
-        // Unterseiten der Unterrichts-Apps (FK-15): ohne eigenen Navigationspunkt, aber auffindbar
-        if (Hat(Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Schulleitung))
-        {
-            funktionen = [.. funktionen, ("Quiz und Abstimmung (Podium)", "quiz"), ("Werkzeuge: GeoGebra, H5P, Zeichenfläche", "werkzeuge")];
-        }
-
-        if (lehrkraft is null || Hat(Rolle.Systemverwaltung))
-        {
-            funktionen = [.. funktionen, ("App-Katalog (Lern-Apps)", "lernapps")];
-        }
+        punkte = [.. Hauptmenue.Punkte(r => Hat(r), Konfiguration.GetValue("Anmeldung:Testanmeldung", false))];
     }
 }

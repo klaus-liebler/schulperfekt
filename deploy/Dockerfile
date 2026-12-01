@@ -1,6 +1,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /quelle
 COPY . .
+# Gemeinsame Bausteine kommen als Git-Submodul (extern/webkern); ohne „git submodule update --init“ fehlt das Projekt
+RUN test -f extern/webkern/src/Webkern.Oberflaeche/Webkern.Oberflaeche.csproj || (echo "Submodul extern/webkern fehlt: vor dem Bauen git submodule update --init ausführen" >&2 && exit 1)
 RUN dotnet publish src/SchulPerfekt.Web/SchulPerfekt.Web.csproj -c Release -o /ausgabe
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0

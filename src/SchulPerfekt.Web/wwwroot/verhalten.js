@@ -39,17 +39,8 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', starten); else starten();
 })();
 
-// Alles-Suche (FA-3231): Strg+K bzw. „/“ springt in das Suchfeld der Kopfzeile, außer beim Schreiben in einem anderen Feld.
-document.addEventListener('keydown', e => {
-  const feld = document.getElementById('alles-suche');
-  if (!feld) return;
-  const schreibt = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
-  if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !schreibt)) {
-    e.preventDefault();
-    feld.focus();
-    feld.select();
-  }
-});
+// Alles-Suche (FA-3231): Strg+K bzw. „/“ springt in das Suchfeld der Kopfzeile – das erledigt jetzt webkern.js
+// (SchulPerfektBefehle.Suchfeld), zusammen mit Alt+1 … Alt+0 und der Kürzelübersicht mit „?“.
 
 // Schnellauswahl (FK-16): F8 öffnet sie überall in der Verwaltung (Sekretariat und Schulleitung).
 document.addEventListener('keydown', e => {

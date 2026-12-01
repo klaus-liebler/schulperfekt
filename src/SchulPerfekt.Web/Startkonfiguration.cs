@@ -84,6 +84,7 @@ public static class Startkonfiguration
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<Arbeitsbereich>();
         builder.Services.AddScoped<Application.Bedienhilfen.Allessuche>();
+        Webkern.Oberflaeche.BefehleErweiterungen.AddBefehle(builder.Services, SchulPerfektBefehle.Registrieren);   // Befehlssuche, Tastaturbefehle (webkern)
         builder.Services.AddScoped<Application.Bedienhilfen.Schnellmeldung>();
         builder.Services.AddScoped<Application.Notfall.HilferufDienst>();
         builder.Services.AddSingleton<Proxyvertrauen>();

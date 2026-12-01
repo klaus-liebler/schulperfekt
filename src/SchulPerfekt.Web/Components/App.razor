@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="@Assets["design/logo-marke.svg"]" />
     <RadzenTheme Theme="standard" />
     <link rel="stylesheet" href="@Assets["design/schulperfekt.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/Webkern.Oberflaeche/webkern.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["schulung.css"]" />
     <link rel="stylesheet" href="@Assets["bedienung.css"]" />
@@ -18,6 +19,7 @@
 <body>
     <Routes @rendermode="SeitenModus" />
     <script src="_content/Radzen.Blazor/Radzen.Blazor.js?v=@(typeof(Radzen.Colors).Assembly.GetName().Version)"></script>
+    <script src="@Assets["_content/Webkern.Oberflaeche/webkern.js"]"></script>
     <script src="@Assets["verhalten.js"]"></script>
     <script src="@Assets["signatur.js"]"></script>
     <script src="@Assets["tour.js"]"></script>
