@@ -22,3 +22,4 @@ deploy/ausgabe/
 
 # Werte des eigenen Servers (Deploy-Kit)
 deploy/server/konfiguration.lokal.env
+deploy/server/konfiguration.lauf.env
