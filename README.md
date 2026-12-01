@@ -69,7 +69,7 @@ Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrie
 
 Voraussetzungen: .NET SDK 11 und Docker (unter Windows Docker Desktop).
 Nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/webkern`, MIT: Befehlssuche und Tastenkürzel –
-Alt+1 … Alt+0 für die ersten zehn Menüpunkte, Strg+K oder / für die Alles-Suche, ? für alle Kürzel; Registrierung in
+jede Ansicht mit fester Nummer: Alt halten, Nummer tippen, Alt loslassen, Strg+K oder / für die Alles-Suche, ? für alle Kürzel; Registrierung in
 `src/SchulPerfekt.Web/SchulPerfektBefehle.cs`).
 
 ```bash

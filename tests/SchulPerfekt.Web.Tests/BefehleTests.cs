@@ -36,12 +36,22 @@ public sealed class BefehleTests
     }
 
     [Fact]
-    public void Alt_Ziffern_sind_die_ersten_zehn_Menuepunkte_in_Menue_Reihenfolge()
+    public void Jede_Ansicht_hat_eine_feste_Nummer()
     {
-        Register.Befehle.Where(b => b.Kuerzel is not null).Select(b => $"{b.Kuerzel} {b.Titel}").ShouldBe([
-            "Alt+1 Was als Nächstes?", "Alt+2 Aufgaben", "Alt+3 Tagesplan", "Alt+4 Vertretung", "Alt+5 Klassenbuch", "Alt+6 Bildschirme",
-            "Alt+7 Krankmeldungen", "Alt+8 Ganztag", "Alt+9 Schulbegleitung", "Alt+0 Noten und Kompetenzen"]);
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Register.Befehle.Where(b => b.Ziel is not null).ShouldAllBe(b => b.Nummer != null);
+        Hauptmenue.Punkte(_ => true, testanmeldung: true).ShouldAllBe(p => p.Nummer != null);
+    }
+
+    [Fact]
+    public void Nummern_1_bis_10_wie_bisher_die_ersten_zehn_Menuepunkte_in_Menue_Reihenfolge()
+    {
+        Enumerable.Range(1, 10).Select(n => Register.MitNummer(n)!.Titel).ShouldBe([
+            "Was als Nächstes?", "Aufgaben", "Tagesplan", "Vertretung", "Klassenbuch", "Bildschirme", "Krankmeldungen", "Ganztag",
+            "Schulbegleitung", "Noten und Kompetenzen"]);
         Register.Tooltip("ganztag").ShouldBe("Ganztag öffnen (Alt+8)");
+        Register.Tooltip("termine").ShouldBe("Termine öffnen (Alt+90: Alt halten, 9 und 0 tippen)");
+        Register.MitNummer(123)!.Ziel.ShouldBe("verwaltung/zugaenge");
         Register.Suchfeld!.Kuerzel.Select(k => k.ToString()).ShouldBe(["Strg+K", "/"]);
     }
 

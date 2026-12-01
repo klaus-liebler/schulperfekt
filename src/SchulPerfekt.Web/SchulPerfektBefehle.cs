@@ -14,8 +14,8 @@ namespace SchulPerfekt.Web;
 
 /// <summary>
 /// Befehle für die Alles-Suche (Gruppe „Befehle“) und die Tastaturbefehle (webkern): alle Menüpunkte mit derselben Freigabe wie im Menü
-/// (eigene Rollen, <see cref="Hauptmenue"/>), dazu Unterseiten ohne eigenen Menüpunkt. Alt+1 … Alt+9, Alt+0 = die ersten zehn Menüpunkte
-/// in Menü-Reihenfolge; Strg+K oder „/“ springen wie bisher in die Alles-Suche (FA-3231).
+/// (eigene Rollen, <see cref="Hauptmenue"/>), dazu Unterseiten ohne eigenen Menüpunkt. Jede Ansicht hat eine feste Nummer für
+/// Alt+Nummer (Schema in <see cref="Hauptmenue"/>, FA-3237); Strg+K oder „/“ springen wie bisher in die Alles-Suche (FA-3231).
 /// </summary>
 public static class SchulPerfektBefehle
 {
@@ -63,30 +63,27 @@ public static class SchulPerfektBefehle
         };
         Func<BefehlsKontext, ValueTask<bool>> Hat(params Rolle[] r) => async k => r.Any((await rollen(k)).Contains);
 
-        var platz = 0;
         foreach (var p in Hauptmenue.InMenueReihenfolge(Hauptmenue.Punkte(_ => true, testanmeldung: true)))
         {
-            platz++;
-            b.Ansicht(p.Titel, p.Ziel, Stichwoerter.GetValueOrDefault(p.Ziel), p.Gruppe, pruefung: WieMenue(p.Ziel),
-                kuerzel: platz <= 10 ? Tastenkuerzel.AltZiffer(platz).ToString() : null);
+            b.Ansicht(p.Titel, p.Ziel, Stichwoerter.GetValueOrDefault(p.Ziel), p.Gruppe, pruefung: WieMenue(p.Ziel), nummer: p.Nummer);
         }
 
         // Unterseiten ohne eigenen Menüpunkt (früher Zusatz-Funktionen der Alles-Suche)
         b.Bereich("Unterricht", g => g
-            .Ansicht("Quiz und Abstimmung (Podium)", "quiz", "quiz umfrage abstimmung podium", pruefung: Hat(Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Schulleitung))
-            .Ansicht("Werkzeuge: GeoGebra, H5P, Zeichenfläche", "werkzeuge", "geogebra h5p zeichnen tafel", pruefung: Hat(Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Schulleitung))
-            .Ansicht("App-Katalog (Lern-Apps)", "lernapps", "apps lernapps katalog", pruefung: Hat(Rolle.Lehrkraft, Rolle.Schulleitung, Rolle.Systemverwaltung)));
+            .Ansicht("Quiz und Abstimmung (Podium)", "quiz", "quiz umfrage abstimmung podium", nummer: 31, pruefung: Hat(Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Schulleitung))
+            .Ansicht("Werkzeuge: GeoGebra, H5P, Zeichenfläche", "werkzeuge", "geogebra h5p zeichnen tafel", nummer: 32, pruefung: Hat(Rolle.Lehrkraft, Rolle.Paedagogik, Rolle.Schulleitung))
+            .Ansicht("App-Katalog (Lern-Apps)", "lernapps", "apps lernapps katalog", nummer: 33, pruefung: Hat(Rolle.Lehrkraft, Rolle.Schulleitung, Rolle.Systemverwaltung)));
         b.Bereich("Heute", g => g
-            .Ansicht("Entschuldigungen im Klassenbuch", "klassenbuch/entschuldigungen", "entschuldigung fehlzeit", pruefung: WieMenue("krankmeldungen"))
-            .Ansicht("Kontaktänderungen", "kontaktaenderungen", "adresse telefon änderung eltern", pruefung: WieMenue("krankmeldungen")));
-        b.Bereich("Haus", g => g.Ansicht("Prüffristen", "pruefungen", "prüfung frist wartung", pruefung: WieMenue("maengel")));
+            .Ansicht("Entschuldigungen im Klassenbuch", "klassenbuch/entschuldigungen", "entschuldigung fehlzeit", nummer: 11, pruefung: WieMenue("krankmeldungen"))
+            .Ansicht("Kontaktänderungen", "kontaktaenderungen", "adresse telefon änderung eltern", nummer: 12, pruefung: WieMenue("krankmeldungen")));
+        b.Bereich("Haus", g => g.Ansicht("Prüffristen", "pruefungen", "prüfung frist wartung", nummer: 68, pruefung: WieMenue("maengel")));
         b.Bereich("Schule", g => g
-            .Formular("Dokument erstellen", "dokumente/neu", "dokument neu brief bescheinigung", pruefung: WieMenue("dokumente"))
-            .Ansicht("Kalender", "kalender", "schuljahr ferien termine", pruefung: WieMenue("stundenplan")));
+            .Formular("Dokument erstellen", "dokumente/neu", "dokument neu brief bescheinigung", nummer: 53, pruefung: WieMenue("dokumente"))
+            .Ansicht("Kalender", "kalender", "schuljahr ferien termine", nummer: 54, pruefung: WieMenue("stundenplan")));
         b.Bereich("Persönlich", g => g
-            .Ansicht("Meine Rechte", "rechte", "rollen berechtigung zugriff")
-            .Ansicht("Anmeldung und Sicherheit", "konto/sicherheit", "passwort zweiter faktor passkey")
-            .Ansicht("Zugänge verwalten", "verwaltung/zugaenge", "zugangslink sperren zweiter faktor", pruefung: Hat(Rolle.Systemverwaltung)));
+            .Ansicht("Meine Rechte", "rechte", "rollen berechtigung zugriff", nummer: 121)
+            .Ansicht("Anmeldung und Sicherheit", "konto/sicherheit", "passwort zweiter faktor passkey", nummer: 122)
+            .Ansicht("Zugänge verwalten", "verwaltung/zugaenge", "zugangslink sperren zweiter faktor", nummer: 123, pruefung: Hat(Rolle.Systemverwaltung)));
         b.Aktion("Tastenkürzel anzeigen", "webkern:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Hilfe");
 
         b.Ausnehmen("/anmelden", "Anmeldeseite")
