@@ -19,3 +19,6 @@ android/geraete-app/local.properties
 docs/spezifikation/prototyp/bilder/
 deploy/ausgabe/
 /.instanzen/
+
+# Werte des eigenen Servers (Deploy-Kit)
+deploy/server/konfiguration.lokal.env
