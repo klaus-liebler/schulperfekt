@@ -27,6 +27,8 @@
   <ItemGroup>
     <!-- Beispielfolien für den Foyer-Monitor der Demoschule (erfunden) -->
     <EmbeddedResource Include="Startdaten\Folien\*.png" LogicalName="Demofolie.%(Filename)%(Extension)" />
+    <!-- Sprachpakete der Oberfläche (webkern, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
+    <EmbeddedResource Include="Sprachen\*.po" LogicalName="Sprachen.%(Filename).po" />
   </ItemGroup>
   <ItemGroup>
     <!-- Gemeinsame Bausteine (Git-Submodul extern/webkern): Befehlssuche und Tastaturbefehle -->

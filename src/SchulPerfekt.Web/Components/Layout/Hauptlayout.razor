@@ -13,33 +13,33 @@
     <Authorized>
         @if (uebung)
         {
-            <div class="sc-banner sc-banner-uebung" role="status">ÜBUNG – Übungsschule mit erfundenen Daten. Nichts verlässt das System; Mails landen in der Übungs-Postbox.</div>
+            <div class="sc-banner sc-banner-uebung" role="status">@T["ÜBUNG – Übungsschule mit erfundenen Daten. Nichts verlässt das System; Mails landen in der Übungs-Postbox."]</div>
         }
         <Hilferufleiste />
         <div class="sc-app @(uebung ? "sc-uebung" : "")">
-            <aside class="sc-seite-leiste" aria-label="Hauptnavigation">
+            <aside class="sc-seite-leiste" aria-label="@T["Hauptnavigation"]">
                 <a class="sc-marke" href="">
                     <img src="design/logo-marke.svg" alt="" width="36" height="36" />
-                    <span><b>Schul<em>Perfekt</em></b><small>@schulname</small></span>
+                    <span><b>Schul<em>Perfekt</em></b><small><bdi>@schulname</bdi></small></span>
                 </a>
                 <nav class="sc-nav">
                     @foreach (var gruppe in punkte.GroupBy(p => p.Gruppe))
                     {
-                        <div class="sc-gruppe">@gruppe.Key</div>
+                        <div class="sc-gruppe">@T[gruppe.Key]</div>
                         @foreach (var p in gruppe)
                         {
                             @if (p.Gesperrt is { } grund)
                             {
-                                <span class="sc-nav-aus sc-warum" tabindex="0" data-warum="@grund" aria-disabled="true">@p.Titel</span>
+                                <span class="sc-nav-aus sc-warum" tabindex="0" data-warum="@grund" aria-disabled="true">@T[p.Titel]</span>
                             }
                             else
                             {
-                                <NavLink href="@p.Ziel" Match="@(p.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" title="@Befehle.Tooltip(p.Ziel)" aria-keyshortcuts="@Befehle.Aria(p.Ziel)">@p.Titel</NavLink>
+                                <NavLink href="@p.Ziel" Match="@(p.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" title="@Befehle.Tooltip(p.Ziel)" aria-keyshortcuts="@Befehle.Aria(p.Ziel)">@T[p.Titel]</NavLink>
                             }
                         }
                     }
                 </nav>
-                <div class="sc-fuss">Entwicklungsstand · Mock-Anbindungen<br />Landesprofil @landesprofil.ToUpperInvariant()<br /><a href="hilfe">Hilfe</a> · <a href="app/">App</a></div>
+                <div class="sc-fuss">@T["Entwicklungsstand · Mock-Anbindungen"]<br />@T["Landesprofil {0}", landesprofil.ToUpperInvariant()]<br /><a href="hilfe">@T["Hilfe"]</a> · <a href="app/">@T["App"]</a></div>
             </aside>
             <div class="sc-haupt">
                 <header class="sc-oben">
@@ -49,18 +49,19 @@
                         <Schnellauswahl />
                     }
                     <div class="sc-wer">
-                        <span>Angemeldet als <b>@context.User.Identity?.Name</b></span>
-                        <a href="rechte">Meine Rechte</a>
-                        <a href="konto/sicherheit" title="Passwort, zweiter Faktor, Passkeys, verknüpfte Konten">Anmeldung und Sicherheit</a>
+                        <Sprachwahl Klasse="sc-sprachwahl" />
+                        <span>@T["Angemeldet als"] <b><bdi>@context.User.Identity?.Name</bdi></b></span>
+                        <a href="rechte">@T["Meine Rechte"]</a>
+                        <a href="konto/sicherheit" title="@T["Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"]">@T["Anmeldung und Sicherheit"]</a>
                         @if (uebung)
                         {
-                            <form method="post" action="uebung/verlassen" class="sc-zeile"><button class="sc-knopf leicht" type="submit">Übung verlassen</button></form>
+                            <form method="post" action="uebung/verlassen" class="sc-zeile"><button class="sc-knopf leicht" type="submit">@T["Übung verlassen"]</button></form>
                         }
                         else
                         {
-                            <form method="post" action="uebung/betreten" class="sc-zeile"><button class="sc-knopf leicht" type="submit" title="Übungsumgebung mit Beispielschule (FK-11)">Üben</button></form>
+                            <form method="post" action="uebung/betreten" class="sc-zeile"><button class="sc-knopf leicht" type="submit" title="@T["Übungsumgebung mit Beispielschule (FK-11)"]">@T["Üben"]</button></form>
                         }
-                        <form method="post" action="abmelden" class="sc-zeile"><button class="sc-knopf leicht" type="submit">Abmelden</button></form>
+                        <form method="post" action="abmelden" class="sc-zeile"><button class="sc-knopf leicht" type="submit">@T["Abmelden"]</button></form>
                     </div>
                 </header>
                 <main class="sc-inhalt" id="inhalt">@Body</main>

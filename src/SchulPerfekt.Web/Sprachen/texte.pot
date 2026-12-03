@@ -1,0 +1,810 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptlayout.razor:16
+msgid "ÜBUNG – Übungsschule mit erfundenen Daten. Nichts verlässt das System; Mails landen in der Übungs-Postbox."
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:20
+msgid "Hauptnavigation"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:42
+msgid "Entwicklungsstand · Mock-Anbindungen"
+msgstr ""
+
+#. {0} = landesprofil.ToUpperInvariant()
+#: Components/Layout/Hauptlayout.razor:42
+#, csharp-format
+msgid "Landesprofil {0}"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:42
+msgid "Hilfe"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:42
+msgid "App"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:53
+msgid "Angemeldet als"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:54
+#: SchulPerfektBefehle.cs:85
+msgid "Meine Rechte"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:55
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:55
+#: SchulPerfektBefehle.cs:86
+msgid "Anmeldung und Sicherheit"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:58
+msgid "Übung verlassen"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:62
+msgid "Übungsumgebung mit Beispielschule (FK-11)"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:62
+msgid "Üben"
+msgstr ""
+
+#: Components/Layout/Hauptlayout.razor:64
+msgid "Abmelden"
+msgstr ""
+
+#. {0} = T[wer]
+#: Components/Layout/Hauptmenue.cs:29
+#, csharp-format
+msgid "Nur für {0}."
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:69
+msgid "Sekretariat und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:63
+msgid "Lehrkräfte"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:48
+#: Components/Layout/Hauptmenue.cs:56
+#: SchulPerfektBefehle.cs:77
+msgid "Heute"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Was als Nächstes?"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:35
+msgid "Aufgaben"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:36
+msgid "Tagesplan"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:37
+msgid "Vertretung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:37
+msgid "Vertretungsplanung und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:38
+msgid "Klassenbuch"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:39
+msgid "Bildschirme"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:40
+msgid "Krankmeldungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:40
+msgid "Sekretariat, Klassenleitungen und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:63
+#: Components/Layout/Hauptmenue.cs:88
+#: Components/Layout/Hauptmenue.cs:89
+#: SchulPerfektBefehle.cs:73
+msgid "Unterricht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:41
+msgid "Noten und Kompetenzen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:42
+msgid "Zeugnisse"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:43
+msgid "Portfolio und Wettbewerbe"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:44
+msgid "Schulsport"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:45
+msgid "Unterrichts-Apps"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:46
+msgid "Kurswahl (Oberstufe)"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:46
+msgid "Oberstufe: Schülerinnen und Schüler, Stufenleitung, Beratung, Koordination"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:47
+msgid "Wahlen (AG, Projekt)"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:47
+msgid "Schülerinnen und Schüler, Klassen- und Stufenleitungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:48
+msgid "Ganztag"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:48
+msgid "Ganztag, Sekretariat und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:72
+#: Components/Layout/Hauptmenue.cs:73
+#: Components/Layout/Hauptmenue.cs:74
+#: Components/Layout/Hauptmenue.cs:75
+#: Components/Layout/Hauptmenue.cs:76
+#: Components/Layout/Hauptmenue.cs:77
+#: Components/Layout/Hauptmenue.cs:78
+#: Components/Layout/Hauptmenue.cs:79
+#: SchulPerfektBefehle.cs:81
+msgid "Schule"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:49
+msgid "Arbeitsschutz und Ausbildung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#: Components/Layout/Hauptmenue.cs:81
+msgid "Beschäftigte"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:50
+msgid "Förderverein"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:50
+msgid "den Vorstand des Fördervereins (eigener Bereich, auch nicht für die Schulleitung)"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:51
+msgid "Finanzen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:52
+msgid "Personal"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:53
+#: Components/Layout/Hauptmenue.cs:54
+#: Components/Layout/Hauptmenue.cs:55
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:58
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: SchulPerfektBefehle.cs:80
+msgid "Haus"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:53
+msgid "Räume und Buchung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:54
+msgid "Mängel und Prüffristen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:55
+msgid "Schlüssel"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:55
+msgid "Haustechnik, Sekretariat und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:56
+msgid "Schulbegleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:56
+msgid "Schulbegleitungen, Sekretariat und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:57
+msgid "Empfang und Campus"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:58
+msgid "Mensa"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:58
+msgid "Sekretariat, Ganztag und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:59
+msgid "Fundbüro"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:60
+msgid "Ausleihe"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:64
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+msgid "Sicherheit"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:61
+msgid "Beratung und Kinderschutz"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:62
+msgid "Beschwerden"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:63
+msgid "Feedback"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:64
+msgid "Wohlbefinden"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:64
+msgid "Klassenleitungen, Beratungsteam und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:65
+msgid "Notfall und Lagebild"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:66
+msgid "Verbandbuch"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:68
+#: Components/Layout/Hauptmenue.cs:69
+#: Components/Layout/Hauptmenue.cs:70
+#: Components/Layout/Hauptmenue.cs:71
+msgid "Kommunikation"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:67
+msgid "Nachrichten"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:76
+msgid "Nur für Beschäftigte."
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:68
+msgid "Monitore und Schwarzes Brett"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:68
+msgid "Sekretariat, Schulleitung und Systemverwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:69
+msgid "Telefon"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:70
+msgid "Öffentlichkeitsarbeit"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:70
+msgid "Sekretariat, Schulleitung und Koordination"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:71
+msgid "Beurlaubungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:71
+msgid "Klassenleitungen und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:72
+msgid "Personen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:73
+msgid "Neuaufnahme"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:74
+msgid "Import (SchILD)"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:75
+msgid "Schuljahr und Kalender"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:75
+msgid "Schulleitung und Stundenplanung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:76
+msgid "Stundenplan"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:77
+msgid "Planung und Wünsche"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:78
+msgid "Stundenplaner"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:78
+msgid "Stundenplanung und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:79
+msgid "Dokumente"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:80
+#: Components/Layout/Hauptmenue.cs:81
+#: Components/Layout/Hauptmenue.cs:82
+#: Components/Layout/Hauptmenue.cs:83
+#: Components/Layout/Hauptmenue.cs:84
+#: Components/Layout/Hauptmenue.cs:85
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:87
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+msgid "Jahresplanung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:80
+msgid "Termine"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:81
+msgid "Konferenzen und Sitzungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:82
+msgid "Ausflüge und Veranstaltungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:83
+msgid "Elternsprechtag"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:84
+msgid "Gremien und Wahlen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:84
+msgid "Klassenleitungen, Sekretariat und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:85
+msgid "Schulprogramm und Fortbildung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:86
+msgid "Statistik"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+msgid "Schulleitung und Sekretariat"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:87
+msgid "SmartStatistics"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:87
+msgid "Rollen mit schulweitem Leserecht (Schulleitung, Sekretariat, Koordination)"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:88
+msgid "Dateien"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:89
+msgid "Videoräume"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:90
+#: Components/Layout/Hauptmenue.cs:91
+msgid "Außen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:90
+msgid "Schulträger"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:90
+msgid "den Schulträger"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:91
+msgid "Schulaufsicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:91
+msgid "Schulleitung und Schulaufsicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:92
+msgid "Schulanmeldung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:93
+msgid "Schuljahreswechsel"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:94
+#: Components/Layout/Hauptmenue.cs:95
+#: Components/Layout/Hauptmenue.cs:96
+#: Components/Layout/Hauptmenue.cs:97
+#: Components/Layout/Hauptmenue.cs:98
+#: Components/Layout/Hauptmenue.cs:99
+msgid "Betrieb"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:94
+msgid "Signatur"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:95
+msgid "Geräte"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:95
+msgid "Systemverwaltung und Sekretariat"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:96
+msgid "Einstellungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:96
+msgid "Schulleitung und Systemverwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:97
+msgid "Betriebsstand"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:97
+msgid "Systemverwaltung und Schulleitung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:98
+msgid "Protokoll"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:98
+msgid "Datenschutzbeauftragte und Systemverwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:99
+msgid "Hilfe und Touren"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:103
+msgid "Entwicklung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:103
+msgid "Postfach (Mock)"
+msgstr ""
+
+#: Components/Zugang/AnmeldeKopf.razor:4
+msgid "Anmelden"
+msgstr ""
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+msgid "Erstes Mal hier?"
+msgstr ""
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+msgid "Zugangscode aus dem Brief einlösen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:27
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:28
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:29
+msgctxt "Stichwörter"
+msgid "heute stunden plan tag"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:30
+msgctxt "Stichwörter"
+msgid "vertretungsplan ausfall krank"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:31
+msgctxt "Stichwörter"
+msgid "anwesenheit fehlzeiten eintrag"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:32
+msgctxt "Stichwörter"
+msgid "krank krankmeldung entschuldigung abwesend"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:33
+msgctxt "Stichwörter"
+msgid "noten kompetenzen bewertung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:34
+msgctxt "Stichwörter"
+msgid "zeugnis halbjahr"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:35
+msgctxt "Stichwörter"
+msgid "raum buchen buchung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:36
+msgctxt "Stichwörter"
+msgid "mangel defekt reparatur prüffrist"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:37
+msgctxt "Stichwörter"
+msgid "schlüssel schließanlage"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:38
+msgctxt "Stichwörter"
+msgid "schüler schülerinnen eltern lehrkräfte akte"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:39
+msgctxt "Stichwörter"
+msgid "neuaufnahme anmelden aufnahme neu"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:40
+msgctxt "Stichwörter"
+msgid "kalender termin"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:41
+msgctxt "Stichwörter"
+msgid "nachricht mitteilung eltern"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:42
+msgctxt "Stichwörter"
+msgid "stunden plan"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:43
+msgctxt "Stichwörter"
+msgid "konfiguration schule"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:44
+msgctxt "Stichwörter"
+msgid "anleitung touren tastenkürzel"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:56
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (Sekretariat, Schulleitung)"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:74
+msgid "Quiz und Abstimmung (Podium)"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:74
+msgctxt "Stichwörter"
+msgid "quiz umfrage abstimmung podium"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:75
+msgid "Werkzeuge: GeoGebra, H5P, Zeichenfläche"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:75
+msgctxt "Stichwörter"
+msgid "geogebra h5p zeichnen tafel"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:76
+msgid "App-Katalog (Lern-Apps)"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:76
+msgctxt "Stichwörter"
+msgid "apps lernapps katalog"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:78
+msgid "Entschuldigungen im Klassenbuch"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:78
+msgctxt "Stichwörter"
+msgid "entschuldigung fehlzeit"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:79
+msgid "Kontaktänderungen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:79
+msgctxt "Stichwörter"
+msgid "adresse telefon änderung eltern"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:80
+msgid "Prüffristen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:80
+msgctxt "Stichwörter"
+msgid "prüfung frist wartung"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:82
+msgid "Dokument erstellen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:82
+msgctxt "Stichwörter"
+msgid "dokument neu brief bescheinigung"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:83
+msgid "Kalender"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:83
+msgctxt "Stichwörter"
+msgid "schuljahr ferien termine"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:84
+msgid "Persönlich"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:85
+msgctxt "Stichwörter"
+msgid "rollen berechtigung zugriff"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:86
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:87
+msgid "Zugänge verwalten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:87
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr ""
+
+#: SchulPerfektBefehle.cs:88
+msgid "Tastenkürzel anzeigen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:88
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr ""

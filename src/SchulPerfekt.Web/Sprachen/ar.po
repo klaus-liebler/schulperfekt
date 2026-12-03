@@ -1,0 +1,974 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptlayout.razor:16
+#, maschinell
+msgid "ÜBUNG – Übungsschule mit erfundenen Daten. Nichts verlässt das System; Mails landen in der Übungs-Postbox."
+msgstr "تدريب – مدرسة تدريبية ببيانات مختلقة. لا يخرج شيء من النظام؛ تصل الرسائل إلى صندوق بريد التدريب."
+
+#: Components/Layout/Hauptlayout.razor:20
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "التنقل الرئيسي"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "Entwicklungsstand · Mock-Anbindungen"
+msgstr "إصدار قيد التطوير · اتصالات محاكاة"
+
+#. {0} = landesprofil.ToUpperInvariant()
+#: Components/Layout/Hauptlayout.razor:42
+#, csharp-format, maschinell
+msgid "Landesprofil {0}"
+msgstr "ملف الولاية {0}"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "Hilfe"
+msgstr "المساعدة"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "App"
+msgstr "التطبيق"
+
+#: Components/Layout/Hauptlayout.razor:53
+#, maschinell
+msgid "Angemeldet als"
+msgstr "مسجّل الدخول باسم"
+
+#: Components/Layout/Hauptlayout.razor:54
+#: SchulPerfektBefehle.cs:85
+#, maschinell
+msgid "Meine Rechte"
+msgstr "صلاحياتي"
+
+#: Components/Layout/Hauptlayout.razor:55
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr "كلمة المرور، العامل الثاني، مفاتيح المرور، الحسابات المرتبطة"
+
+#: Components/Layout/Hauptlayout.razor:55
+#: SchulPerfektBefehle.cs:86
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "تسجيل الدخول والأمان"
+
+#: Components/Layout/Hauptlayout.razor:58
+#, maschinell
+msgid "Übung verlassen"
+msgstr "مغادرة التدريب"
+
+#: Components/Layout/Hauptlayout.razor:62
+#, maschinell
+msgid "Übungsumgebung mit Beispielschule (FK-11)"
+msgstr "بيئة تدريب بمدرسة نموذجية (FK-11)"
+
+#: Components/Layout/Hauptlayout.razor:62
+#, maschinell
+msgid "Üben"
+msgstr "تدرّب"
+
+#: Components/Layout/Hauptlayout.razor:64
+#, maschinell
+msgid "Abmelden"
+msgstr "تسجيل الخروج"
+
+#. {0} = T[wer]
+#: Components/Layout/Hauptmenue.cs:29
+#, csharp-format, maschinell
+msgid "Nur für {0}."
+msgstr "فقط لـ {0}."
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:69
+#, maschinell
+msgid "Sekretariat und Schulleitung"
+msgstr "السكرتارية وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:63
+#, maschinell
+msgid "Lehrkräfte"
+msgstr "المعلمين"
+
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:48
+#: Components/Layout/Hauptmenue.cs:56
+#: SchulPerfektBefehle.cs:77
+#, maschinell
+msgid "Heute"
+msgstr "اليوم"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Was als Nächstes?"
+msgstr "ما التالي؟"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Aufgaben"
+msgstr "المهام"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Tagesplan"
+msgstr "خطة اليوم"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Vertretung"
+msgstr "البدلاء"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Vertretungsplanung und Schulleitung"
+msgstr "تخطيط البدلاء وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Klassenbuch"
+msgstr "سجل الصف"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Bildschirme"
+msgstr "الشاشات"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Krankmeldungen"
+msgstr "إشعارات المرض"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Sekretariat, Klassenleitungen und Schulleitung"
+msgstr "السكرتارية ومربّو الصفوف وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:63
+#: Components/Layout/Hauptmenue.cs:88
+#: Components/Layout/Hauptmenue.cs:89
+#: SchulPerfektBefehle.cs:73
+#, maschinell
+msgid "Unterricht"
+msgstr "التدريس"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Noten und Kompetenzen"
+msgstr "الدرجات والكفايات"
+
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Zeugnisse"
+msgstr "الشهادات المدرسية"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Portfolio und Wettbewerbe"
+msgstr "الملف والمسابقات"
+
+#: Components/Layout/Hauptmenue.cs:44
+#, maschinell
+msgid "Schulsport"
+msgstr "الرياضة المدرسية"
+
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Unterrichts-Apps"
+msgstr "تطبيقات التدريس"
+
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Kurswahl (Oberstufe)"
+msgstr "اختيار المواد (المرحلة العليا)"
+
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Oberstufe: Schülerinnen und Schüler, Stufenleitung, Beratung, Koordination"
+msgstr "المرحلة العليا: الطلاب، رؤساء المراحل، الإرشاد، التنسيق"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Wahlen (AG, Projekt)"
+msgstr "الاختيارات (الأنشطة، المشاريع)"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Schülerinnen und Schüler, Klassen- und Stufenleitungen"
+msgstr "الطلاب ومربّو الصفوف ورؤساء المراحل"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Ganztag"
+msgstr "اليوم الدراسي الكامل"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Ganztag, Sekretariat und Schulleitung"
+msgstr "فريق اليوم الكامل والسكرتارية وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:72
+#: Components/Layout/Hauptmenue.cs:73
+#: Components/Layout/Hauptmenue.cs:74
+#: Components/Layout/Hauptmenue.cs:75
+#: Components/Layout/Hauptmenue.cs:76
+#: Components/Layout/Hauptmenue.cs:77
+#: Components/Layout/Hauptmenue.cs:78
+#: Components/Layout/Hauptmenue.cs:79
+#: SchulPerfektBefehle.cs:81
+#, maschinell
+msgid "Schule"
+msgstr "المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:49
+#, maschinell
+msgid "Arbeitsschutz und Ausbildung"
+msgstr "السلامة المهنية والتدريب"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#: Components/Layout/Hauptmenue.cs:81
+#, maschinell
+msgid "Beschäftigte"
+msgstr "الموظفين"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "Förderverein"
+msgstr "جمعية الدعم"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "den Vorstand des Fördervereins (eigener Bereich, auch nicht für die Schulleitung)"
+msgstr "مجلس جمعية الدعم (قسم مستقل، وليس لإدارة المدرسة أيضًا)"
+
+#: Components/Layout/Hauptmenue.cs:51
+#, maschinell
+msgid "Finanzen"
+msgstr "المالية"
+
+#: Components/Layout/Hauptmenue.cs:52
+#, maschinell
+msgid "Personal"
+msgstr "شؤون الموظفين"
+
+#: Components/Layout/Hauptmenue.cs:53
+#: Components/Layout/Hauptmenue.cs:54
+#: Components/Layout/Hauptmenue.cs:55
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:58
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgid "Haus"
+msgstr "المبنى"
+
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Räume und Buchung"
+msgstr "القاعات والحجز"
+
+#: Components/Layout/Hauptmenue.cs:54
+#, maschinell
+msgid "Mängel und Prüffristen"
+msgstr "الأعطال ومواعيد الفحص"
+
+#: Components/Layout/Hauptmenue.cs:55
+#, maschinell
+msgid "Schlüssel"
+msgstr "المفاتيح"
+
+#: Components/Layout/Hauptmenue.cs:55
+#, maschinell
+msgid "Haustechnik, Sekretariat und Schulleitung"
+msgstr "الصيانة والسكرتارية وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:56
+#, maschinell
+msgid "Schulbegleitung"
+msgstr "المرافقة المدرسية"
+
+#: Components/Layout/Hauptmenue.cs:56
+#, maschinell
+msgid "Schulbegleitungen, Sekretariat und Schulleitung"
+msgstr "المرافقون المدرسيون والسكرتارية وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:57
+#, maschinell
+msgid "Empfang und Campus"
+msgstr "الاستقبال والحرم المدرسي"
+
+#: Components/Layout/Hauptmenue.cs:58
+#, maschinell
+msgid "Mensa"
+msgstr "المقصف"
+
+#: Components/Layout/Hauptmenue.cs:58
+#, maschinell
+msgid "Sekretariat, Ganztag und Schulleitung"
+msgstr "السكرتارية وفريق اليوم الكامل وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:59
+#, maschinell
+msgid "Fundbüro"
+msgstr "المفقودات"
+
+#: Components/Layout/Hauptmenue.cs:60
+#, maschinell
+msgid "Ausleihe"
+msgstr "الإعارة"
+
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:64
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#, maschinell
+msgid "Sicherheit"
+msgstr "السلامة"
+
+#: Components/Layout/Hauptmenue.cs:61
+#, maschinell
+msgid "Beratung und Kinderschutz"
+msgstr "الإرشاد وحماية الطفل"
+
+#: Components/Layout/Hauptmenue.cs:62
+#, maschinell
+msgid "Beschwerden"
+msgstr "الشكاوى"
+
+#: Components/Layout/Hauptmenue.cs:63
+#, maschinell
+msgid "Feedback"
+msgstr "التغذية الراجعة"
+
+#: Components/Layout/Hauptmenue.cs:64
+#, maschinell
+msgid "Wohlbefinden"
+msgstr "الرفاه"
+
+#: Components/Layout/Hauptmenue.cs:64
+#, maschinell
+msgid "Klassenleitungen, Beratungsteam und Schulleitung"
+msgstr "مربّو الصفوف وفريق الإرشاد وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:65
+#, maschinell
+msgid "Notfall und Lagebild"
+msgstr "الطوارئ وصورة الوضع"
+
+#: Components/Layout/Hauptmenue.cs:66
+#, maschinell
+msgid "Verbandbuch"
+msgstr "سجل الإسعافات الأولية"
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:68
+#: Components/Layout/Hauptmenue.cs:69
+#: Components/Layout/Hauptmenue.cs:70
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Kommunikation"
+msgstr "التواصل"
+
+#: Components/Layout/Hauptmenue.cs:67
+#, maschinell
+msgid "Nachrichten"
+msgstr "الرسائل"
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:76
+#, maschinell
+msgid "Nur für Beschäftigte."
+msgstr "للموظفين فقط."
+
+#: Components/Layout/Hauptmenue.cs:68
+#, maschinell
+msgid "Monitore und Schwarzes Brett"
+msgstr "الشاشات ولوحة الإعلانات"
+
+#: Components/Layout/Hauptmenue.cs:68
+#, maschinell
+msgid "Sekretariat, Schulleitung und Systemverwaltung"
+msgstr "السكرتارية وإدارة المدرسة وإدارة النظام"
+
+#: Components/Layout/Hauptmenue.cs:69
+#, maschinell
+msgid "Telefon"
+msgstr "الهاتف"
+
+#: Components/Layout/Hauptmenue.cs:70
+#, maschinell
+msgid "Öffentlichkeitsarbeit"
+msgstr "العلاقات العامة"
+
+#: Components/Layout/Hauptmenue.cs:70
+#, maschinell
+msgid "Sekretariat, Schulleitung und Koordination"
+msgstr "السكرتارية وإدارة المدرسة والتنسيق"
+
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Beurlaubungen"
+msgstr "الإجازات"
+
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Klassenleitungen und Schulleitung"
+msgstr "مربّو الصفوف وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:72
+#, maschinell
+msgid "Personen"
+msgstr "الأشخاص"
+
+#: Components/Layout/Hauptmenue.cs:73
+#, maschinell
+msgid "Neuaufnahme"
+msgstr "قبول جديد"
+
+#: Components/Layout/Hauptmenue.cs:74
+#, maschinell
+msgid "Import (SchILD)"
+msgstr "الاستيراد (SchILD)"
+
+#: Components/Layout/Hauptmenue.cs:75
+#, maschinell
+msgid "Schuljahr und Kalender"
+msgstr "العام الدراسي والتقويم"
+
+#: Components/Layout/Hauptmenue.cs:75
+#, maschinell
+msgid "Schulleitung und Stundenplanung"
+msgstr "إدارة المدرسة وتخطيط الجدول"
+
+#: Components/Layout/Hauptmenue.cs:76
+#, maschinell
+msgid "Stundenplan"
+msgstr "الجدول الدراسي"
+
+#: Components/Layout/Hauptmenue.cs:77
+#, maschinell
+msgid "Planung und Wünsche"
+msgstr "التخطيط والرغبات"
+
+#: Components/Layout/Hauptmenue.cs:78
+#, maschinell
+msgid "Stundenplaner"
+msgstr "مخطط الجدول"
+
+#: Components/Layout/Hauptmenue.cs:78
+#, maschinell
+msgid "Stundenplanung und Schulleitung"
+msgstr "تخطيط الجدول وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:79
+#, maschinell
+msgid "Dokumente"
+msgstr "المستندات"
+
+#: Components/Layout/Hauptmenue.cs:80
+#: Components/Layout/Hauptmenue.cs:81
+#: Components/Layout/Hauptmenue.cs:82
+#: Components/Layout/Hauptmenue.cs:83
+#: Components/Layout/Hauptmenue.cs:84
+#: Components/Layout/Hauptmenue.cs:85
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:87
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Jahresplanung"
+msgstr "التخطيط السنوي"
+
+#: Components/Layout/Hauptmenue.cs:80
+#, maschinell
+msgid "Termine"
+msgstr "المواعيد"
+
+#: Components/Layout/Hauptmenue.cs:81
+#, maschinell
+msgid "Konferenzen und Sitzungen"
+msgstr "المؤتمرات والاجتماعات"
+
+#: Components/Layout/Hauptmenue.cs:82
+#, maschinell
+msgid "Ausflüge und Veranstaltungen"
+msgstr "الرحلات والفعاليات"
+
+#: Components/Layout/Hauptmenue.cs:83
+#, maschinell
+msgid "Elternsprechtag"
+msgstr "يوم لقاء أولياء الأمور"
+
+#: Components/Layout/Hauptmenue.cs:84
+#, maschinell
+msgid "Gremien und Wahlen"
+msgstr "الهيئات والانتخابات"
+
+#: Components/Layout/Hauptmenue.cs:84
+#, maschinell
+msgid "Klassenleitungen, Sekretariat und Schulleitung"
+msgstr "مربّو الصفوف والسكرتارية وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:85
+#, maschinell
+msgid "Schulprogramm und Fortbildung"
+msgstr "البرنامج المدرسي والتدريب"
+
+#: Components/Layout/Hauptmenue.cs:86
+#, maschinell
+msgid "Statistik"
+msgstr "الإحصاءات"
+
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Schulleitung und Sekretariat"
+msgstr "إدارة المدرسة والسكرتارية"
+
+#: Components/Layout/Hauptmenue.cs:87
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:87
+#, maschinell
+msgid "Rollen mit schulweitem Leserecht (Schulleitung, Sekretariat, Koordination)"
+msgstr "الأدوار ذات صلاحية القراءة على مستوى المدرسة (الإدارة، السكرتارية، التنسيق)"
+
+#: Components/Layout/Hauptmenue.cs:88
+#, maschinell
+msgid "Dateien"
+msgstr "الملفات"
+
+#: Components/Layout/Hauptmenue.cs:89
+#, maschinell
+msgid "Videoräume"
+msgstr "غرف الفيديو"
+
+#: Components/Layout/Hauptmenue.cs:90
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Außen"
+msgstr "الخارج"
+
+#: Components/Layout/Hauptmenue.cs:90
+#, maschinell
+msgid "Schulträger"
+msgstr "الجهة المشغّلة للمدرسة"
+
+#: Components/Layout/Hauptmenue.cs:90
+#, maschinell
+msgid "den Schulträger"
+msgstr "الجهة المشغّلة للمدرسة"
+
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Schulaufsicht"
+msgstr "الإشراف التربوي"
+
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Schulleitung und Schulaufsicht"
+msgstr "إدارة المدرسة والإشراف التربوي"
+
+#: Components/Layout/Hauptmenue.cs:92
+#, maschinell
+msgid "Schulanmeldung"
+msgstr "التسجيل المدرسي"
+
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Schuljahreswechsel"
+msgstr "الانتقال إلى العام الدراسي الجديد"
+
+#: Components/Layout/Hauptmenue.cs:94
+#: Components/Layout/Hauptmenue.cs:95
+#: Components/Layout/Hauptmenue.cs:96
+#: Components/Layout/Hauptmenue.cs:97
+#: Components/Layout/Hauptmenue.cs:98
+#: Components/Layout/Hauptmenue.cs:99
+#, maschinell
+msgid "Betrieb"
+msgstr "التشغيل"
+
+#: Components/Layout/Hauptmenue.cs:94
+#, maschinell
+msgid "Signatur"
+msgstr "التوقيع"
+
+#: Components/Layout/Hauptmenue.cs:95
+#, maschinell
+msgid "Geräte"
+msgstr "الأجهزة"
+
+#: Components/Layout/Hauptmenue.cs:95
+#, maschinell
+msgid "Systemverwaltung und Sekretariat"
+msgstr "إدارة النظام والسكرتارية"
+
+#: Components/Layout/Hauptmenue.cs:96
+#, maschinell
+msgid "Einstellungen"
+msgstr "الإعدادات"
+
+#: Components/Layout/Hauptmenue.cs:96
+#, maschinell
+msgid "Schulleitung und Systemverwaltung"
+msgstr "إدارة المدرسة وإدارة النظام"
+
+#: Components/Layout/Hauptmenue.cs:97
+#, maschinell
+msgid "Betriebsstand"
+msgstr "حالة التشغيل"
+
+#: Components/Layout/Hauptmenue.cs:97
+#, maschinell
+msgid "Systemverwaltung und Schulleitung"
+msgstr "إدارة النظام وإدارة المدرسة"
+
+#: Components/Layout/Hauptmenue.cs:98
+#, maschinell
+msgid "Protokoll"
+msgstr "السجل"
+
+#: Components/Layout/Hauptmenue.cs:98
+#, maschinell
+msgid "Datenschutzbeauftragte und Systemverwaltung"
+msgstr "مسؤولو حماية البيانات وإدارة النظام"
+
+#: Components/Layout/Hauptmenue.cs:99
+#, maschinell
+msgid "Hilfe und Touren"
+msgstr "المساعدة والجولات"
+
+#: Components/Layout/Hauptmenue.cs:103
+#, maschinell
+msgid "Entwicklung"
+msgstr "التطوير"
+
+#: Components/Layout/Hauptmenue.cs:103
+#, maschinell
+msgid "Postfach (Mock)"
+msgstr "صندوق البريد (محاكاة)"
+
+#: Components/Zugang/AnmeldeKopf.razor:4
+#, maschinell
+msgid "Anmelden"
+msgstr "تسجيل الدخول"
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+#, maschinell
+msgid "Erstes Mal hier?"
+msgstr "أول مرة هنا؟"
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+#, maschinell
+msgid "Zugangscode aus dem Brief einlösen"
+msgstr "استخدم رمز الدخول من الرسالة"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute"
+msgstr "البداية الصفحة الرئيسية نظرة عامة اليوم"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr "مهام إنجاز مفتوح"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "heute stunden plan tag"
+msgstr "اليوم الحصص خطة يوم"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "vertretungsplan ausfall krank"
+msgstr "خطة البدلاء إلغاء مريض"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anwesenheit fehlzeiten eintrag"
+msgstr "الحضور الغياب إدخال"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "krank krankmeldung entschuldigung abwesend"
+msgstr "مريض إشعار مرض عذر غائب"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "noten kompetenzen bewertung"
+msgstr "درجات كفايات تقييم"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zeugnis halbjahr"
+msgstr "شهادة نصف السنة"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum buchen buchung"
+msgstr "قاعة حجز"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mangel defekt reparatur prüffrist"
+msgstr "عطل معطوب إصلاح موعد فحص"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schlüssel schließanlage"
+msgstr "مفتاح نظام الأقفال"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schüler schülerinnen eltern lehrkräfte akte"
+msgstr "طلاب طالبات أولياء الأمور معلمون ملف"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neuaufnahme anmelden aufnahme neu"
+msgstr "قبول جديد تسجيل قبول جديد"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kalender termin"
+msgstr "تقويم موعد"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "nachricht mitteilung eltern"
+msgstr "رسالة إشعار أولياء الأمور"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "stunden plan"
+msgstr "الحصص الجدول"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "konfiguration schule"
+msgstr "إعدادات المدرسة"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anleitung touren tastenkürzel"
+msgstr "دليل جولات اختصارات"
+
+#: SchulPerfektBefehle.cs:56
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (Sekretariat, Schulleitung)"
+msgstr "اختيار سريع للمكالمات والطلبات عند مكتب الاستقبال (السكرتارية، إدارة المدرسة)"
+
+#: SchulPerfektBefehle.cs:74
+#, maschinell
+msgid "Quiz und Abstimmung (Podium)"
+msgstr "اختبار وتصويت (Podium)"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:74
+#, maschinell
+msgctxt "Stichwörter"
+msgid "quiz umfrage abstimmung podium"
+msgstr "اختبار استطلاع تصويت منصة"
+
+#: SchulPerfektBefehle.cs:75
+#, maschinell
+msgid "Werkzeuge: GeoGebra, H5P, Zeichenfläche"
+msgstr "الأدوات: GeoGebra وH5P ولوحة الرسم"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:75
+#, maschinell
+msgctxt "Stichwörter"
+msgid "geogebra h5p zeichnen tafel"
+msgstr "geogebra h5p رسم سبورة"
+
+#: SchulPerfektBefehle.cs:76
+#, maschinell
+msgid "App-Katalog (Lern-Apps)"
+msgstr "دليل التطبيقات (تطبيقات التعلم)"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:76
+#, maschinell
+msgctxt "Stichwörter"
+msgid "apps lernapps katalog"
+msgstr "تطبيقات تطبيقات تعلم دليل"
+
+#: SchulPerfektBefehle.cs:78
+#, maschinell
+msgid "Entschuldigungen im Klassenbuch"
+msgstr "الأعذار في سجل الصف"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:78
+#, maschinell
+msgctxt "Stichwörter"
+msgid "entschuldigung fehlzeit"
+msgstr "عذر غياب"
+
+#: SchulPerfektBefehle.cs:79
+#, maschinell
+msgid "Kontaktänderungen"
+msgstr "تغييرات بيانات الاتصال"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:79
+#, maschinell
+msgctxt "Stichwörter"
+msgid "adresse telefon änderung eltern"
+msgstr "عنوان هاتف تغيير أولياء الأمور"
+
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgid "Prüffristen"
+msgstr "مواعيد الفحص"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung frist wartung"
+msgstr "فحص موعد صيانة"
+
+#: SchulPerfektBefehle.cs:82
+#, maschinell
+msgid "Dokument erstellen"
+msgstr "إنشاء مستند"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:82
+#, maschinell
+msgctxt "Stichwörter"
+msgid "dokument neu brief bescheinigung"
+msgstr "مستند جديد رسالة شهادة"
+
+#: SchulPerfektBefehle.cs:83
+#, maschinell
+msgid "Kalender"
+msgstr "التقويم"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:83
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schuljahr ferien termine"
+msgstr "العام الدراسي العطل المواعيد"
+
+#: SchulPerfektBefehle.cs:84
+#, maschinell
+msgid "Persönlich"
+msgstr "شخصي"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:85
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rollen berechtigung zugriff"
+msgstr "أدوار صلاحية وصول"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:86
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "كلمة المرور العامل الثاني مفتاح المرور"
+
+#: SchulPerfektBefehle.cs:87
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "إدارة حسابات الدخول"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:87
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "رابط الدخول قفل العامل الثاني"
+
+#: SchulPerfektBefehle.cs:88
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "عرض اختصارات لوحة المفاتيح"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:88
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "مساعدة لوحة المفاتيح اختصارات"

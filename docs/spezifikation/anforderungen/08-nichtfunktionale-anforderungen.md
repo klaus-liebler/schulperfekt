@@ -17,7 +17,7 @@
 | NFA-13 | Erweiterbarkeit | Landesprofile, Adapter und Module ohne Änderung des Kerns ergänzbar |
 | NFA-14 | Nachvollziehbarkeit | Protokolle unveränderlich (Anhängen mit Prüfsumme), Aufbewahrung konfigurierbar |
 | NFA-15 | Qualität | automatisierte Tests für Rechte und Grenzfälle, Browserprüfung der Oberfläche, Architekturtests für Datenregeln |
-| NFA-16 | Sprache | Oberfläche und Fachcode auf Deutsch (Konvention aus VhsPerfekt), Übersetzungen der Portale über Ressourcen |
+| NFA-16 | Sprache | Fachcode auf Deutsch (Konvention aus VhsPerfekt). Oberfläche Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch (Sprachpakete nach webkern WK-701 ff., Wahl je Konto, Cookie oder Browser). Umgestellt sind Kopf, Menü, Befehlssuche und Anmeldung; Seiteninhalte und die App folgen schrittweise. Formate, Dokumente und Protokoll bleiben deutsch. |
 | NFA-17 | Datenbank | PostgreSQL für Mehrschulbetrieb; Schema mit Migrationen ab dem ersten Produktivbetrieb |
 | NFA-18 | Massenvorgänge | Trockenlauf des Schuljahreswechsels für eine Schule mit 2.000 Schüler/innen unter 5 Minuten (Entscheidung 22.11.2026, Fachkonzept FK-03) |
 | NFA-19 | Signatur | Signaturen nach anerkannten Formaten (PDF: PAdES-B-B/-B-T, Mail: S/MIME, Nachrichten: JWS/CMS), Algorithmen nach BSI TR-02102 (z. B. ECDSA P-256 mit SHA-256) ⚑ prüfen; private Nutzerschlüssel nicht exportierbar im Browser; Schlüssel der Zertifizierungsstelle getrennt vom Anwendungsserver gesichert |

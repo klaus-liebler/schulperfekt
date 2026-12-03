@@ -9,6 +9,7 @@ using SchulPerfekt.Web.Components.Layout;
 using SchulPerfekt.Web.Sicherheit;
 
 using Webkern.Oberflaeche.Befehle;
+using Webkern.Sprache;
 
 namespace SchulPerfekt.Web;
 
@@ -23,24 +24,24 @@ public static class SchulPerfektBefehle
 
     private static readonly Dictionary<string, string> Stichwoerter = new(StringComparer.Ordinal)
     {
-        [""] = "start startseite übersicht heute",
-        ["aufgaben"] = "todo erledigen offen",
-        ["tagesplan"] = "heute stunden plan tag",
-        ["vertretung"] = "vertretungsplan ausfall krank",
-        ["klassenbuch"] = "anwesenheit fehlzeiten eintrag",
-        ["krankmeldungen"] = "krank krankmeldung entschuldigung abwesend",
-        ["leistung"] = "noten kompetenzen bewertung",
-        ["zeugnisse"] = "zeugnis halbjahr",
-        ["raeume"] = "raum buchen buchung",
-        ["maengel"] = "mangel defekt reparatur prüffrist",
-        ["schluessel"] = "schlüssel schließanlage",
-        ["personen"] = "schüler schülerinnen eltern lehrkräfte akte",
-        ["personen/neu"] = "neuaufnahme anmelden aufnahme neu",
-        ["termine"] = "kalender termin",
-        ["nachrichten"] = "nachricht mitteilung eltern",
-        ["stundenplan"] = "stunden plan",
-        ["einstellungen"] = "konfiguration schule",
-        ["hilfe"] = "anleitung touren tastenkürzel",
+        [""] = Texte.N("Stichwörter", "start startseite übersicht heute"),
+        ["aufgaben"] = Texte.N("Stichwörter", "todo erledigen offen"),
+        ["tagesplan"] = Texte.N("Stichwörter", "heute stunden plan tag"),
+        ["vertretung"] = Texte.N("Stichwörter", "vertretungsplan ausfall krank"),
+        ["klassenbuch"] = Texte.N("Stichwörter", "anwesenheit fehlzeiten eintrag"),
+        ["krankmeldungen"] = Texte.N("Stichwörter", "krank krankmeldung entschuldigung abwesend"),
+        ["leistung"] = Texte.N("Stichwörter", "noten kompetenzen bewertung"),
+        ["zeugnisse"] = Texte.N("Stichwörter", "zeugnis halbjahr"),
+        ["raeume"] = Texte.N("Stichwörter", "raum buchen buchung"),
+        ["maengel"] = Texte.N("Stichwörter", "mangel defekt reparatur prüffrist"),
+        ["schluessel"] = Texte.N("Stichwörter", "schlüssel schließanlage"),
+        ["personen"] = Texte.N("Stichwörter", "schüler schülerinnen eltern lehrkräfte akte"),
+        ["personen/neu"] = Texte.N("Stichwörter", "neuaufnahme anmelden aufnahme neu"),
+        ["termine"] = Texte.N("Stichwörter", "kalender termin"),
+        ["nachrichten"] = Texte.N("Stichwörter", "nachricht mitteilung eltern"),
+        ["stundenplan"] = Texte.N("Stichwörter", "stunden plan"),
+        ["einstellungen"] = Texte.N("Stichwörter", "konfiguration schule"),
+        ["hilfe"] = Texte.N("Stichwörter", "anleitung touren tastenkürzel"),
     };
 
     /// <summary>Registrierung im Betrieb: Rollen der angemeldeten Person aus dem Rechteprüfer (einmal je Filterlauf).</summary>

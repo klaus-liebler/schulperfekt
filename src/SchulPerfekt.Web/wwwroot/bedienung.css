@@ -10,8 +10,8 @@
 .sc-auswahl { position: relative; }
 .sc-auswahl-eingabe { width: 100%; }
 .sc-auswahl-gewaehlt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid var(--sc-linie); border-radius: 6px; background: var(--sc-flaeche-2); }
-.sc-auswahl-liste { position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 2px); background: var(--sc-flaeche); border: 1px solid var(--sc-linie); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 300px; overflow-y: auto; }
-.sc-auswahl-liste button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 7px 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--sc-fg); }
+.sc-auswahl-liste { position: absolute; z-index: 50; inset-inline-start: 0; inset-inline-end: 0; top: calc(100% + 2px); background: var(--sc-flaeche); border: 1px solid var(--sc-linie); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 300px; overflow-y: auto; }
+.sc-auswahl-liste button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 7px 12px; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; color: var(--sc-fg); }
 .sc-auswahl-liste button small { color: var(--sc-leise); }
 .sc-auswahl-liste button:hover, .sc-auswahl-liste button.markiert { background: var(--sc-flaeche-2); }
 .sc-auswahl-leer { padding: 8px 12px; }
@@ -46,16 +46,16 @@
 /* Tastenkürzel überall als <kbd> (Klaus, 24.11.2026) */
 kbd { display: inline-block; font: inherit; font-size: .82em; line-height: 1.3; padding: 0 5px; min-width: 1.4em; text-align: center; border: 1px solid rgba(0,0,0,.25);
       border-bottom-width: 2px; border-radius: 4px; background: rgba(255,255,255,.7); color: inherit; white-space: nowrap; }
-.sc-schnell-knopf kbd { margin-left: 4px; background: rgba(255,255,255,.5); }
-.sc-allessuche .sc-kuerzel { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .65; font-size: 12px; }
+.sc-schnell-knopf kbd { margin-inline-start: 4px; background: rgba(255,255,255,.5); }
+.sc-allessuche .sc-kuerzel { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .65; font-size: 12px; }
 .sc-allessuche input:focus + .sc-kuerzel, .sc-allessuche input:not(:placeholder-shown) + .sc-kuerzel { display: none; }
 .sc-tastenhinweis { font-size: 12px; opacity: .75; padding: 4px 10px; }
-.sc-dialogfuss .sc-tastenhinweis { margin-right: auto; padding: 0; }
+.sc-dialogfuss .sc-tastenhinweis { margin-inline-end: auto; padding: 0; }
 .sc-schnell { max-width: 640px; }
 .sc-schnell-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.sc-schnell-liste button { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--sc-linie); border-radius: 8px; background: var(--sc-flaeche); font: inherit; cursor: pointer; color: var(--sc-fg); }
+.sc-schnell-liste button { display: flex; gap: 14px; align-items: center; width: 100%; text-align: start; padding: 10px 12px; border: 1px solid var(--sc-linie); border-radius: 8px; background: var(--sc-flaeche); font: inherit; cursor: pointer; color: var(--sc-fg); }
 .sc-schnell-liste button:hover, .sc-schnell-liste button:focus { border-color: var(--sc-akzent); background: var(--sc-flaeche-2); }
-.sc-schnell-liste button.notfall { border-left: 5px solid var(--sc-krit); }
+.sc-schnell-liste button.notfall { border-inline-start: 5px solid var(--sc-krit); }
 .sc-schnell-liste small { display: block; color: var(--sc-leise); }
 .sc-schnell-nr { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sc-tinte); color: var(--sc-weiss); font-weight: 700; flex: none; }
 .sc-hilferuf { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; padding: 10px 20px; background: var(--sc-krit); color: var(--sc-weiss); font-size: 15px; }
@@ -77,9 +77,9 @@ kbd { display: inline-block; font: inherit; font-size: .82em; line-height: 1.3; 
 .sc-gespraech .anrufer { background: var(--sc-sonne-hell); align-self: flex-end; }
 
 /* Protokoll eines Beratungsfalls oder Kinderschutzvorgangs (Modul 24, Modul 7) */
-.sc-protokoll { margin: .4rem 0; padding-left: 1.2rem; }
+.sc-protokoll { margin: .4rem 0; padding-inline-start: 1.2rem; }
 .sc-protokoll li { margin-bottom: .35rem; }
-.sc-allessuche input { padding-right: 78px; }
-@media (max-width: 1000px) { .sc-allessuche .sc-kuerzel { display: none; } .sc-allessuche input { padding-right: 12px; } }
+.sc-allessuche input { padding-inline-end: 78px; }
+@media (max-width: 1000px) { .sc-allessuche .sc-kuerzel { display: none; } .sc-allessuche input { padding-inline-end: 12px; } }
 /* Elternbrief-Vorschau (gleicher Rahmen wie in App und Mail) */
 .sc-brief { border: 1px solid var(--sc-linie); border-radius: 10px; padding: 16px; background: #fff; max-width: 760px; }

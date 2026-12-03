@@ -1,0 +1,974 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptlayout.razor:16
+#, maschinell
+msgid "ÜBUNG – Übungsschule mit erfundenen Daten. Nichts verlässt das System; Mails landen in der Übungs-Postbox."
+msgstr "PRÁCTICA – escuela de práctica con datos inventados. Nada sale del sistema; los correos llegan al buzón de práctica."
+
+#: Components/Layout/Hauptlayout.razor:20
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Navegación principal"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "Entwicklungsstand · Mock-Anbindungen"
+msgstr "Versión de desarrollo · conexiones simuladas"
+
+#. {0} = landesprofil.ToUpperInvariant()
+#: Components/Layout/Hauptlayout.razor:42
+#, csharp-format, maschinell
+msgid "Landesprofil {0}"
+msgstr "Perfil de estado federado {0}"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "Hilfe"
+msgstr "Ayuda"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "App"
+msgstr "App"
+
+#: Components/Layout/Hauptlayout.razor:53
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Sesión iniciada como"
+
+#: Components/Layout/Hauptlayout.razor:54
+#: SchulPerfektBefehle.cs:85
+#, maschinell
+msgid "Meine Rechte"
+msgstr "Mis permisos"
+
+#: Components/Layout/Hauptlayout.razor:55
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr "Contraseña, segundo factor, claves de acceso, cuentas vinculadas"
+
+#: Components/Layout/Hauptlayout.razor:55
+#: SchulPerfektBefehle.cs:86
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Inicio de sesión y seguridad"
+
+#: Components/Layout/Hauptlayout.razor:58
+#, maschinell
+msgid "Übung verlassen"
+msgstr "Salir de la práctica"
+
+#: Components/Layout/Hauptlayout.razor:62
+#, maschinell
+msgid "Übungsumgebung mit Beispielschule (FK-11)"
+msgstr "Entorno de práctica con escuela de ejemplo (FK-11)"
+
+#: Components/Layout/Hauptlayout.razor:62
+#, maschinell
+msgid "Üben"
+msgstr "Practicar"
+
+#: Components/Layout/Hauptlayout.razor:64
+#, maschinell
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+#. {0} = T[wer]
+#: Components/Layout/Hauptmenue.cs:29
+#, csharp-format, maschinell
+msgid "Nur für {0}."
+msgstr "Solo para {0}."
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:69
+#, maschinell
+msgid "Sekretariat und Schulleitung"
+msgstr "secretaría y dirección"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:63
+#, maschinell
+msgid "Lehrkräfte"
+msgstr "profesorado"
+
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:48
+#: Components/Layout/Hauptmenue.cs:56
+#: SchulPerfektBefehle.cs:77
+#, maschinell
+msgid "Heute"
+msgstr "Hoy"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Was als Nächstes?"
+msgstr "¿Qué sigue?"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Aufgaben"
+msgstr "Tareas"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Tagesplan"
+msgstr "Plan del día"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Vertretung"
+msgstr "Sustituciones"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Vertretungsplanung und Schulleitung"
+msgstr "planificación de sustituciones y dirección"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Klassenbuch"
+msgstr "Libro de clase"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Bildschirme"
+msgstr "Pantallas"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Krankmeldungen"
+msgstr "Bajas por enfermedad"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Sekretariat, Klassenleitungen und Schulleitung"
+msgstr "secretaría, tutores y dirección"
+
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:63
+#: Components/Layout/Hauptmenue.cs:88
+#: Components/Layout/Hauptmenue.cs:89
+#: SchulPerfektBefehle.cs:73
+#, maschinell
+msgid "Unterricht"
+msgstr "Enseñanza"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Noten und Kompetenzen"
+msgstr "Notas y competencias"
+
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Zeugnisse"
+msgstr "Boletines"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Portfolio und Wettbewerbe"
+msgstr "Portafolio y concursos"
+
+#: Components/Layout/Hauptmenue.cs:44
+#, maschinell
+msgid "Schulsport"
+msgstr "Deporte escolar"
+
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Unterrichts-Apps"
+msgstr "Apps de clase"
+
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Kurswahl (Oberstufe)"
+msgstr "Elección de asignaturas (bachillerato)"
+
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Oberstufe: Schülerinnen und Schüler, Stufenleitung, Beratung, Koordination"
+msgstr "bachillerato: alumnado, jefatura de nivel, orientación, coordinación"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Wahlen (AG, Projekt)"
+msgstr "Elecciones (talleres, proyectos)"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Schülerinnen und Schüler, Klassen- und Stufenleitungen"
+msgstr "alumnado, tutores y jefaturas de nivel"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Ganztag"
+msgstr "Jornada completa"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Ganztag, Sekretariat und Schulleitung"
+msgstr "jornada completa, secretaría y dirección"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:72
+#: Components/Layout/Hauptmenue.cs:73
+#: Components/Layout/Hauptmenue.cs:74
+#: Components/Layout/Hauptmenue.cs:75
+#: Components/Layout/Hauptmenue.cs:76
+#: Components/Layout/Hauptmenue.cs:77
+#: Components/Layout/Hauptmenue.cs:78
+#: Components/Layout/Hauptmenue.cs:79
+#: SchulPerfektBefehle.cs:81
+#, maschinell
+msgid "Schule"
+msgstr "Escuela"
+
+#: Components/Layout/Hauptmenue.cs:49
+#, maschinell
+msgid "Arbeitsschutz und Ausbildung"
+msgstr "Seguridad laboral y formación"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#: Components/Layout/Hauptmenue.cs:81
+#, maschinell
+msgid "Beschäftigte"
+msgstr "personal"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "Förderverein"
+msgstr "Asociación de apoyo"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "den Vorstand des Fördervereins (eigener Bereich, auch nicht für die Schulleitung)"
+msgstr "la junta de la asociación de apoyo (área propia, tampoco para la dirección)"
+
+#: Components/Layout/Hauptmenue.cs:51
+#, maschinell
+msgid "Finanzen"
+msgstr "Finanzas"
+
+#: Components/Layout/Hauptmenue.cs:52
+#, maschinell
+msgid "Personal"
+msgstr "Personal"
+
+#: Components/Layout/Hauptmenue.cs:53
+#: Components/Layout/Hauptmenue.cs:54
+#: Components/Layout/Hauptmenue.cs:55
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:58
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgid "Haus"
+msgstr "Edificio"
+
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Räume und Buchung"
+msgstr "Aulas y reservas"
+
+#: Components/Layout/Hauptmenue.cs:54
+#, maschinell
+msgid "Mängel und Prüffristen"
+msgstr "Defectos y plazos de inspección"
+
+#: Components/Layout/Hauptmenue.cs:55
+#, maschinell
+msgid "Schlüssel"
+msgstr "Llaves"
+
+#: Components/Layout/Hauptmenue.cs:55
+#, maschinell
+msgid "Haustechnik, Sekretariat und Schulleitung"
+msgstr "conserjería, secretaría y dirección"
+
+#: Components/Layout/Hauptmenue.cs:56
+#, maschinell
+msgid "Schulbegleitung"
+msgstr "Acompañamiento escolar"
+
+#: Components/Layout/Hauptmenue.cs:56
+#, maschinell
+msgid "Schulbegleitungen, Sekretariat und Schulleitung"
+msgstr "acompañantes escolares, secretaría y dirección"
+
+#: Components/Layout/Hauptmenue.cs:57
+#, maschinell
+msgid "Empfang und Campus"
+msgstr "Recepción y campus"
+
+#: Components/Layout/Hauptmenue.cs:58
+#, maschinell
+msgid "Mensa"
+msgstr "Comedor"
+
+#: Components/Layout/Hauptmenue.cs:58
+#, maschinell
+msgid "Sekretariat, Ganztag und Schulleitung"
+msgstr "secretaría, jornada completa y dirección"
+
+#: Components/Layout/Hauptmenue.cs:59
+#, maschinell
+msgid "Fundbüro"
+msgstr "Objetos perdidos"
+
+#: Components/Layout/Hauptmenue.cs:60
+#, maschinell
+msgid "Ausleihe"
+msgstr "Préstamo"
+
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:64
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#, maschinell
+msgid "Sicherheit"
+msgstr "Seguridad"
+
+#: Components/Layout/Hauptmenue.cs:61
+#, maschinell
+msgid "Beratung und Kinderschutz"
+msgstr "Orientación y protección infantil"
+
+#: Components/Layout/Hauptmenue.cs:62
+#, maschinell
+msgid "Beschwerden"
+msgstr "Quejas"
+
+#: Components/Layout/Hauptmenue.cs:63
+#, maschinell
+msgid "Feedback"
+msgstr "Comentarios"
+
+#: Components/Layout/Hauptmenue.cs:64
+#, maschinell
+msgid "Wohlbefinden"
+msgstr "Bienestar"
+
+#: Components/Layout/Hauptmenue.cs:64
+#, maschinell
+msgid "Klassenleitungen, Beratungsteam und Schulleitung"
+msgstr "tutores, equipo de orientación y dirección"
+
+#: Components/Layout/Hauptmenue.cs:65
+#, maschinell
+msgid "Notfall und Lagebild"
+msgstr "Emergencia y situación"
+
+#: Components/Layout/Hauptmenue.cs:66
+#, maschinell
+msgid "Verbandbuch"
+msgstr "Registro de primeros auxilios"
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:68
+#: Components/Layout/Hauptmenue.cs:69
+#: Components/Layout/Hauptmenue.cs:70
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Kommunikation"
+msgstr "Comunicación"
+
+#: Components/Layout/Hauptmenue.cs:67
+#, maschinell
+msgid "Nachrichten"
+msgstr "Mensajes"
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:76
+#, maschinell
+msgid "Nur für Beschäftigte."
+msgstr "Solo para el personal."
+
+#: Components/Layout/Hauptmenue.cs:68
+#, maschinell
+msgid "Monitore und Schwarzes Brett"
+msgstr "Pantallas y tablón de anuncios"
+
+#: Components/Layout/Hauptmenue.cs:68
+#, maschinell
+msgid "Sekretariat, Schulleitung und Systemverwaltung"
+msgstr "secretaría, dirección y administración del sistema"
+
+#: Components/Layout/Hauptmenue.cs:69
+#, maschinell
+msgid "Telefon"
+msgstr "Teléfono"
+
+#: Components/Layout/Hauptmenue.cs:70
+#, maschinell
+msgid "Öffentlichkeitsarbeit"
+msgstr "Relaciones públicas"
+
+#: Components/Layout/Hauptmenue.cs:70
+#, maschinell
+msgid "Sekretariat, Schulleitung und Koordination"
+msgstr "secretaría, dirección y coordinación"
+
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Beurlaubungen"
+msgstr "Permisos"
+
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Klassenleitungen und Schulleitung"
+msgstr "tutores y dirección"
+
+#: Components/Layout/Hauptmenue.cs:72
+#, maschinell
+msgid "Personen"
+msgstr "Personas"
+
+#: Components/Layout/Hauptmenue.cs:73
+#, maschinell
+msgid "Neuaufnahme"
+msgstr "Nueva admisión"
+
+#: Components/Layout/Hauptmenue.cs:74
+#, maschinell
+msgid "Import (SchILD)"
+msgstr "Importación (SchILD)"
+
+#: Components/Layout/Hauptmenue.cs:75
+#, maschinell
+msgid "Schuljahr und Kalender"
+msgstr "Curso escolar y calendario"
+
+#: Components/Layout/Hauptmenue.cs:75
+#, maschinell
+msgid "Schulleitung und Stundenplanung"
+msgstr "dirección y planificación de horarios"
+
+#: Components/Layout/Hauptmenue.cs:76
+#, maschinell
+msgid "Stundenplan"
+msgstr "Horario"
+
+#: Components/Layout/Hauptmenue.cs:77
+#, maschinell
+msgid "Planung und Wünsche"
+msgstr "Planificación y deseos"
+
+#: Components/Layout/Hauptmenue.cs:78
+#, maschinell
+msgid "Stundenplaner"
+msgstr "Planificador de horarios"
+
+#: Components/Layout/Hauptmenue.cs:78
+#, maschinell
+msgid "Stundenplanung und Schulleitung"
+msgstr "planificación de horarios y dirección"
+
+#: Components/Layout/Hauptmenue.cs:79
+#, maschinell
+msgid "Dokumente"
+msgstr "Documentos"
+
+#: Components/Layout/Hauptmenue.cs:80
+#: Components/Layout/Hauptmenue.cs:81
+#: Components/Layout/Hauptmenue.cs:82
+#: Components/Layout/Hauptmenue.cs:83
+#: Components/Layout/Hauptmenue.cs:84
+#: Components/Layout/Hauptmenue.cs:85
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:87
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Jahresplanung"
+msgstr "Planificación anual"
+
+#: Components/Layout/Hauptmenue.cs:80
+#, maschinell
+msgid "Termine"
+msgstr "Citas"
+
+#: Components/Layout/Hauptmenue.cs:81
+#, maschinell
+msgid "Konferenzen und Sitzungen"
+msgstr "Claustros y reuniones"
+
+#: Components/Layout/Hauptmenue.cs:82
+#, maschinell
+msgid "Ausflüge und Veranstaltungen"
+msgstr "Excursiones y eventos"
+
+#: Components/Layout/Hauptmenue.cs:83
+#, maschinell
+msgid "Elternsprechtag"
+msgstr "Día de tutorías con familias"
+
+#: Components/Layout/Hauptmenue.cs:84
+#, maschinell
+msgid "Gremien und Wahlen"
+msgstr "Órganos y elecciones"
+
+#: Components/Layout/Hauptmenue.cs:84
+#, maschinell
+msgid "Klassenleitungen, Sekretariat und Schulleitung"
+msgstr "tutores, secretaría y dirección"
+
+#: Components/Layout/Hauptmenue.cs:85
+#, maschinell
+msgid "Schulprogramm und Fortbildung"
+msgstr "Proyecto educativo y formación"
+
+#: Components/Layout/Hauptmenue.cs:86
+#, maschinell
+msgid "Statistik"
+msgstr "Estadística"
+
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Schulleitung und Sekretariat"
+msgstr "dirección y secretaría"
+
+#: Components/Layout/Hauptmenue.cs:87
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:87
+#, maschinell
+msgid "Rollen mit schulweitem Leserecht (Schulleitung, Sekretariat, Koordination)"
+msgstr "roles con acceso de lectura a toda la escuela (dirección, secretaría, coordinación)"
+
+#: Components/Layout/Hauptmenue.cs:88
+#, maschinell
+msgid "Dateien"
+msgstr "Archivos"
+
+#: Components/Layout/Hauptmenue.cs:89
+#, maschinell
+msgid "Videoräume"
+msgstr "Salas de vídeo"
+
+#: Components/Layout/Hauptmenue.cs:90
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Außen"
+msgstr "Externo"
+
+#: Components/Layout/Hauptmenue.cs:90
+#, maschinell
+msgid "Schulträger"
+msgstr "Titular del centro"
+
+#: Components/Layout/Hauptmenue.cs:90
+#, maschinell
+msgid "den Schulträger"
+msgstr "el titular del centro"
+
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Schulaufsicht"
+msgstr "Inspección educativa"
+
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Schulleitung und Schulaufsicht"
+msgstr "dirección e inspección educativa"
+
+#: Components/Layout/Hauptmenue.cs:92
+#, maschinell
+msgid "Schulanmeldung"
+msgstr "Matrícula escolar"
+
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Schuljahreswechsel"
+msgstr "Cambio de curso escolar"
+
+#: Components/Layout/Hauptmenue.cs:94
+#: Components/Layout/Hauptmenue.cs:95
+#: Components/Layout/Hauptmenue.cs:96
+#: Components/Layout/Hauptmenue.cs:97
+#: Components/Layout/Hauptmenue.cs:98
+#: Components/Layout/Hauptmenue.cs:99
+#, maschinell
+msgid "Betrieb"
+msgstr "Operación"
+
+#: Components/Layout/Hauptmenue.cs:94
+#, maschinell
+msgid "Signatur"
+msgstr "Firma"
+
+#: Components/Layout/Hauptmenue.cs:95
+#, maschinell
+msgid "Geräte"
+msgstr "Dispositivos"
+
+#: Components/Layout/Hauptmenue.cs:95
+#, maschinell
+msgid "Systemverwaltung und Sekretariat"
+msgstr "administración del sistema y secretaría"
+
+#: Components/Layout/Hauptmenue.cs:96
+#, maschinell
+msgid "Einstellungen"
+msgstr "Ajustes"
+
+#: Components/Layout/Hauptmenue.cs:96
+#, maschinell
+msgid "Schulleitung und Systemverwaltung"
+msgstr "dirección y administración del sistema"
+
+#: Components/Layout/Hauptmenue.cs:97
+#, maschinell
+msgid "Betriebsstand"
+msgstr "Estado de funcionamiento"
+
+#: Components/Layout/Hauptmenue.cs:97
+#, maschinell
+msgid "Systemverwaltung und Schulleitung"
+msgstr "administración del sistema y dirección"
+
+#: Components/Layout/Hauptmenue.cs:98
+#, maschinell
+msgid "Protokoll"
+msgstr "Registro"
+
+#: Components/Layout/Hauptmenue.cs:98
+#, maschinell
+msgid "Datenschutzbeauftragte und Systemverwaltung"
+msgstr "delegados de protección de datos y administración del sistema"
+
+#: Components/Layout/Hauptmenue.cs:99
+#, maschinell
+msgid "Hilfe und Touren"
+msgstr "Ayuda y recorridos"
+
+#: Components/Layout/Hauptmenue.cs:103
+#, maschinell
+msgid "Entwicklung"
+msgstr "Desarrollo"
+
+#: Components/Layout/Hauptmenue.cs:103
+#, maschinell
+msgid "Postfach (Mock)"
+msgstr "Buzón (simulado)"
+
+#: Components/Zugang/AnmeldeKopf.razor:4
+#, maschinell
+msgid "Anmelden"
+msgstr "Iniciar sesión"
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+#, maschinell
+msgid "Erstes Mal hier?"
+msgstr "¿Es la primera vez?"
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+#, maschinell
+msgid "Zugangscode aus dem Brief einlösen"
+msgstr "Canjear el código de acceso de la carta"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute"
+msgstr "inicio portada resumen hoy"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr "pendiente hacer abierto"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "heute stunden plan tag"
+msgstr "hoy horas plan día"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "vertretungsplan ausfall krank"
+msgstr "plan sustituciones ausencia enfermo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anwesenheit fehlzeiten eintrag"
+msgstr "asistencia ausencias entrada"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "krank krankmeldung entschuldigung abwesend"
+msgstr "enfermo baja justificación ausente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "noten kompetenzen bewertung"
+msgstr "notas competencias evaluación"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zeugnis halbjahr"
+msgstr "boletín semestre"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum buchen buchung"
+msgstr "aula reservar reserva"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mangel defekt reparatur prüffrist"
+msgstr "defecto avería reparación plazo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schlüssel schließanlage"
+msgstr "llave cerradura"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schüler schülerinnen eltern lehrkräfte akte"
+msgstr "alumnos alumnas familias profesorado expediente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neuaufnahme anmelden aufnahme neu"
+msgstr "nueva admisión matricular admisión nuevo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kalender termin"
+msgstr "calendario cita"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "nachricht mitteilung eltern"
+msgstr "mensaje aviso familias"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "stunden plan"
+msgstr "horas horario"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "konfiguration schule"
+msgstr "configuración escuela"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anleitung touren tastenkürzel"
+msgstr "guía recorridos atajos"
+
+#: SchulPerfektBefehle.cs:56
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (Sekretariat, Schulleitung)"
+msgstr "Selección rápida para llamadas y consultas en el mostrador (secretaría, dirección)"
+
+#: SchulPerfektBefehle.cs:74
+#, maschinell
+msgid "Quiz und Abstimmung (Podium)"
+msgstr "Cuestionario y votación (Podium)"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:74
+#, maschinell
+msgctxt "Stichwörter"
+msgid "quiz umfrage abstimmung podium"
+msgstr "cuestionario encuesta votación podio"
+
+#: SchulPerfektBefehle.cs:75
+#, maschinell
+msgid "Werkzeuge: GeoGebra, H5P, Zeichenfläche"
+msgstr "Herramientas: GeoGebra, H5P, pizarra"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:75
+#, maschinell
+msgctxt "Stichwörter"
+msgid "geogebra h5p zeichnen tafel"
+msgstr "geogebra h5p dibujar pizarra"
+
+#: SchulPerfektBefehle.cs:76
+#, maschinell
+msgid "App-Katalog (Lern-Apps)"
+msgstr "Catálogo de apps (apps de aprendizaje)"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:76
+#, maschinell
+msgctxt "Stichwörter"
+msgid "apps lernapps katalog"
+msgstr "apps aprendizaje catálogo"
+
+#: SchulPerfektBefehle.cs:78
+#, maschinell
+msgid "Entschuldigungen im Klassenbuch"
+msgstr "Justificaciones en el libro de clase"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:78
+#, maschinell
+msgctxt "Stichwörter"
+msgid "entschuldigung fehlzeit"
+msgstr "justificación ausencia"
+
+#: SchulPerfektBefehle.cs:79
+#, maschinell
+msgid "Kontaktänderungen"
+msgstr "Cambios de contacto"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:79
+#, maschinell
+msgctxt "Stichwörter"
+msgid "adresse telefon änderung eltern"
+msgstr "dirección teléfono cambio familias"
+
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgid "Prüffristen"
+msgstr "Plazos de inspección"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung frist wartung"
+msgstr "inspección plazo mantenimiento"
+
+#: SchulPerfektBefehle.cs:82
+#, maschinell
+msgid "Dokument erstellen"
+msgstr "Crear documento"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:82
+#, maschinell
+msgctxt "Stichwörter"
+msgid "dokument neu brief bescheinigung"
+msgstr "documento nuevo carta certificado"
+
+#: SchulPerfektBefehle.cs:83
+#, maschinell
+msgid "Kalender"
+msgstr "Calendario"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:83
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schuljahr ferien termine"
+msgstr "curso vacaciones fechas"
+
+#: SchulPerfektBefehle.cs:84
+#, maschinell
+msgid "Persönlich"
+msgstr "Personal"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:85
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rollen berechtigung zugriff"
+msgstr "roles permiso acceso"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:86
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "contraseña segundo factor clave acceso"
+
+#: SchulPerfektBefehle.cs:87
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "Gestionar accesos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:87
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "enlace acceso bloquear segundo factor"
+
+#: SchulPerfektBefehle.cs:88
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Mostrar atajos de teclado"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:88
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "ayuda teclado atajos"

@@ -1,0 +1,974 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/Hauptlayout.razor:16
+#, maschinell
+msgid "ÜBUNG – Übungsschule mit erfundenen Daten. Nichts verlässt das System; Mails landen in der Übungs-Postbox."
+msgstr "НАВЧАННЯ – навчальна школа з вигаданими даними. Ніщо не залишає систему; листи потрапляють до навчальної скриньки."
+
+#: Components/Layout/Hauptlayout.razor:20
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Головна навігація"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "Entwicklungsstand · Mock-Anbindungen"
+msgstr "Версія в розробці · імітовані підключення"
+
+#. {0} = landesprofil.ToUpperInvariant()
+#: Components/Layout/Hauptlayout.razor:42
+#, csharp-format, maschinell
+msgid "Landesprofil {0}"
+msgstr "Профіль землі {0}"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "Hilfe"
+msgstr "Довідка"
+
+#: Components/Layout/Hauptlayout.razor:42
+#, maschinell
+msgid "App"
+msgstr "Застосунок"
+
+#: Components/Layout/Hauptlayout.razor:53
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Ви ввійшли як"
+
+#: Components/Layout/Hauptlayout.razor:54
+#: SchulPerfektBefehle.cs:85
+#, maschinell
+msgid "Meine Rechte"
+msgstr "Мої права"
+
+#: Components/Layout/Hauptlayout.razor:55
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Konten"
+msgstr "Пароль, другий фактор, ключі доступу, пов’язані облікові записи"
+
+#: Components/Layout/Hauptlayout.razor:55
+#: SchulPerfektBefehle.cs:86
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Вхід і безпека"
+
+#: Components/Layout/Hauptlayout.razor:58
+#, maschinell
+msgid "Übung verlassen"
+msgstr "Вийти з навчання"
+
+#: Components/Layout/Hauptlayout.razor:62
+#, maschinell
+msgid "Übungsumgebung mit Beispielschule (FK-11)"
+msgstr "Навчальне середовище зі зразковою школою (FK-11)"
+
+#: Components/Layout/Hauptlayout.razor:62
+#, maschinell
+msgid "Üben"
+msgstr "Тренуватися"
+
+#: Components/Layout/Hauptlayout.razor:64
+#, maschinell
+msgid "Abmelden"
+msgstr "Вийти"
+
+#. {0} = T[wer]
+#: Components/Layout/Hauptmenue.cs:29
+#, csharp-format, maschinell
+msgid "Nur für {0}."
+msgstr "Лише для: {0}."
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:69
+#, maschinell
+msgid "Sekretariat und Schulleitung"
+msgstr "секретаріат і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:63
+#, maschinell
+msgid "Lehrkräfte"
+msgstr "вчителі"
+
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:48
+#: Components/Layout/Hauptmenue.cs:56
+#: SchulPerfektBefehle.cs:77
+#, maschinell
+msgid "Heute"
+msgstr "Сьогодні"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Was als Nächstes?"
+msgstr "Що далі?"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Aufgaben"
+msgstr "Завдання"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Tagesplan"
+msgstr "План дня"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Vertretung"
+msgstr "Заміни"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Vertretungsplanung und Schulleitung"
+msgstr "планування замін і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Klassenbuch"
+msgstr "Класний журнал"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Bildschirme"
+msgstr "Екрани"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Krankmeldungen"
+msgstr "Повідомлення про хворобу"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Sekretariat, Klassenleitungen und Schulleitung"
+msgstr "секретаріат, класні керівники і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:63
+#: Components/Layout/Hauptmenue.cs:88
+#: Components/Layout/Hauptmenue.cs:89
+#: SchulPerfektBefehle.cs:73
+#, maschinell
+msgid "Unterricht"
+msgstr "Навчання"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Noten und Kompetenzen"
+msgstr "Оцінки та компетентності"
+
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Zeugnisse"
+msgstr "Табелі"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Portfolio und Wettbewerbe"
+msgstr "Портфоліо та конкурси"
+
+#: Components/Layout/Hauptmenue.cs:44
+#, maschinell
+msgid "Schulsport"
+msgstr "Шкільний спорт"
+
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Unterrichts-Apps"
+msgstr "Навчальні застосунки"
+
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Kurswahl (Oberstufe)"
+msgstr "Вибір курсів (старша школа)"
+
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Oberstufe: Schülerinnen und Schüler, Stufenleitung, Beratung, Koordination"
+msgstr "старша школа: учні, керівники паралелей, консультування, координація"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Wahlen (AG, Projekt)"
+msgstr "Вибір (гуртки, проєкти)"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Schülerinnen und Schüler, Klassen- und Stufenleitungen"
+msgstr "учні, класні керівники та керівники паралелей"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Ganztag"
+msgstr "Група подовженого дня"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Ganztag, Sekretariat und Schulleitung"
+msgstr "група подовженого дня, секретаріат і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:72
+#: Components/Layout/Hauptmenue.cs:73
+#: Components/Layout/Hauptmenue.cs:74
+#: Components/Layout/Hauptmenue.cs:75
+#: Components/Layout/Hauptmenue.cs:76
+#: Components/Layout/Hauptmenue.cs:77
+#: Components/Layout/Hauptmenue.cs:78
+#: Components/Layout/Hauptmenue.cs:79
+#: SchulPerfektBefehle.cs:81
+#, maschinell
+msgid "Schule"
+msgstr "Школа"
+
+#: Components/Layout/Hauptmenue.cs:49
+#, maschinell
+msgid "Arbeitsschutz und Ausbildung"
+msgstr "Охорона праці та навчання"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#: Components/Layout/Hauptmenue.cs:81
+#, maschinell
+msgid "Beschäftigte"
+msgstr "працівники"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "Förderverein"
+msgstr "Асоціація підтримки"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "den Vorstand des Fördervereins (eigener Bereich, auch nicht für die Schulleitung)"
+msgstr "правління асоціації підтримки (окремий розділ, навіть не для керівництва школи)"
+
+#: Components/Layout/Hauptmenue.cs:51
+#, maschinell
+msgid "Finanzen"
+msgstr "Фінанси"
+
+#: Components/Layout/Hauptmenue.cs:52
+#, maschinell
+msgid "Personal"
+msgstr "Персонал"
+
+#: Components/Layout/Hauptmenue.cs:53
+#: Components/Layout/Hauptmenue.cs:54
+#: Components/Layout/Hauptmenue.cs:55
+#: Components/Layout/Hauptmenue.cs:57
+#: Components/Layout/Hauptmenue.cs:58
+#: Components/Layout/Hauptmenue.cs:59
+#: Components/Layout/Hauptmenue.cs:60
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgid "Haus"
+msgstr "Будівля"
+
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Räume und Buchung"
+msgstr "Приміщення та бронювання"
+
+#: Components/Layout/Hauptmenue.cs:54
+#, maschinell
+msgid "Mängel und Prüffristen"
+msgstr "Несправності та терміни перевірок"
+
+#: Components/Layout/Hauptmenue.cs:55
+#, maschinell
+msgid "Schlüssel"
+msgstr "Ключі"
+
+#: Components/Layout/Hauptmenue.cs:55
+#, maschinell
+msgid "Haustechnik, Sekretariat und Schulleitung"
+msgstr "технічна служба, секретаріат і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:56
+#, maschinell
+msgid "Schulbegleitung"
+msgstr "Шкільний супровід"
+
+#: Components/Layout/Hauptmenue.cs:56
+#, maschinell
+msgid "Schulbegleitungen, Sekretariat und Schulleitung"
+msgstr "шкільні супровідники, секретаріат і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:57
+#, maschinell
+msgid "Empfang und Campus"
+msgstr "Рецепція та кампус"
+
+#: Components/Layout/Hauptmenue.cs:58
+#, maschinell
+msgid "Mensa"
+msgstr "Їдальня"
+
+#: Components/Layout/Hauptmenue.cs:58
+#, maschinell
+msgid "Sekretariat, Ganztag und Schulleitung"
+msgstr "секретаріат, група подовженого дня і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:59
+#, maschinell
+msgid "Fundbüro"
+msgstr "Бюро знахідок"
+
+#: Components/Layout/Hauptmenue.cs:60
+#, maschinell
+msgid "Ausleihe"
+msgstr "Видача"
+
+#: Components/Layout/Hauptmenue.cs:61
+#: Components/Layout/Hauptmenue.cs:62
+#: Components/Layout/Hauptmenue.cs:64
+#: Components/Layout/Hauptmenue.cs:65
+#: Components/Layout/Hauptmenue.cs:66
+#, maschinell
+msgid "Sicherheit"
+msgstr "Безпека"
+
+#: Components/Layout/Hauptmenue.cs:61
+#, maschinell
+msgid "Beratung und Kinderschutz"
+msgstr "Консультування та захист дітей"
+
+#: Components/Layout/Hauptmenue.cs:62
+#, maschinell
+msgid "Beschwerden"
+msgstr "Скарги"
+
+#: Components/Layout/Hauptmenue.cs:63
+#, maschinell
+msgid "Feedback"
+msgstr "Відгуки"
+
+#: Components/Layout/Hauptmenue.cs:64
+#, maschinell
+msgid "Wohlbefinden"
+msgstr "Добробут"
+
+#: Components/Layout/Hauptmenue.cs:64
+#, maschinell
+msgid "Klassenleitungen, Beratungsteam und Schulleitung"
+msgstr "класні керівники, консультаційна команда і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:65
+#, maschinell
+msgid "Notfall und Lagebild"
+msgstr "Надзвичайна ситуація та оперативна картина"
+
+#: Components/Layout/Hauptmenue.cs:66
+#, maschinell
+msgid "Verbandbuch"
+msgstr "Журнал першої допомоги"
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:68
+#: Components/Layout/Hauptmenue.cs:69
+#: Components/Layout/Hauptmenue.cs:70
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Kommunikation"
+msgstr "Комунікація"
+
+#: Components/Layout/Hauptmenue.cs:67
+#, maschinell
+msgid "Nachrichten"
+msgstr "Повідомлення"
+
+#: Components/Layout/Hauptmenue.cs:67
+#: Components/Layout/Hauptmenue.cs:76
+#, maschinell
+msgid "Nur für Beschäftigte."
+msgstr "Лише для працівників."
+
+#: Components/Layout/Hauptmenue.cs:68
+#, maschinell
+msgid "Monitore und Schwarzes Brett"
+msgstr "Екрани та дошка оголошень"
+
+#: Components/Layout/Hauptmenue.cs:68
+#, maschinell
+msgid "Sekretariat, Schulleitung und Systemverwaltung"
+msgstr "секретаріат, керівництво школи і системне адміністрування"
+
+#: Components/Layout/Hauptmenue.cs:69
+#, maschinell
+msgid "Telefon"
+msgstr "Телефон"
+
+#: Components/Layout/Hauptmenue.cs:70
+#, maschinell
+msgid "Öffentlichkeitsarbeit"
+msgstr "Зв’язки з громадськістю"
+
+#: Components/Layout/Hauptmenue.cs:70
+#, maschinell
+msgid "Sekretariat, Schulleitung und Koordination"
+msgstr "секретаріат, керівництво школи і координація"
+
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Beurlaubungen"
+msgstr "Звільнення від занять"
+
+#: Components/Layout/Hauptmenue.cs:71
+#, maschinell
+msgid "Klassenleitungen und Schulleitung"
+msgstr "класні керівники і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:72
+#, maschinell
+msgid "Personen"
+msgstr "Особи"
+
+#: Components/Layout/Hauptmenue.cs:73
+#, maschinell
+msgid "Neuaufnahme"
+msgstr "Новий вступ"
+
+#: Components/Layout/Hauptmenue.cs:74
+#, maschinell
+msgid "Import (SchILD)"
+msgstr "Імпорт (SchILD)"
+
+#: Components/Layout/Hauptmenue.cs:75
+#, maschinell
+msgid "Schuljahr und Kalender"
+msgstr "Навчальний рік і календар"
+
+#: Components/Layout/Hauptmenue.cs:75
+#, maschinell
+msgid "Schulleitung und Stundenplanung"
+msgstr "керівництво школи і складання розкладу"
+
+#: Components/Layout/Hauptmenue.cs:76
+#, maschinell
+msgid "Stundenplan"
+msgstr "Розклад"
+
+#: Components/Layout/Hauptmenue.cs:77
+#, maschinell
+msgid "Planung und Wünsche"
+msgstr "Планування та побажання"
+
+#: Components/Layout/Hauptmenue.cs:78
+#, maschinell
+msgid "Stundenplaner"
+msgstr "Планувальник розкладу"
+
+#: Components/Layout/Hauptmenue.cs:78
+#, maschinell
+msgid "Stundenplanung und Schulleitung"
+msgstr "складання розкладу і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:79
+#, maschinell
+msgid "Dokumente"
+msgstr "Документи"
+
+#: Components/Layout/Hauptmenue.cs:80
+#: Components/Layout/Hauptmenue.cs:81
+#: Components/Layout/Hauptmenue.cs:82
+#: Components/Layout/Hauptmenue.cs:83
+#: Components/Layout/Hauptmenue.cs:84
+#: Components/Layout/Hauptmenue.cs:85
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:87
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Jahresplanung"
+msgstr "Річне планування"
+
+#: Components/Layout/Hauptmenue.cs:80
+#, maschinell
+msgid "Termine"
+msgstr "Заняття"
+
+#: Components/Layout/Hauptmenue.cs:81
+#, maschinell
+msgid "Konferenzen und Sitzungen"
+msgstr "Наради та засідання"
+
+#: Components/Layout/Hauptmenue.cs:82
+#, maschinell
+msgid "Ausflüge und Veranstaltungen"
+msgstr "Екскурсії та заходи"
+
+#: Components/Layout/Hauptmenue.cs:83
+#, maschinell
+msgid "Elternsprechtag"
+msgstr "День батьківських консультацій"
+
+#: Components/Layout/Hauptmenue.cs:84
+#, maschinell
+msgid "Gremien und Wahlen"
+msgstr "Органи та вибори"
+
+#: Components/Layout/Hauptmenue.cs:84
+#, maschinell
+msgid "Klassenleitungen, Sekretariat und Schulleitung"
+msgstr "класні керівники, секретаріат і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:85
+#, maschinell
+msgid "Schulprogramm und Fortbildung"
+msgstr "Шкільна програма та підвищення кваліфікації"
+
+#: Components/Layout/Hauptmenue.cs:86
+#, maschinell
+msgid "Statistik"
+msgstr "Статистика"
+
+#: Components/Layout/Hauptmenue.cs:86
+#: Components/Layout/Hauptmenue.cs:92
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Schulleitung und Sekretariat"
+msgstr "керівництво школи і секретаріат"
+
+#: Components/Layout/Hauptmenue.cs:87
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:87
+#, maschinell
+msgid "Rollen mit schulweitem Leserecht (Schulleitung, Sekretariat, Koordination)"
+msgstr "ролі з правом читання по всій школі (керівництво, секретаріат, координація)"
+
+#: Components/Layout/Hauptmenue.cs:88
+#, maschinell
+msgid "Dateien"
+msgstr "Файли"
+
+#: Components/Layout/Hauptmenue.cs:89
+#, maschinell
+msgid "Videoräume"
+msgstr "Відеокімнати"
+
+#: Components/Layout/Hauptmenue.cs:90
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Außen"
+msgstr "Зовнішні"
+
+#: Components/Layout/Hauptmenue.cs:90
+#, maschinell
+msgid "Schulträger"
+msgstr "Засновник школи"
+
+#: Components/Layout/Hauptmenue.cs:90
+#, maschinell
+msgid "den Schulträger"
+msgstr "засновника школи"
+
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Schulaufsicht"
+msgstr "Шкільний нагляд"
+
+#: Components/Layout/Hauptmenue.cs:91
+#, maschinell
+msgid "Schulleitung und Schulaufsicht"
+msgstr "керівництво школи і шкільний нагляд"
+
+#: Components/Layout/Hauptmenue.cs:92
+#, maschinell
+msgid "Schulanmeldung"
+msgstr "Запис до школи"
+
+#: Components/Layout/Hauptmenue.cs:93
+#, maschinell
+msgid "Schuljahreswechsel"
+msgstr "Перехід на новий навчальний рік"
+
+#: Components/Layout/Hauptmenue.cs:94
+#: Components/Layout/Hauptmenue.cs:95
+#: Components/Layout/Hauptmenue.cs:96
+#: Components/Layout/Hauptmenue.cs:97
+#: Components/Layout/Hauptmenue.cs:98
+#: Components/Layout/Hauptmenue.cs:99
+#, maschinell
+msgid "Betrieb"
+msgstr "Експлуатація"
+
+#: Components/Layout/Hauptmenue.cs:94
+#, maschinell
+msgid "Signatur"
+msgstr "Підпис"
+
+#: Components/Layout/Hauptmenue.cs:95
+#, maschinell
+msgid "Geräte"
+msgstr "Пристрої"
+
+#: Components/Layout/Hauptmenue.cs:95
+#, maschinell
+msgid "Systemverwaltung und Sekretariat"
+msgstr "системне адміністрування і секретаріат"
+
+#: Components/Layout/Hauptmenue.cs:96
+#, maschinell
+msgid "Einstellungen"
+msgstr "Налаштування"
+
+#: Components/Layout/Hauptmenue.cs:96
+#, maschinell
+msgid "Schulleitung und Systemverwaltung"
+msgstr "керівництво школи і системне адміністрування"
+
+#: Components/Layout/Hauptmenue.cs:97
+#, maschinell
+msgid "Betriebsstand"
+msgstr "Стан роботи"
+
+#: Components/Layout/Hauptmenue.cs:97
+#, maschinell
+msgid "Systemverwaltung und Schulleitung"
+msgstr "системне адміністрування і керівництво школи"
+
+#: Components/Layout/Hauptmenue.cs:98
+#, maschinell
+msgid "Protokoll"
+msgstr "Журнал"
+
+#: Components/Layout/Hauptmenue.cs:98
+#, maschinell
+msgid "Datenschutzbeauftragte und Systemverwaltung"
+msgstr "уповноважені із захисту даних і системне адміністрування"
+
+#: Components/Layout/Hauptmenue.cs:99
+#, maschinell
+msgid "Hilfe und Touren"
+msgstr "Довідка та тури"
+
+#: Components/Layout/Hauptmenue.cs:103
+#, maschinell
+msgid "Entwicklung"
+msgstr "Розробка"
+
+#: Components/Layout/Hauptmenue.cs:103
+#, maschinell
+msgid "Postfach (Mock)"
+msgstr "Поштова скринька (імітація)"
+
+#: Components/Zugang/AnmeldeKopf.razor:4
+#, maschinell
+msgid "Anmelden"
+msgstr "Увійти"
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+#, maschinell
+msgid "Erstes Mal hier?"
+msgstr "Уперше тут?"
+
+#: Components/Zugang/AnmeldeKopf.razor:6
+#, maschinell
+msgid "Zugangscode aus dem Brief einlösen"
+msgstr "Використати код доступу з листа"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute"
+msgstr "головна старт огляд сьогодні"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr "завдання виконати відкриті"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "heute stunden plan tag"
+msgstr "сьогодні уроки план день"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "vertretungsplan ausfall krank"
+msgstr "план замін скасування хворий"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anwesenheit fehlzeiten eintrag"
+msgstr "присутність пропуски запис"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "krank krankmeldung entschuldigung abwesend"
+msgstr "хворий повідомлення пояснення відсутній"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "noten kompetenzen bewertung"
+msgstr "оцінки компетентності оцінювання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zeugnis halbjahr"
+msgstr "табель семестр"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum buchen buchung"
+msgstr "приміщення бронювати бронювання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mangel defekt reparatur prüffrist"
+msgstr "несправність дефект ремонт термін перевірки"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schlüssel schließanlage"
+msgstr "ключ замки"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schüler schülerinnen eltern lehrkräfte akte"
+msgstr "учні батьки вчителі справа"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "neuaufnahme anmelden aufnahme neu"
+msgstr "новий вступ записати вступ новий"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kalender termin"
+msgstr "календар подія"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "nachricht mitteilung eltern"
+msgstr "повідомлення оголошення батьки"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "stunden plan"
+msgstr "уроки розклад"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "konfiguration schule"
+msgstr "конфігурація школа"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anleitung touren tastenkürzel"
+msgstr "інструкція тури скорочення"
+
+#: SchulPerfektBefehle.cs:56
+#, maschinell
+msgid "Schnellauswahl für Anrufe und Anliegen am Tresen (Sekretariat, Schulleitung)"
+msgstr "Швидкий вибір для дзвінків і звернень на стійці (секретаріат, керівництво школи)"
+
+#: SchulPerfektBefehle.cs:74
+#, maschinell
+msgid "Quiz und Abstimmung (Podium)"
+msgstr "Вікторина та голосування (Podium)"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:74
+#, maschinell
+msgctxt "Stichwörter"
+msgid "quiz umfrage abstimmung podium"
+msgstr "вікторина опитування голосування подіум"
+
+#: SchulPerfektBefehle.cs:75
+#, maschinell
+msgid "Werkzeuge: GeoGebra, H5P, Zeichenfläche"
+msgstr "Інструменти: GeoGebra, H5P, полотно"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:75
+#, maschinell
+msgctxt "Stichwörter"
+msgid "geogebra h5p zeichnen tafel"
+msgstr "geogebra h5p малювати дошка"
+
+#: SchulPerfektBefehle.cs:76
+#, maschinell
+msgid "App-Katalog (Lern-Apps)"
+msgstr "Каталог застосунків (навчальні застосунки)"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:76
+#, maschinell
+msgctxt "Stichwörter"
+msgid "apps lernapps katalog"
+msgstr "застосунки навчальні каталог"
+
+#: SchulPerfektBefehle.cs:78
+#, maschinell
+msgid "Entschuldigungen im Klassenbuch"
+msgstr "Пояснення в класному журналі"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:78
+#, maschinell
+msgctxt "Stichwörter"
+msgid "entschuldigung fehlzeit"
+msgstr "пояснення пропуск"
+
+#: SchulPerfektBefehle.cs:79
+#, maschinell
+msgid "Kontaktänderungen"
+msgstr "Зміни контактів"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:79
+#, maschinell
+msgctxt "Stichwörter"
+msgid "adresse telefon änderung eltern"
+msgstr "адреса телефон зміна батьки"
+
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgid "Prüffristen"
+msgstr "Терміни перевірок"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:80
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung frist wartung"
+msgstr "перевірка термін обслуговування"
+
+#: SchulPerfektBefehle.cs:82
+#, maschinell
+msgid "Dokument erstellen"
+msgstr "Створити документ"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:82
+#, maschinell
+msgctxt "Stichwörter"
+msgid "dokument neu brief bescheinigung"
+msgstr "документ новий лист довідка"
+
+#: SchulPerfektBefehle.cs:83
+#, maschinell
+msgid "Kalender"
+msgstr "Календар"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:83
+#, maschinell
+msgctxt "Stichwörter"
+msgid "schuljahr ferien termine"
+msgstr "навчальний рік канікули дати"
+
+#: SchulPerfektBefehle.cs:84
+#, maschinell
+msgid "Persönlich"
+msgstr "Особисте"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:85
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rollen berechtigung zugriff"
+msgstr "ролі дозвіл доступ"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:86
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "пароль другий фактор ключ доступу"
+
+#: SchulPerfektBefehle.cs:87
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "Керувати доступами"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:87
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "посилання доступ блокувати другий фактор"
+
+#: SchulPerfektBefehle.cs:88
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Показати сполучення клавіш"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: SchulPerfektBefehle.cs:88
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "довідка клавіатура скорочення"

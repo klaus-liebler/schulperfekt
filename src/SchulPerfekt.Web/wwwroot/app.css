@@ -27,7 +27,7 @@ h3 { font-size: 14px; margin: 0; }
 a { color: var(--sc-akzent); }
 
 .sc-app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
-.sc-seite-leiste { background: var(--sc-flaeche); border-right: 1px solid var(--sc-linie); padding: 14px 10px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.sc-seite-leiste { background: var(--sc-flaeche); border-inline-end: 1px solid var(--sc-linie); padding: 14px 10px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .sc-marke { display: flex; gap: 10px; align-items: center; padding: 4px 8px 14px; text-decoration: none; }
 .sc-marke img { flex: none; }
 .sc-marke b { display: block; font-size: 18px; font-weight: 600; color: var(--sc-tinte); letter-spacing: -0.01em; line-height: 1.1; }
@@ -43,7 +43,7 @@ a { color: var(--sc-akzent); }
 
 .sc-haupt { min-width: 0; display: flex; flex-direction: column; }
 .sc-oben { display: flex; gap: 12px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--sc-linie); background: var(--sc-flaeche); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
-.sc-oben .sc-wer { margin-left: auto; display: flex; gap: 12px; align-items: center; color: var(--sc-leise); font-size: 13px; flex-wrap: wrap; }
+.sc-oben .sc-wer { margin-inline-start: auto; display: flex; gap: 12px; align-items: center; color: var(--sc-leise); font-size: 13px; flex-wrap: wrap; }
 .sc-oben b { color: var(--sc-fg); }
 .sc-banner { padding: 8px 20px; font-weight: 600; text-align: center; }
 .sc-banner-uebung { background: var(--sc-uebung); color: var(--sc-weiss); }
@@ -63,7 +63,7 @@ a { color: var(--sc-akzent); }
 .sc-kennzahl span { font-size: 12px; color: var(--sc-leise); }
 
 table.sc-tabelle { width: 100%; border-collapse: collapse; }
-.sc-tabelle th { text-align: left; font-size: 12px; color: var(--sc-leise); font-weight: 600; border-bottom: 1px solid var(--sc-linie); padding: 6px 8px; }
+.sc-tabelle th { text-align: start; font-size: 12px; color: var(--sc-leise); font-weight: 600; border-bottom: 1px solid var(--sc-linie); padding: 6px 8px; }
 .sc-tabelle td { border-bottom: 1px solid var(--sc-flaeche-2); padding: 6px 8px; vertical-align: top; }
 .sc-tabelle tr:hover td { background: var(--sc-nebel); }
 .sc-pille { display: inline-block; border-radius: 12px; padding: 1px 9px; font-size: 12px; font-weight: 600; background: var(--sc-flaeche-2); color: var(--sc-leise); }
@@ -78,7 +78,7 @@ table.sc-tabelle { width: 100%; border-collapse: collapse; }
 
 /* Erklärte Sperren: Tooltip bei Maus und Tastaturfokus (FK-11 R5) */
 .sc-warum { position: relative; display: inline-flex; gap: 6px; align-items: center; }
-.sc-warum:hover::after, .sc-warum:focus::after { content: attr(data-warum); position: absolute; left: 0; top: calc(100% + 6px); z-index: 50; width: max-content; max-width: 340px;
+.sc-warum:hover::after, .sc-warum:focus::after { content: attr(data-warum); position: absolute; inset-inline-start: 0; top: calc(100% + 6px); z-index: 50; width: max-content; max-width: 340px;
     background: var(--sc-tip-bg); color: var(--sc-tip-fg); padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: 400; line-height: 1.4; white-space: normal; }
 .sc-abhilfe { font-size: 12px; }
 
@@ -101,7 +101,7 @@ table.sc-tabelle { width: 100%; border-collapse: collapse; }
 .sc-knopf { background: var(--sc-akzent); color: var(--sc-weiss); border: 0; border-radius: 6px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
 .sc-knopf.leicht { background: var(--sc-flaeche-2); color: var(--sc-fg); }
 .sc-testkonten { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
-.sc-testkonten button { text-align: left; background: var(--sc-flaeche); border: 1px solid var(--sc-linie); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
+.sc-testkonten button { text-align: start; background: var(--sc-flaeche); border: 1px solid var(--sc-linie); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
 .sc-testkonten button:hover { border-color: var(--sc-akzent); }
 .sc-testkonten small { display: block; color: var(--sc-leise); }
 
@@ -115,18 +115,18 @@ table.sc-tabelle { width: 100%; border-collapse: collapse; }
 .sc-monitor-schritt.aktiv { display: flex; }
 .sc-monitor-kopf { display: flex; align-items: center; gap: 1em; font-size: 1.1em; opacity: .9; margin-bottom: 1em; }
 .sc-monitor-kopf img { height: 2.2em; }
-.sc-monitor-zeit { margin-left: auto; }
+.sc-monitor-zeit { margin-inline-start: auto; }
 .sc-monitor-inhalt { display: grid; grid-template-columns: 2fr 1fr; gap: 2em; flex: 1; min-height: 0; }
 .sc-monitor h1 { font-size: 1.8em; margin: 0 0 .4em; }
 .sc-monitor h2 { font-size: 1.4em; margin: 0 0 .6em; color: var(--sc-nacht-warn); }
 .sc-monitor table { width: 100%; border-collapse: collapse; }
-.sc-monitor td, .sc-monitor th { padding: .35em .6em; border-bottom: 1px solid var(--sc-nacht-linie); text-align: left; }
+.sc-monitor td, .sc-monitor th { padding: .35em .6em; border-bottom: 1px solid var(--sc-nacht-linie); text-align: start; }
 .sc-monitor th { font-weight: 600; opacity: .75; font-size: .8em; }
 .sc-monitor .entfall { color: var(--sc-nacht-krit); }
 .sc-monitor .vertretung { color: var(--sc-nacht-warn); }
 .sc-monitor-tag td { font-weight: 700; padding-top: .8em; border-bottom-width: 2px; }
 .sc-monitor-ruhig { opacity: .65; }
-.sc-monitor-demnaechst { border-left: 1px solid var(--sc-nacht-linie); padding-left: 1.4em; overflow: hidden; }
+.sc-monitor-demnaechst { border-inline-start: 1px solid var(--sc-nacht-linie); padding-inline-start: 1.4em; overflow: hidden; }
 .sc-monitor-termin { display: grid; grid-template-columns: 6.2em 1fr; gap: .6em; padding: .45em 0; border-bottom: 1px solid var(--sc-nacht-linie); }
 .sc-monitor-termin span { opacity: .75; }
 .sc-monitor-termin.aushang b { color: var(--sc-nacht-warn); }
@@ -137,9 +137,9 @@ table.sc-tabelle { width: 100%; border-collapse: collapse; }
 .sc-monitor-spalten { display: grid; grid-template-columns: 1fr; gap: 1.6em; align-items: start; }
 .sc-monitor-zweispaltig .sc-monitor-spalten { grid-template-columns: 1fr 1fr; }
 .sc-monitor-jahrgang td { font-weight: 700; color: var(--sc-nacht-warn); padding-top: .6em; font-size: .9em; }
-.sc-monitor h1 small { font-size: .55em; font-weight: 400; opacity: .75; margin-left: .6em; }
+.sc-monitor h1 small { font-size: .55em; font-weight: 400; opacity: .75; margin-inline-start: .6em; }
 .sc-monitor-weiter { margin: .6em 0 0; opacity: .75; font-size: .9em; }
-.sc-monitor-nur-demnaechst .sc-monitor-demnaechst { border-left: 0; padding-left: 0; column-count: 2; column-gap: 3em; }
+.sc-monitor-nur-demnaechst .sc-monitor-demnaechst { border-inline-start: 0; padding-inline-start: 0; column-count: 2; column-gap: 3em; }
 .sc-monitor-nur-demnaechst .sc-monitor-demnaechst h2 { column-span: all; }
 .sc-monitor-nur-demnaechst .sc-monitor-termin { break-inside: avoid; }
 .sc-monitor-durchlauf { opacity: .65; font-size: .8em; }
@@ -147,11 +147,11 @@ table.sc-tabelle { width: 100%; border-collapse: collapse; }
 .sc-monitor-kopf .sc-monitor-qr img { height: 3.6em; width: 3.6em; background: #0f1a14; }
 .sc-monitor-folie { padding: 0; background: #000; align-items: center; justify-content: center; }
 .sc-monitor-folie img { width: 100%; height: 100%; object-fit: contain; }
-.sc-monitor-stand { position: absolute; right: 1em; bottom: .8em; background: var(--sc-nacht-krit); color: #000; padding: .3em .8em; border-radius: .4em; font-size: .9em; }
+.sc-monitor-stand { position: absolute; inset-inline-end: 1em; bottom: .8em; background: var(--sc-nacht-krit); color: #000; padding: .3em .8em; border-radius: .4em; font-size: .9em; }
 
 /* Tour (FK-11) */
 .sc-tour-blase { position: fixed; z-index: 1000; max-width: 340px; background: var(--sc-tip-bg); color: var(--sc-tip-fg); border-radius: 10px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
-.sc-tour-blase button { margin-top: 8px; margin-right: 6px; }
+.sc-tour-blase button { margin-top: 8px; margin-inline-end: 6px; }
 .sc-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sc-abstand-3); margin-top: var(--sc-abstand-3); }
 .sc-kachel { margin: 0; border: 1px solid var(--sc-linie); border-radius: var(--sc-ecke); overflow: hidden; background: var(--sc-weiss); }
 .sc-kachel img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--sc-tinte); }
@@ -176,7 +176,7 @@ table.sc-tabelle { width: 100%; border-collapse: collapse; }
 .sc-start-kopf .sc-unter { font-size: 14px; margin-top: 4px; }
 .sc-start-symbol { width: 52px; height: 52px; border-radius: 12px; background: var(--sc-minze); color: var(--sc-tanne); display: grid; place-items: center; flex: none; }
 .sc-start-symbol .rzi { font-size: 30px; }
-.sc-start-aktionen { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-start-aktionen { margin-inline-start: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .sc-start-knopf { border: 1px solid var(--sc-linie); background: var(--sc-weiss); color: var(--sc-tinte); padding: 7px 14px; border-radius: 8px; font-size: 14px;
     white-space: nowrap; text-decoration: none; }
 .sc-start-knopf:hover { background: var(--sc-salbei); }
@@ -200,7 +200,7 @@ a.sc-start-kpi:hover { border-color: var(--sc-tanne-hell); }
 @media (max-width: 1000px) { .sc-start-raster-32 { grid-template-columns: 1fr; } }
 .sc-start-karte { background: var(--sc-weiss); border: 1px solid var(--sc-linie); border-radius: 12px; padding: 18px 20px; box-shadow: var(--sc-schatten); min-width: 0; }
 .sc-start-karte h2 { font-size: 16px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
-.sc-start-mehr { margin-left: auto; font-size: 13px; font-weight: 400; text-decoration: none; }
+.sc-start-mehr { margin-inline-start: auto; font-size: 13px; font-weight: 400; text-decoration: none; }
 .sc-start-klein { font-size: 13px; color: var(--sc-schiefer); margin: 8px 0 0; }
 .sc-start-liste { list-style: none; margin: 0; padding: 0; }
 .sc-start-liste li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e8eee9; font-size: 14px; }
@@ -211,11 +211,11 @@ a.sc-start-kpi:hover { border-color: var(--sc-tanne-hell); }
 .sc-start-punkt { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #b8c4bc; }
 .sc-start-punkt.warn { background: var(--sc-sonne); }
 .sc-start-punkt.info { background: var(--sc-info); }
-.sc-start-uhr { font-variant-numeric: tabular-nums; margin-right: 4px; }
-.sc-start-zeitachse { list-style: none; margin: 0; padding: 0 0 0 18px; position: relative; }
-.sc-start-zeitachse::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; background: var(--sc-linie); }
+.sc-start-uhr { font-variant-numeric: tabular-nums; margin-inline-end: 4px; }
+.sc-start-zeitachse { list-style: none; margin: 0; padding-block: 0; padding-inline: 18px 0; position: relative; }
+.sc-start-zeitachse::before { content: ""; position: absolute; inset-inline-start: 5px; top: 4px; bottom: 4px; width: 2px; background: var(--sc-linie); }
 .sc-start-zeitachse li { position: relative; padding: 0 0 14px; font-size: 14px; }
-.sc-start-zeitachse li::before { content: ""; position: absolute; left: -17px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--sc-tanne);
+.sc-start-zeitachse li::before { content: ""; position: absolute; inset-inline-start: -17px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--sc-tanne);
     border: 2px solid var(--sc-weiss); }
 .sc-start-wann { display: block; font-size: 12px; color: var(--sc-schiefer); }
 .sc-start-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -237,3 +237,6 @@ a.sc-start-kpi:hover { border-color: var(--sc-tanne-hell); }
 
 /* Geräteverwaltung ohne Gerätezertifikat (Testphase): gut sichtbarer gelber Hinweis */
 .sc-geraete-ohne-zertifikat { background: #fff3c4; color: var(--sc-tinte); border: 1px solid #e3b400; margin: 8px 0 12px; max-width: 900px; }
+
+/* Sprachwahl im Kopf (webkern-Komponente Sprachwahl) */
+.sc-sprachwahl select { padding: 3px 6px; border: 1px solid var(--sc-linie, #ccc); border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: inherit; }
