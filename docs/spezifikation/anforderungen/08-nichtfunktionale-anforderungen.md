@@ -24,6 +24,23 @@
 | NFA-20 | Pseudonyme | Kurzkennungen von Personen und Gegenständen in Protokollen, Postausgang und Anzeigen werden aus einem kryptografischen Hash der vollen Id gebildet (SHA-256, 10 Hex-Zeichen), nie aus einem Präfix der Id – bei UUIDv7 ist der Präfix nur der Zeitstempel und bei Massenvorgängen für viele Empfänger gleich (Befund aus VhsPerfekt, 22.11.2026) |
 | NFA-21 | Robust gegen fehlerhafte Daten | Vorgabe Klaus (22.11.2026): Pläne und Stammdaten sind nie perfekt aktuell. SchulPerfekt darf deshalb **nichts Wichtiges nur deshalb verhindern, verbergen oder von selbst auslösen, weil die Datenbank es so sagt**. (1) Was vor Ort beobachtet wird, geht vor dem Datenstand: Ein krank gemeldetes Kind, das doch da ist, wird als anwesend erfasst; ein Kind, das ohne Meldung fehlt, wird als fehlend erfasst und nachgefragt. (2) Widersprüche zwischen Datenstand und Beobachtung werden angezeigt, an die Zuständigen gemeldet und protokolliert, nie stillschweigend aufgelöst (z. B. Krankmeldung trotz Anwesenheit → Hinweis an Klassenleitung und Eltern). (3) Automatik aus Plänen, deren Fehler schaden könnten, erscheint als Vorschlag, den ein Mensch annimmt (z. B. Prüfungsmodus, FA-1511); handeln können die Zuständigen jederzeit auch ohne Plan. (4) Im Notfall zeigt SchulPerfekt immer alle hinterlegten Kontakte und alle möglicherweise Anwesenden; Ableitungen aus dem Datenstand (z. B. wer laut Wechselmodell gerade zuständig ist, wer laut Klassenbuch da ist) werden nur hervorgehoben, nie als Filter verwendet. (5) Tests prüfen diese Fälle ausdrücklich mit absichtlich falschen Daten |
 
+### Sicherheit und Betrieb: Umsetzung des Zielbilds
+
+Das Zielbild und die Anforderungen `WK-…` gelten gemeinsam für alle Systeme auf Basis von webkern
+([Anforderungen](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md)). Hier stehen
+nur die Lücken von SchulPerfekt; der Stand je WK-Nummer steht in [sicherheit-und-betrieb.md](../../sicherheit-und-betrieb.md).
+
+| ID | Bereich | Anforderung |
+| --- | --- | --- |
+| NFA-22 | Netz | Verwaltung in der Anwendung auf Netze beschränkbar (`Sicherheit:VerwaltungNetze`, Standard aus); Elternportal, Apps und Geräteanmeldung bleiben erreichbar (WK-106). |
+| NFA-23 | Webschutz | HSTS, CSP ohne Inline-Skript mit `frame-ancestors`, nosniff, Referrer- und Permissions-Policy in der Anwendung; Rate-Limit je IP für Anmeldung, Zugangsbriefe, öffentliche Seiten und Schnittstellen; Upload-Prüfung nach Dateisignatur, CSV-Formelschutz, XML ohne DTD; `server_tokens off` und `limit_req` in der nginx-Vorlage (WK-201 bis WK-203, WK-206, WK-207; konkretisiert NFA-07). |
+| NFA-24 | Anmeldung | Vier-Augen-Prinzip auch für Löschläufe und Exporte, ausgewiesenes Notfallkonto, erstes Konto nur mit einmaligem Einrichtungscode (WK-314 bis WK-316). |
+| NFA-25 | Verschlüsselung | Feldverschlüsselung auch für Krankmeldungen und sonderpädagogische Angaben; Schlüsselversion je Wert, Rotation im Betrieb, Schlüssel je Schule per HKDF; Schlüssel als systemd-Credential bzw. Docker Secret (WK-403 bis WK-405). |
+| NFA-26 | Betroffenenrechte | Auskunft nach Art. 15 DSGVO als Gesamtexport je Person; Löschfristen je Datenart aus dem Landesprofil mit allgemeinem Löschlauf (WK-408, WK-409; konkretisiert NFA-08). |
+| NFA-27 | Betriebsanbindung | Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit` (mit Datenbank), `/gesund/version` (WK-505 bis WK-509). |
+| NFA-28 | Prüfbarkeit | Getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, TOM und ASVS-Checkliste (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
+| NFA-29 | Deploy-Kit | Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-501). |
+
 ### Umsetzungsstand NFA-21 (22.11.2026)
 
 | Bereich | Stand |

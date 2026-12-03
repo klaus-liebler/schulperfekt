@@ -4,7 +4,6 @@
 | --- | --- | --- |
 | `schulleitung/` | Schulleitungen | `schulleitung.pptx` (bearbeitbar, mit Sprechernotizen), `schulleitung.pdf` |
 | `schultraeger/` | Stadtverwaltung als Schulträger | `schultraeger.pptx`, `schultraeger.pdf` |
-| `sicherheit-datenschutz-betrieb/` | IT-Leitung und Datenschutzbeauftragte des Schulträgers | `sicherheit-datenschutz-betrieb.pptx`, `.pdf` – 15 Folien, Endausbau, Landesprofil NRW; dieselben Folien im VhsPerfekt-Design liegen im vhsperfekt-Repo unter `docs/praesentation/sicherheit-datenschutz-betrieb-vhsperfekt.pptx`, `.pdf` |
 | `schulwoche/` | alle (Vortrag, Messe, Kollegium) | `schulwoche.pptx`, `schulwoche.pdf` – „Eine turbulente Schulwoche in der Lindenhofschule“, 93 Folien mit **echten Bildschirmfotos** |
 
 Beide zeigen den **Endausbau** an exemplarischen Abläufen aus dem Schulalltag. Leitbild: „Der ganze Schulalltag. Digital und in
@@ -35,15 +34,8 @@ Die Geschichte (Prolog, Montag bis Freitag, je ein Kapiteltrenner zum Übersprin
 
 Die Module 23 bis 31 haben inzwischen eine erste Oberfläche; in der Schulwoche stehen sie noch auf der Ausblick-Folie (ohne Bild), im Foliensatz für Schulleitungen mit eigenen Folien (Beratung und Kinderschutz, Konferenzen, Empfang und Mensa, Schulleben).
 
-## „Sicherheit, Datenschutz und Betrieb“ (designneutrale Quelle, zwei Designs)
+## „Sicherheit, Datenschutz und Betrieb“
 
-Der Inhalt steht designneutral in `sicherheit-datenschutz-betrieb/inhalt.json` (Folientyp `titel`/`inhalt`, Elemente `karten`, `spalten`,
-`schritte`, `begriffe`, `grundsatz` sowie die Diagramme `standort`, `anbindung`, `protokollkette`; Symbole mit neutralen Namen aus
-`sicherheit-datenschutz-betrieb/symbole.py`). Daraus entstehen zwei Fassungen:
-
-- **SchulPerfekt-Design:** `python docs/praesentation/sicherheit-datenschutz-betrieb/symbole.py` (nur nach Symboländerungen, braucht `resvg-py`),
-  `python docs/praesentation/sicherheit-datenschutz-betrieb/folien.py` (schreibt `folien.json`), dann `python werkzeuge/praesentation.py sicherheit-datenschutz-betrieb`.
-- **VhsPerfekt-Design:** `python werkzeuge/praesentation_vhsperfekt.py docs/praesentation/sicherheit-datenschutz-betrieb/inhalt.json <VhsPerfekt-Praesentation.pptx> <ziel.pptx>`.
-  Die VhsPerfekt-Vorlage wird nur gelesen; Titel- und Inhaltsfolie sowie die Bausteine (Karten, Drei-Karten, Spalten, Stationen, Pillen,
-  Grundsatz-Balken) werden daraus geklont und befüllt. Die Diagramme werden dort auf Karten bzw. Spalten abgebildet.
-  Ablage im vhsperfekt-Repo: `docs/praesentation/sicherheit-datenschutz-betrieb-vhsperfekt.pptx` und `.pdf` (PDF mit PowerPoint).
+Gemeinsam für alle Anwendungen auf Basis von webkern, gepflegt im webkern-Repository
+([PDF](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)).
+Was davon in SchulPerfekt gilt: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).

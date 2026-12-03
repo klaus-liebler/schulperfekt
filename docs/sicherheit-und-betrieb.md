@@ -1,90 +1,119 @@
 # SchulPerfekt – Sicherheit und Betrieb
 
-> **Für Technik, Datenschutz und IT-Betrieb des Schulträgers.** Wer sich nur für die Funktionen interessiert, springt direkt zu
-> den [34 Modulen](../README.md#die-34-module-auf-einen-blick). Die Zielarchitektur steht in
-> [architektur.md](spezifikation/architektur.md), die Servereinrichtung in [README-server.md](../deploy/server/README-server.md).
+> **Für Technik, Datenschutz und IT-Betrieb des Schulträgers.** Zielbild, Anforderungen und Präsentation stehen gemeinsam für
+> alle Systeme auf Basis von webkern:
+> [Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) ·
+> [Zielbild](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/zielbild.md) ·
+> [Anforderungen WK-…](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md).
+> Diese Seite nennt nur, was in SchulPerfekt anders ist (Systemprofil), und wie weit das Zielbild umgesetzt ist (Ist-Stand).
+> Architektur: [architektur.md](spezifikation/architektur.md), Servereinrichtung: [README-server.md](../deploy/server/README-server.md).
 
-Stand: 26.11.2026, abgeglichen mit Code und Konfiguration im Repository (nicht mit einem laufenden Server).
-✅ umgesetzt · ⚠️ teilweise · ❌ nicht umgesetzt · 🔜 geplant
+## Systemprofil
 
-Wichtig zur Einordnung: Der Abschnitt „Sicherheit“ in `architektur.md` beschreibt den Zielzustand (u. a. „Anmeldung per OIDC“,
-„CSP ohne Inline-Skripte“). Diese Seite beschreibt, was davon heute im Code steckt.
-
-## Auf einen Blick
-
-| Ebene | Stand in einem Satz |
+| Punkt | In SchulPerfekt |
 |---|---|
-| Netz | Eigener Server je Träger; ufw mit 80/443, SSH wahlweise nur aus einem Netz; Anwendung und PostgreSQL nur lokal bzw. im Docker-Netz. |
-| Webserver (nginx) | TLS 1.2/1.3, HSTS, nosniff, Referrer-Policy, optional mTLS für Geräte; **kein `server_tokens off`, keine CSP, kein `limit_req`**. |
-| Anwendung | Rechte im Dienst, Row-Level Security in PostgreSQL als zweite Linie, Antiforgery, EF Core; **keine CSP und kein Rate-Limit in der Anwendung**. |
-| Anmeldung | Lokales Passwort mit TOTP als zweitem Faktor; OIDC/SAML im Konzept, **nicht im Code**. |
-| Daten | **AES-256-GCM-Feldverschlüsselung** für Gesundheit/Notfall, Verbandbuch, Förder- und Beratungstexte sowie TOTP-Geheimnisse; Schlüssel außerhalb der Datenbank. Krankmeldungen sind **nicht** verschlüsselt. |
-| Betrieb | Docker Compose (App + PostgreSQL 17), nächtliches `pg_dump` mit Rücksicherungsprobe, hash-verkettetes Protokoll; Logs nur lokal. |
+| Öffentliche Teile (WK-106) | Elternportal und Eltern-App, PWA für Lehrkräfte und Kinder, Geräteanmeldung, Anmeldung |
+| Typischer Identitätsdienst | Identitätsdienst des Landes (z. B. LOGINEO NRW, soweit angebunden) oder des Schulträgers (Entra ID, Keycloak); Eltern per Zugangsbrief |
+| Privilegierte Rollen (WK-308) | Schulleitung, Vertretungsplanung, Stundenplanung, Systemverwaltung (FK-01 R6) |
+| Vier-Augen-Schritte (WK-314) | Löschläufe, Exporte, Aufnahmeentscheidungen, Zahlungsfreigaben |
+| Mandanten (WK-402) | mehrere Schulen je Installation, getrennt durch Spalte `SchuleId` und Row-Level Security |
+| Besonders schutzbedürftige Daten (WK-401, WK-403) | Gesundheits- und Notfallangaben, Verbandbuch, Krankmeldungen, Förder- und Beratungstexte, sonderpädagogischer Förderbedarf |
+| Löschfristen nach (WK-409) | SchulG NRW, VO-DV I und II (Landesprofil) |
+| Freigeschaltete Fremddienste (WK-107) | keine (Cloud-KI nur mit pseudonymisierten Daten und nur nach Freischaltung, FK-10) |
+| Zusätzlich | Gerätezertifikate (mTLS) für Schulgeräte; Signatur ausgehender Dokumente (NFA-19) |
 
-## 1. Netz und Erreichbarkeit
+## Ist-Stand
 
-| Punkt | Stand | Umsetzung / offen |
+Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht mit einem laufenden Server).
+✅ umgesetzt · ⚠️ teilweise · ❌ nicht umgesetzt. Lücken stehen als NFA-22 bis NFA-29 in den
+[nichtfunktionalen Anforderungen](spezifikation/anforderungen/08-nichtfunktionale-anforderungen.md#sicherheit-und-betrieb-umsetzung-des-zielbilds).
+
+### 1. Infrastruktur
+
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Nur intern / VPN | ⚠️ | Nicht vorgesehen: Eltern-App und Portal brauchen Internetzugang. Für die Verwaltungsoberfläche wäre eine Beschränkung per `allow`/`deny` auf das Schulnetz möglich, ist aber nicht eingerichtet. |
-| Host-Firewall | ✅/⚠️ | `deploy/server/schritte/05-firewall.sh`: `deny incoming`, 80/443 offen. SSH **nur dann** auf ein Netz beschränkt, wenn es beim Aufruf angegeben wird, sonst von überall. |
-| Anwendung nur lokal | ✅ | Kestrel bzw. Container nur auf `127.0.0.1:<PORT>` (Deploy-Kit, `deploy/server/konfiguration.env`; liebler: 5083). |
-| Datenbank nicht im Netz | ✅ | PostgreSQL ohne veröffentlichten Port, nur im Compose-Netz. |
-| Proxy-Köpfe | ✅ | `X-Forwarded-*` und `X-Client-Zertifikat` gelten nur aus `Proxy:Netze`; nginx setzt `X-Client-Zertifikat` leer, außer unter `/geraet/`. |
+| WK-101 | ✅ | Deploy-Kit (`deploy/server`): framework, self-contained, docker. |
+| WK-102 | ✅ | PostgreSQL 17 im eigenen Container, kein veröffentlichter Port. |
+| WK-103 | ✅ | Kestrel bzw. Container nur auf `127.0.0.1`. |
+| WK-104 | ✅ | `X-Forwarded-*` und `X-Client-Zertifikat` nur aus `Proxy:Netze`. |
+| WK-105 | ✅ | nginx-Vorlagen (`deploy/server/nginx/`) und Einrichtungsskript. |
+| WK-106 | ❌ | Keine Netzbeschränkung in der Anwendung. → NFA-22 |
+| WK-107 | ✅ | Keine Telemetrie, keine Herstellerverbindung. |
+| Gerätezertifikate | ✅ vorbereitet | `ssl_verify_client optional`, aktiv, sobald die Schul-CA hinterlegt ist; die Anwendung prüft, dass Token und Zertifikat zusammenpassen. |
 
-## 2. Webserver (nginx)
+### 2. Webschutz
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| TLS 1.2/1.3, HTTP → HTTPS | ✅ | `deploy/server/nginx/schulperfekt.conf`. |
-| HSTS, nosniff, Referrer-Policy | ✅ | `schulperfekt.conf`. |
-| CSP, X-Frame-Options | ❌ | Weder in nginx noch in der Anwendung gesetzt. |
-| `server_tokens off` | ❌ | Fehlt in `schulperfekt.conf`. |
-| Rate-Limit | ❌ | Kein `limit_req`; auch in der Anwendung kein Rate-Limiter und keine Anmeldebremse gefunden. |
-| `client_max_body_size` | ✅ | 20 MB. |
-| Gerätezertifikate (mTLS) | ✅ vorbereitet | `ssl_verify_client optional`, aktiv, sobald die Schul-CA hinterlegt ist. |
+| WK-201 | ⚠️ | HSTS nur in der nginx-Vorlage, nicht in der Anwendung. → NFA-23 |
+| WK-202 | ❌ | Keine CSP und kein `frame-ancestors` in der Anwendung; nosniff und Referrer-Policy nur in nginx. → NFA-23 |
+| WK-203 | ❌ | Kein Rate-Limiter in der Anwendung. → NFA-23 |
+| WK-204 | ✅ | Anmeldebremse je IP und Kennung (`Zugang/Registrierung.cs`). |
+| WK-205 | ✅ | EF Core mit Parametern, Antiforgery. |
+| WK-206 | ⚠️ | Uploads mit Größenlimit, Dateisignatur teilweise geprüft; Formelschutz für CSV und DTD-Sperre für XML nicht gefunden. → NFA-23 |
+| WK-207 | ⚠️ | TLS 1.2/1.3 und Umleitung in der Vorlage; `server_tokens off` und `limit_req` fehlen in `schulperfekt.conf`. → NFA-23 |
 
-## 3. Anwendung
+### 3. Anmeldung und Rechte
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Rechte im Dienst | ✅ | `Rechtepruefer` je Tätigkeit und Datenkategorie; Lesezugriffe auf sensible Kategorien werden protokolliert. |
-| Mandantentrennung | ✅ | Spalte `SchuleId` plus Row-Level Security (`schule_trennen`) als zweite Linie. |
-| SQL-Injection, CSRF | ✅ | EF Core; Antiforgery (`Startkonfiguration.cs`). |
-| Protokoll | ✅ | Nur Einfügen, Prüfsummenkette (NFA-14), eigene Verbindung. |
+| WK-301 | ✅ | ASP.NET Core Identity (`Zugang/`, `AddAnmeldung` in `Startkonfiguration.cs`). |
+| WK-302 | ✅ | `Anmeldung:Verfahren` (Saml, Oidc, Passwort, Passkey), getrennte Kacheln. |
+| WK-303 | ✅ | Sustainsys.Saml2 (`Zugang/Saml.cs`). Nicht gegen den Identitätsdienst des Landes geprüft. |
+| WK-304 | ✅ | OpenID Connect mit Code-Flow. Nicht gegen einen echten Anbieter geprüft. |
+| WK-305 | ✅ | Mindestlänge 12; Zugangsbrief-Codes nur als SHA-256. |
+| WK-306 | ✅ | Identity-Sperre nach Fehlversuchen. |
+| WK-307 | ✅ | TOTP mit Wiederherstellungscodes; Geheimnis verschlüsselt. |
+| WK-308 | ✅ | Pflicht für die privilegierten Rollen laut Systemprofil (`SchulPerfektBruecke.PflichtZumZweitenFaktor`). |
+| WK-309 | ✅ | Passkeys mit Nutzerprüfung im Gerät. |
+| WK-310 | ✅ | `Anmeldung:MfaBeiSsoVerlangen`. |
+| WK-311 | ✅ | Sicherheitsstempel, Prüfung jede Minute. |
+| WK-312 | ✅ | Klick-Anmeldung nur in Lerninstanz, Schulungsbetrieb und Entwicklung; das Ausrollen bricht bei eingeschalteter Testanmeldung ab. |
+| WK-313 | ✅ | `Rechtepruefer` je Tätigkeit und Datenkategorie im Dienst. |
+| WK-314 | ⚠️ | Vier-Augen-Prinzip für Aufnahme und Zahlungsfreigaben; für Löschläufe und Exporte nicht gefunden. → NFA-24 |
+| WK-315 | ⚠️ | Passwortkonto mit TOTP möglich, aber kein ausgewiesenes Notfallkonto. → NFA-24 |
+| WK-316 | ❌ | Kein Einrichtungscode für das erste Konto. → NFA-24 |
+| WK-317 | ✅ | Zugangsbrief mit Einmalcode für Eltern (`KontoDienst`). |
 
-## 4. Anmeldung
+### 4. Daten
 
-| Verfahren | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Lokales Passwort | ✅ | PBKDF2-SHA256 mit Salz, Vergleich in konstanter Zeit (`KontoDienst.cs`). |
-| Zweiter Faktor TOTP | ✅ | RFC 6238; das TOTP-Geheimnis liegt verschlüsselt in der Datenbank. Rollen mit Freigaben brauchen den zweiten Faktor (FK-01 R6). |
-| Einmalcode für Eltern | ✅ | Code nur als SHA-256. |
-| OIDC/SAML (z. B. Landesportal, Entra ID) | 🔜 | Im Datenmodell vorgesehen (`Anmeldeverfahren` mit Art und externer Kennung), im Code nicht angebunden. |
-| Testanmeldung | ✅ | Klick-Anmeldung nur in einer Lerninstanz bzw. im Schulungsbetrieb; `Anmeldung__Testanmeldung=true` in der Umgebungsdatei bricht das Ausrollen ab (Deploy-Kit, `VERBOTEN_MUSTER`). |
-| Mehrere Verfahren je Instanz | 🔜 | Gemeinsamer Baustein für alle vier Systeme in Planung. |
+| WK-401 | ✅ | Datenkategorien im Rechtemodell; Lesezugriffe auf sensible Kategorien werden protokolliert. |
+| WK-402 | ✅ | Row-Level Security (`schule_trennen`) auf allen Tabellen mit `SchuleId`, eigene Datenbankrolle der Anwendung. |
+| WK-403 | ⚠️ | AES-256-GCM (`Schluesseldienst` in `Infrastructure/Betrieb/Grunddienste.cs`) für Gesundheit und Notfall, Verbandbuch, Förder- und Beratungstexte, TOTP-Geheimnisse. **Nicht** verschlüsselt: Krankmeldungen samt Bemerkung, sonderpädagogische Angaben. → NFA-25 |
+| WK-404 | ❌ | Ein Schlüssel für alle Felder und Schulen, ohne Schlüsselversion und Rotation, kein Schlüssel je Schule. → NFA-25 |
+| WK-405 | ⚠️ | Schlüssel aus Konfiguration bzw. `feldschluessel.txt` im Datenordner, nicht als systemd-Credential bzw. Docker Secret. → NFA-25 |
+| WK-406 | ✅ | `pg_dump` nachts und vor jedem Update, `age`-Verschlüsselung und Kopie außer Haus per Konfiguration (Kit). |
+| WK-407 | ✅ | Rücksicherungsprobe bei jeder Sicherung, Stand unter „Betriebsstand“. |
+| WK-408 | ⚠️ | Keine Gesamtauskunft nach Art. 15 auf Knopfdruck gefunden. → NFA-26 |
+| WK-409 | ⚠️ | Löschfristen nur in einzelnen Modulen (Campus, Telefonie), kein allgemeiner Löschlauf. → NFA-26 |
+| WK-410 | ✅ | Pseudonyme aus dem Hash der Id (NFA-20). |
 
-## 5. Daten und Verschlüsselung
+### 5. Betrieb
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Feldverschlüsselung | ✅ | AES-256-GCM in der Anwendung (`Schluesseldienst` in `Infrastructure/Betrieb/Grunddienste.cs`), Spalten als `bytea`. Details: [Fachkonzept 00, Feldverschlüsselung](spezifikation/fachkonzepte/00-grundlagen.md#feldverschlüsselung-technik-und-schlüssel). |
-| Was verschlüsselt ist | ⚠️ | Gesundheits- und Notfallangaben (`GesundheitDienst`), Unfälle/Verbandbuch (`UnfallDienst`), Texte der Förderplanung (`FoerderDienst`), Beratungsnotizen (`BeratungDienst`), TOTP-Geheimnisse. **Nicht** verschlüsselt: Krankmeldungen samt Bemerkung (`KommunikationDienst`) und sonderpädagogische Angaben (`SonderpaedagogikDienst`). |
-| Schlüsselverwaltung | ⚠️ | Ein Schlüssel für alle Felder und alle Schulen, keine Schlüsselversion, keine Rotation. |
-| Sicherungen verschlüsselt | ❌ | `pg_dump`-Dateien liegen unverschlüsselt (0600, root) in `/var/backups/schulperfekt`; verschlüsselte Felder bleiben darin verschlüsselt. |
+| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Der Kit-Stand weicht von den anderen Systemen ab (`kit-abgleich.ps1`). → NFA-29 |
+| WK-502 | ⚠️ | `EnsureCreated` mit Prüfwert, keine EF-Migrationen (NFA-17: ab dem ersten Produktivbetrieb). |
+| WK-503 | ✅ | systemd-Härtung bzw. Container ohne Root (Kit). |
+| WK-504 | ✅ | SHA-256 und SBOM je Paket. |
+| WK-505 | ⚠️ | Neues Abbild bei jedem Ausrollen; Abhängigkeitsprüfung nicht in der CI. → NFA-27 |
+| WK-506 | ⚠️ | Serilog-Dateien und Container-Ausgabe; kein JSON-Format. → NFA-27 |
+| WK-507 | ❌ | Kein OpenTelemetry. → NFA-27 |
+| WK-508 | ❌ | Kein `/metrics`. → NFA-27 |
+| WK-509 | ❌ | `/gesund` antwortet statisch, ohne Datenbankprüfung. → NFA-27 |
+| WK-510 | ⚠️ | Testanmeldung wird beim Ausrollen geprüft; keine allgemeine Meldung von Lockerungen beim Start. → NFA-28 |
 
-## 6. Betrieb
+### 6. Audit
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Auslieferung | ✅ | Gemeinsames Deploy-Kit (seit 28.11.2026, wie ProfOMat, FraktionPerfekt, VhsPerfekt): nativ mit vorhandener ASP.NET-Core-Runtime 11, self-contained oder als Container; PostgreSQL 17 als eigener Container; Prüflauf, Sicherung mit Rücksicherungsprobe, Beobachtung und automatischer Rückweg. |
-| Datenbankschema | ⚠️ | `EnsureCreated` mit Prüfwert, **keine EF-Migrationen** (laut NFA-17 ab dem Produktivbetrieb). |
-| Sicherung | ✅ | Nächtlich `pg_dump` (14 Tage, 8 Wochen), SHA-256, Rücksicherungsprobe, Stand unter „Betriebsstand“. |
-| Patch-Management | ⚠️ | Neues Abbild bei jedem Ausrollen; Ubuntu-Updates und NuGet-Prüfung nicht automatisiert. |
-| Logs und Monitoring | ⚠️ | Serilog-Dateien (30 Tage) im Datenvolume und Container-Ausgabe. `/gesund` antwortet statisch, ohne Datenbankprüfung. Kein zentraler Log-Server, keine Metriken. |
-
-## Nächste Schritte
-
-1. CSP und Sicherheitsheader wie in VhsPerfekt, Rate-Limit und Anmeldebremse, `server_tokens off`.
-2. OIDC/SAML neben Passwort + TOTP, je Instanz freischaltbar.
-3. Feldverschlüsselung auf alle Felder der Kategorie „besonders“ ausdehnen, Schlüsselversion und Rotation.
-4. EF-Migrationen, verschlüsselte Sicherungen, Log-Versand und Metriken.
+| WK-601 | ⚠️ | Protokoll nur anfügend mit Prüfsummenkette (NFA-14), eigene Verbindung; kein getrenntes Sicherheitsprotokoll. → NFA-28 |
+| WK-602 | ❌ | → NFA-28 |
+| WK-603 | ❌ | Keine Rolle „Revision“. → NFA-28 |
+| WK-604 | ❌ | Kein Sicherheitsbericht. → NFA-28 |
+| WK-605 | ❌ | Rollen-Rechte-Matrix nicht aus dem Code erzeugt. → NFA-28 |
+| WK-606 | ✅ | `deploy/server/werkzeuge/pruefer-konto.sh`. |
+| WK-607 | ❌ | Kein `security.txt`. → NFA-28 |
+| WK-608 | ⚠️ | DSFA je Modul vorbereitet (NFA-08); TOM und ASVS-Checkliste fehlen. → NFA-28 |

@@ -43,14 +43,15 @@ Sicherheit und Notfall, Gebäude, Geräte, Schulträger und Schulaufsicht.
 
 | Ebene | Stand in einem Satz |
 |---|---|
-| Netz | Eigener Server je Träger; ufw mit 80/443, SSH wahlweise nur aus einem Netz; Anwendung und PostgreSQL nur lokal bzw. im Docker-Netz. |
-| Webserver (nginx) | TLS 1.2/1.3, HSTS, nosniff, Referrer-Policy, optional mTLS für Geräte; **kein `server_tokens off`, keine CSP, kein `limit_req`**. |
-| Anwendung | Rechte im Dienst, Row-Level Security in PostgreSQL als zweite Linie, Antiforgery, EF Core; **keine CSP und kein Rate-Limit in der Anwendung**. |
-| Anmeldung | Lokales Passwort mit TOTP als zweitem Faktor; OIDC/SAML im Konzept, **nicht im Code**. |
-| Daten | **AES-256-GCM-Feldverschlüsselung** für Gesundheit/Notfall, Verbandbuch, Förder- und Beratungstexte sowie TOTP-Geheimnisse; Schlüssel außerhalb der Datenbank. Krankmeldungen sind **nicht** verschlüsselt. |
-| Betrieb | Docker Compose (App + PostgreSQL 17), nächtliches `pg_dump` mit Rücksicherungsprobe, hash-verkettetes Protokoll; Logs nur lokal. |
+| Netz | Anwendung und PostgreSQL 17 nur lokal bzw. im Container-Netz; Gerätezertifikate (mTLS) vorbereitet. |
+| Webschutz | Antiforgery, EF Core, Anmeldebremse; **CSP, Rate-Limit und `server_tokens off` fehlen noch**. |
+| Anmeldung | ASP.NET Core Identity: SAML, OIDC, Passwort + TOTP, Passkeys je Instanz schaltbar; zweiter Faktor Pflicht für Rollen mit Freigaben. |
+| Daten | Row-Level Security je Schule; AES-256-GCM-Feldverschlüsselung für die meisten besonders schutzbedürftigen Felder (Krankmeldungen noch nicht). |
+| Betrieb | Deploy-Kit mit Prüfphase und Rückweg, nächtliches `pg_dump` mit Rücksicherungsprobe und `age`; noch keine Metriken. |
 
-Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
+Zielbild, Anforderungen und Präsentation gelten gemeinsam für alle Anwendungen auf Basis von webkern
+([Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)).
+Systemprofil und Stand je Anforderung mit Fundstellen im Code: [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
 
 ## Grundsätze
 
@@ -161,6 +162,7 @@ Mit echten Bildschirmfotos der laufenden Anwendung (erfundene Daten), gebaut aus
 | Eine turbulente Schulwoche | alle – die Geschichte einer Woche an der Lindenhofschule | [PPTX](docs/praesentation/schulwoche/schulwoche.pptx) · [PDF](docs/praesentation/schulwoche/schulwoche.pdf) · [Drehbuch](docs/praesentation/schulwoche/drehbuch.md) |
 | Für die Schulleitung | Schulleitungen | [PPTX](docs/praesentation/schulleitung/schulleitung.pptx) · [PDF](docs/praesentation/schulleitung/schulleitung.pdf) |
 | Für den Schulträger | Stadtverwaltung als Schulträger | [PPTX](docs/praesentation/schultraeger/schultraeger.pptx) · [PDF](docs/praesentation/schultraeger/schultraeger.pdf) |
+| Sicherheit, Datenschutz und Betrieb | IT-Leitung und Datenschutzbeauftragte des Schulträgers (gemeinsam für alle Anwendungen auf Basis von webkern) | [PDF](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) · [was in SchulPerfekt gilt](docs/sicherheit-und-betrieb.md) |
 
 ## Technik
 
