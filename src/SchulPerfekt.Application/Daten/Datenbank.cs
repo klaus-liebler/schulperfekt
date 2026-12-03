@@ -13,7 +13,7 @@ namespace SchulPerfekt.Application.Daten;
 /// (Ausschlussbedingungen, Collation, nur-anhängendes Protokoll) ergänzt die Infrastruktur.
 /// </summary>
 public abstract class Datenbank(DbContextOptions optionen)
-    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Zugang.Anmeldekonto, Guid,
+    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Webkern.Sicherheit.Anmeldekonto, Guid,
         Microsoft.AspNetCore.Identity.IdentityUserClaim<Guid>, Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid>,
         Microsoft.AspNetCore.Identity.IdentityUserToken<Guid>, Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>(optionen)
 {
@@ -54,7 +54,7 @@ public abstract class Datenbank(DbContextOptions optionen)
     protected override void OnModelCreating(ModelBuilder modell)
     {
         base.OnModelCreating(modell);   // ASP.NET Core Identity (Anmeldekonten, Verknüpfungen, Passkeys …; Baustein Zugang)
-        Zugang.AnmeldeModell.Konfigurieren(modell);
+        Webkern.Sicherheit.AnmeldeModell.Konfigurieren(modell);
         foreach (var typ in Entitaetstypen)
         {
             var e = modell.Entity(typ);

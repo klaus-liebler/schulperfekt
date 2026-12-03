@@ -10,7 +10,7 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Mandanten;
 using SchulPerfekt.Domain.Personen;
-using SchulPerfekt.Application.Zugang;
+using Webkern.Sicherheit;
 using SchulPerfekt.Web.Zugang;
 
 namespace SchulPerfekt.Web.Sicherheit;
@@ -37,7 +37,7 @@ public static class AnmeldeEndpunkte
             }
 
             var konto = await db.Q<Konto>().SingleAsync(k => k.Id == fach.Id);
-            await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), Zugang.Anmeldeart.Test, mfa: false);
+            await abschluss.AnmeldenAsync(await zugaenge.SicherstellenAsync(fach), Anmeldeart.Test, mfa: false);
             return Results.LocalRedirect("~" + ZielFuer(konto, Sicher(form["ReturnUrl"])));
         }).DisableAntiforgery();
 
@@ -115,8 +115,8 @@ public static class AnmeldeEndpunkte
         }).DisableAntiforgery();
     }
 
-    private static Zugang.Anmeldeart ArtDerSitzung(ClaimsPrincipal p)
-        => Enum.TryParse<Zugang.Anmeldeart>(p.FindFirstValue(ClaimTypes.AuthenticationMethod), out var art) ? art : Zugang.Anmeldeart.Passwort;
+    private static Anmeldeart ArtDerSitzung(ClaimsPrincipal p)
+        => Enum.TryParse<Anmeldeart>(p.FindFirstValue(ClaimTypes.AuthenticationMethod), out var art) ? art : Anmeldeart.Passwort;
 
     private static string Sicher(string? ziel) => string.IsNullOrWhiteSpace(ziel) || !ziel.StartsWith('/') || ziel.StartsWith("//", StringComparison.Ordinal) ? "/" : ziel;
 

@@ -9,6 +9,8 @@ using SchulPerfekt.Domain.Mandanten;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Web.Sicherheit;
 
+using Webkern.Sicherheit;
+
 namespace SchulPerfekt.Web.Zugang;
 
 /// <summary>

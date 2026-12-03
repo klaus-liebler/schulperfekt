@@ -24,7 +24,7 @@ public static class Anspruch
     public static bool MitZweitemFaktor(ClaimsPrincipal p)
     {
         ArgumentNullException.ThrowIfNull(p);
-        return p.HasClaim("amr", "mfa") || p.HasClaim(ClaimTypes.AuthenticationMethod, nameof(Zugang.Anmeldeart.Test));
+        return p.HasClaim("amr", "mfa") || p.HasClaim(ClaimTypes.AuthenticationMethod, nameof(Webkern.Sicherheit.Anmeldeart.Test));
     }
 
     /// <summary>Überträgt die Anmeldung auf den Ausführungskontext eines Dienstbereichs.</summary>

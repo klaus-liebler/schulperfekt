@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using SchulPerfekt.Application.Zugang;
+using Webkern.Sicherheit;
 using SchulPerfekt.Infrastructure.Persistenz;
 
 namespace SchulPerfekt.Tests.Gemeinsam;

@@ -3,11 +3,12 @@
 > **Seit 01.12.2026: ein Aufruf für Erstinstallation und Update.** `deploy.ps1 -Server <ziel>` ist Pflicht; der Lauf lädt das Kit
 > einmal hoch, prüft auf dem Server umfassend vor (ändert nichts), zeigt den Plan und setzt ihn nach „ja“ um – Einrichten und
 > Datenbank-Container nur, wenn sie fehlen. Trockenlauf: `-NurPruefen`; Tests nur noch mit `-Tests`. Alle Optionen:
-> [`deploy/server/README.md`](README.md) bzw. `Get-Help .\deploy\server\deploy.ps1 -Detailed`.
+> [`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md) bzw. `Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed`.
 
 Seit 28.11.2026 rollt SchulPerfekt mit dem **gemeinsamen Deploy-Kit** aus, wie ProfOMat, FraktionPerfekt und VhsPerfekt. Beschreibung des
-Kits (Ablauf, Prüfungen, Rückweg, Betriebsarten framework/self-contained/docker, Simulation): [`README.md`](README.md). Kit-Dateien nie hier
-allein ändern, sondern in einem Repo ändern, Simulation laufen lassen und mit `kit-abgleich.ps1 -Quelle <repo> -Uebernehmen` übernehmen.
+Kits (Ablauf, Prüfungen, Rückweg, Betriebsarten framework/self-contained/docker, Simulation):
+[`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md). Das Kit liegt nur in webkern (Submodul
+`extern/webkern`); `deploy/server/deploy.ps1` ruft es auf. Zusätzliche Schritte von SchulPerfekt liegen in `schritte/`.
 
 > **Jeder Schritt auf einem Server nur nach Klaus' Go.** Bei jedem Schritt eine zweite SSH-Sitzung offen lassen.
 

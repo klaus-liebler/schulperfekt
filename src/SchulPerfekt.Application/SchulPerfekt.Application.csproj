@@ -8,6 +8,7 @@
     <ProjectReference Include="..\SchulPerfekt.Domain\SchulPerfekt.Domain.csproj" />
     <ProjectReference Include="..\SchulPerfekt.Fachregeln\SchulPerfekt.Fachregeln.csproj" />
     <ProjectReference Include="..\SchulPerfekt.Planung\SchulPerfekt.Planung.csproj" />
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit.Daten\Webkern.Sicherheit.Daten.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SchulPerfekt.Application.Tests" />

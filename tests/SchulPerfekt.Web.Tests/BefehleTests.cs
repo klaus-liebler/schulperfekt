@@ -31,14 +31,14 @@ public sealed class BefehleTests
     [Fact]
     public void Jede_Seite_hat_einen_Befehl_oder_ist_ausgenommen()
     {
-        Routenabdeckung.Fehlende(Register, typeof(App).Assembly).ShouldBeEmpty();
-        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
     }
 
     [Fact]
     public void Jede_Ansicht_hat_eine_feste_Nummer()
     {
-        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
         Register.Befehle.Where(b => b.Ziel is not null).ShouldAllBe(b => b.Nummer != null);
         Hauptmenue.Punkte(_ => true, testanmeldung: true).ShouldAllBe(p => p.Nummer != null);
     }

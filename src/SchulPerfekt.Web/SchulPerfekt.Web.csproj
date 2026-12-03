@@ -31,6 +31,7 @@
   <ItemGroup>
     <!-- Gemeinsame Bausteine (Git-Submodul extern/webkern): Befehlssuche und Tastaturbefehle -->
     <ProjectReference Include="..\..\extern\webkern\src\Webkern.Oberflaeche\Webkern.Oberflaeche.csproj" />
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit\Webkern.Sicherheit.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SchulPerfekt.Web.Tests" />

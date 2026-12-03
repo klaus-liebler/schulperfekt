@@ -39,7 +39,7 @@ nur die Lücken von SchulPerfekt; der Stand je WK-Nummer steht in [sicherheit-un
 | NFA-26 | Betroffenenrechte | Auskunft nach Art. 15 DSGVO als Gesamtexport je Person; Löschfristen je Datenart aus dem Landesprofil mit allgemeinem Löschlauf (WK-408, WK-409; konkretisiert NFA-08). |
 | NFA-27 | Betriebsanbindung | Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit` (mit Datenbank), `/gesund/version` (WK-505 bis WK-509). |
 | NFA-28 | Prüfbarkeit | Getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, TOM und ASVS-Checkliste (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
-| NFA-29 | Deploy-Kit | Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-501). |
+| NFA-29 | Deploy-Kit | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in webkern (`extern/webkern`). |
 
 ### Umsetzungsstand NFA-21 (22.11.2026)
 
