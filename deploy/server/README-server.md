@@ -1,6 +1,7 @@
 # SchulPerfekt bereitstellen (Runbook)
 
-> **Seit 01.12.2026: ein Aufruf für Erstinstallation und Update.** `deploy.ps1 -Server <ziel>` ist Pflicht; der Lauf lädt das Kit
+> **Seit 01.12.2026: ein Aufruf für Erstinstallation und Update.** Aufruf `.\deploy\server\deploy.ps1` – das Ziel steht als `SERVER="…"` in
+> `deploy/server/konfiguration.lokal.env` (nicht im Repository), `-Server <ziel>` überschreibt es für einen Lauf; der Lauf lädt das Kit
 > einmal hoch, prüft auf dem Server umfassend vor (ändert nichts), zeigt den Plan und setzt ihn nach „ja“ um – Einrichten und
 > Datenbank-Container nur, wenn sie fehlen. Trockenlauf: `-NurPruefen`; Tests nur noch mit `-Tests`. Alle Optionen:
 > [`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md) bzw. `Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed`.
@@ -27,11 +28,11 @@ SchulPerfekt-eigen sind `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`
 | Gerätezertifikate | **aus** (`Geraete__ZertifikatPflicht=false`): mTLS gilt in nginx für den ganzen Server-Block und damit für alle Anwendungen auf liebler. Die Geräteverwaltung zeigt dazu einen gelben Hinweis |
 
 ```powershell
-.\deploy\server\deploy.ps1 -Server <ziel> -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx-Einbindung liebler.d/schulperfekt.conf
-.\deploy\server\deploy.ps1 -Server <ziel> -Schritt postgresql    # Datenbank-Container, Passwort, Verbindung
+.\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx-Einbindung liebler.d/schulperfekt.conf
+.\deploy\server\deploy.ps1 -Schritt postgresql    # Datenbank-Container, Passwort, Verbindung
 ssh -t liebler "sudo htpasswd -cB /etc/nginx/schulperfekt.htpasswd schul-test"   # Zugangspasswort (Benutzer für alle Tester)
-.\deploy\server\deploy.ps1 -Server <ziel> -NurPruefen               # Trockenlauf
-.\deploy\server\deploy.ps1 -Server <ziel>                        # testen, bauen, hochladen, einspielen (Erststart mit Demoschulen: einige Minuten)
+.\deploy\server\deploy.ps1 -NurPruefen               # Trockenlauf
+.\deploy\server\deploy.ps1                        # testen, bauen, hochladen, einspielen (Erststart mit Demoschulen: einige Minuten)
 ```
 
 **Erster Zugang:** Link zum Passwort-Setzen für die Systemverwaltung der Demoschule (`leon.martens`), danach zweiter Faktor – Befehl in
