@@ -125,7 +125,11 @@ public sealed class UnterrichtTests(UnterrichtUmgebung umgebung)
             var u = s.ServiceProvider.GetRequiredService<UnterrichtDienst>();
             (await u.AktivierenAsync(klasse2b, profil)).Meldung.ShouldContain("automatisch zurück");
             var laufend = (await u.LaufendeAsync()).ShouldHaveSingleItem();
-            laufend.Geraete.ShouldBe(1, "nur das Schulgerät");
+            // Andere Tests der Sammlung richten je nach Reihenfolge weitere Schultablets in der 2b ein; gezählt werden alle
+            // eingerichteten Geräte der Klasse außer dem Privatgerät.
+            var geraete = await s.ServiceProvider.GetRequiredService<BildschirmDienst>().GeraeteAsync(klasse2b);
+            geraete.ShouldContain(g => g.GeraetId == privat.Id && g.Eingerichtet);
+            laufend.Geraete.ShouldBe(geraete.Count(g => g.Eingerichtet) - 1, "nur Schulgeräte, nicht das Privatgerät");
             aktivierung = laufend.Id;
         }
 
