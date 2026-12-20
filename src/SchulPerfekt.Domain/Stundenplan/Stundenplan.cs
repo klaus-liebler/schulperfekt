@@ -66,10 +66,19 @@ public enum Kalendertagart
     Feiertag,
     [Description("beweglicher Ferientag")]
     BeweglicherFerientag,
-    [Description("pädagogischer Tag")]
+    [Description("unterrichtsfreier Tag (Konferenz, Fortbildung, pädagogischer Tag)")]
     PaedagogischerTag,
     Sondertag,
     Termin,
+}
+
+/// <summary>Woher ein Kalendereintrag stammt; ein Ferienimport ersetzt nur Ferienkalender und Feiertagsberechnung (UC-301).</summary>
+public enum Kalenderherkunft
+{
+    Ferienkalender,
+    [Description("berechnet")]
+    Feiertagsberechnung,
+    Schule,
 }
 
 /// <summary>Eintrag des Kalenderstands (Datum bzw. Zeitraum, Art, Bezeichnung, Herkunft).</summary>
@@ -89,8 +98,11 @@ public class Kalendereintrag
 
     public string Bezeichnung { get; set; } = string.Empty;
 
-    /// <summary>„Landesprofil“ oder „Schule“.</summary>
-    public string Herkunft { get; set; } = string.Empty;
+    /// <summary>Amtliche Kalenderdatei, Feiertagsberechnung oder Schule.</summary>
+    public Kalenderherkunft Herkunft { get; set; }
+
+    /// <summary>UID aus der Kalenderdatei, um den Zeitraum beim nächsten Import wiederzuerkennen; nur bei Herkunft Ferienkalender.</summary>
+    public string? Kennung { get; set; }
 
     /// <summary>Sondertage gelten für alle Lerngruppen, außer es gibt Einträge in <see cref="KalendereintragLerngruppe"/>.</summary>
     public bool FuerAlle { get; set; } = true;

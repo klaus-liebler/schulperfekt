@@ -18,6 +18,7 @@ public sealed class Landesprofilspeicher : ILandesprofile
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
         NumberHandling = JsonNumberHandling.AllowReadingFromString,
+        Converters = { new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false) },
     };
 
     private readonly Dictionary<string, Landesprofil> profile;

@@ -1,0 +1,119 @@
+@using SchulPerfekt.Application.Rechte
+@using SchulPerfekt.Application.Stundenplan
+@using SchulPerfekt.Domain.Identitaet
+@using SchulPerfekt.Domain.Stundenplan
+@using Webkern.Kalender
+@inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
+@*
+    Ferien aus der amtlichen Kalenderdatei (.ics) übernehmen: hochladen, Unterschiede ansehen, freigeben (UC-301, FA-328).
+    Die Feiertage des Schuljahres werden dabei neu berechnet; Einträge der Schule bleiben.
+*@
+<h2>Ferien importieren</h2>
+<p class="sc-leise">
+    Kalenderdatei (.ics) des Landes von der <a href="https://www.kmk.org/service/ferienregelung/ferienkalender.html" target="_blank" rel="noopener">Ferienseite der Kultusministerkonferenz</a>
+    herunterladen und hier hochladen. Feiertage berechnet SchulPerfekt selbst. Bewegliche Ferientage und unterrichtsfreie Tage (Konferenz, Fortbildung) trägt die Schule von Hand ein.
+</p>
+@if (darf is { Erlaubt: false })
+{
+    <BegruendeterButton Text="Kalenderdatei hochladen …" Icon="upload" ButtonStyle="ButtonStyle.Light" Freigabe="@darf" />
+}
+else
+{
+    <label class="sc-knopf leicht sc-hochladen">Kalenderdatei hochladen …<InputFile accept=".ics,text/calendar" OnChange="Gewaehlt" aria-label="Kalenderdatei hochladen" /></label>
+}
+@if (vorschau is { } v)
+{
+    <h3>Vorschau: @dateiname</h3>
+    @if (v.Aenderungen)
+    {
+        <table class="sc-tabelle">
+            <thead><tr><th>Änderung</th><th>Bezeichnung</th><th>Zeitraum</th><th>Herkunft</th></tr></thead>
+            <tbody>
+                @foreach (var e in v.Neu)
+                {
+                    <tr><td><span class="sc-pille info">neu</span></td><td>@e.Bezeichnung</td><td>@Zeitraum(e)</td><td>@e.Herkunft.Anzeigetext()</td></tr>
+                }
+                @foreach (var (alt, neu) in v.Geaendert)
+                {
+                    <tr><td><span class="sc-pille warn">geändert</span></td><td>@neu.Bezeichnung</td><td>@Zeitraum(neu) <span class="sc-leise">bisher @alt.Bezeichnung, @Zeitraum(alt)</span></td><td>@neu.Herkunft.Anzeigetext()</td></tr>
+                }
+                @foreach (var e in v.Weggefallen)
+                {
+                    <tr><td><span class="sc-pille warn">fällt weg</span></td><td>@e.Bezeichnung</td><td>@Zeitraum(e)</td><td>@e.Herkunft.Anzeigetext()</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+    @if (v.Weggefallen.Any(e => e.Herkunft == Kalenderherkunft.Ferienkalender))
+    {
+        <p class="sc-hinweis">Die Datei ersetzt alle früher importierten Ferien dieses Schuljahres. Fällt etwas weg, das bleiben soll, deckt die Datei vielleicht nicht das ganze Schuljahr ab.</p>
+    }
+    @foreach (var u in v.Uebersprungen)
+    {
+        <p class="sc-hinweis">Nicht übernommen: @u</p>
+    }
+    @foreach (var f in v.NurRegional)
+    {
+        <p class="sc-info">@f.Name (@f.Datum.ToString("dd.MM.yyyy")) gilt nur in: @f.NurIn. Trifft das auf die Schule zu, bitte von Hand eintragen.</p>
+    }
+    <div class="sc-zeile">
+        <BegruendeterButton Text="Übernehmen und freigeben" Icon="check" Click="Uebernehmen" Freigabe="@v.Uebernahme" IsBusy="@laeuft" />
+        <RadzenButton Text="Verwerfen" ButtonStyle="ButtonStyle.Light" Click="Verwerfen" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Schuljahr Schuljahr { get; set; } = null!;
+    [Parameter] public EventCallback<NaechsteSchritte> Uebernommen { get; set; }
+
+    private Freigabe? darf;
+    private Guid schuljahrId;
+    private byte[]? datei;
+    private string dateiname = "";
+    private Ferienimportvorschau? vorschau;
+    private bool laeuft;
+
+    protected override async Task OnInitializedAsync() =>
+        darf = await Arbeit.MitAsync(sp => sp.GetRequiredService<Rechtepruefer>().PruefenAsync(Taetigkeit.Freigeben, Datenkategorie.Stundenplan,
+            Gegenstandsbereich.Schule(sp.GetRequiredService<Ausfuehrung>().Schule)));
+
+    protected override void OnParametersSet()
+    {
+        if (schuljahrId != Schuljahr.Id)
+        {
+            schuljahrId = Schuljahr.Id;
+            Verwerfen();
+        }
+    }
+
+    private static string Zeitraum(Kalendereintrag e) => e.Von == e.Bis ? $"{e.Von:dd.MM.yyyy}" : $"{e.Von:dd.MM.yyyy} – {e.Bis:dd.MM.yyyy}";
+
+    private void Verwerfen() => (datei, vorschau) = (null, null);
+
+    private async Task Gewaehlt(InputFileChangeEventArgs e)
+    {
+        Verwerfen();
+        if (e.File.Size > Ferienkalender.HoechstensBytes)
+        {
+            Arbeit.Fehler($"Die Datei ist größer als {Ferienkalender.HoechstensBytes / 1024} KB. Bitte nur die Ferientermine hochladen.");
+            return;
+        }
+
+        using var ms = new MemoryStream();
+        await e.File.OpenReadStream(Ferienkalender.HoechstensBytes).CopyToAsync(ms);
+        (datei, dateiname) = (ms.ToArray(), e.File.Name);
+        vorschau = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanDienst>().FerienimportVorschauAsync(Schuljahr.Id, datei));
+    }
+
+    private async Task Uebernehmen()
+    {
+        laeuft = true;
+        var folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanDienst>().FerienImportierenAsync(Schuljahr.Id, datei!));
+        laeuft = false;
+        if (folge is not null)
+        {
+            Verwerfen();
+            await Uebernommen.InvokeAsync(folge);
+        }
+    }
+}

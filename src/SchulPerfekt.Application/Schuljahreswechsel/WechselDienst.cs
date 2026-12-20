@@ -9,6 +9,7 @@ using SchulPerfekt.Application.Kern;
 using SchulPerfekt.Application.Landesprofile;
 using SchulPerfekt.Application.Personen;
 using SchulPerfekt.Application.Rechte;
+using SchulPerfekt.Application.Stundenplan;
 using SchulPerfekt.Domain.Aufnahme;
 using SchulPerfekt.Domain.Betrieb;
 using SchulPerfekt.Domain.Dokumente;
@@ -68,6 +69,15 @@ public sealed class WechselDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaen
         {
             naechstes = new Schuljahr { SchuleId = schule, Name = $"{aktuell.Beginn.Year + 1}/{(aktuell.Ende.Year + 1) % 100:00}", Beginn = aktuell.Ende.AddDays(1), Ende = aktuell.Ende.AddYears(1) };
             db.Add(naechstes);
+            // Gesetzliche Feiertage stehen fest und gelten sofort; die Ferien kommen mit dem Import der amtlichen Kalenderdatei (UC-301)
+            var v = vorgaenge.Neu("Schuljahr angelegt: Feiertage berechnet", Umkehrbarkeit.NurKorrigierbar);
+            var stand = new Kalenderstand { SchuljahrId = naechstes.Id, Nummer = 1, Status = Planstatus.Freigegeben, ErstelltDurchId = v.Id, FreigegebenDurchId = v.Id };
+            db.Add(stand);
+            foreach (var e in Schulkalender.Feiertagseintraege(naechstes, (await regeln.ProfilAsync(schule, abbruch)).Bundesland))
+            {
+                e.KalenderstandId = stand.Id;
+                db.Add(e);
+            }
         }
 
         var w = new Wechselvorhaben { SchuleId = schule, VonSchuljahrId = aktuell.Id, NachSchuljahrId = naechstes.Id, Stichtag = naechstes.Beginn };

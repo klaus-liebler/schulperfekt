@@ -1,6 +1,7 @@
 using Bogus;
 using Microsoft.EntityFrameworkCore;
 using SchulPerfekt.Application.Landesprofile;
+using SchulPerfekt.Application.Stundenplan;
 using SchulPerfekt.Domain.Foerderung;
 using SchulPerfekt.Domain.Ganztag;
 using SchulPerfekt.Domain.Leistung;
@@ -12,6 +13,7 @@ using SchulPerfekt.Domain.Organisation;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Infrastructure.Persistenz;
+using Webkern.Kalender;
 
 namespace SchulPerfekt.Infrastructure.Startdaten;
 
@@ -336,23 +338,29 @@ public sealed partial class Demoschule(PostgresDatenbank db, Landesprofil profil
     {
         var stand = new Kalenderstand { SchuljahrId = sj.Id, Nummer = 1, Status = Planstatus.Freigegeben, ErstelltDurchId = v.Id, FreigegebenDurchId = v.Id };
         db.Add(stand);
-        foreach (var ferien in profil.Ferien.Where(x => x.Bis >= sj.Beginn && x.Von <= sj.Ende))
+        // Derselbe Weg wie beim Import auf der Kalenderseite; die Datei ist nachgestellt und gilt nur für NRW ⚑ prüfen
+        var ferien = profil.Bundesland == Bundesland.NordrheinWestfalen ? Schulkalender.Ferieneintraege(sj, Ferienkalender.Lesen(Ferienbeispiel()).Zeiten) : [];
+        foreach (var e in ferien.Concat(Schulkalender.Feiertagseintraege(sj, profil.Bundesland)))
         {
-            db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = ferien.Von < sj.Beginn ? sj.Beginn : ferien.Von, Bis = ferien.Bis > sj.Ende ? sj.Ende : ferien.Bis,
-                Art = Kalendertagart.Ferien, Bezeichnung = ferien.Name, Herkunft = "Landesprofil" });
+            e.KalenderstandId = stand.Id;
+            db.Add(e);
         }
 
-        // Sommerferien am Anfang des Schuljahres (Landesprofil enthält nur die Ferien ab Herbst 2026) ⚑ prüfen
-        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = sj.Beginn, Bis = new DateOnly(2026, 9, 1), Art = Kalendertagart.Ferien, Bezeichnung = "Sommerferien 2026 ⚑ prüfen", Herkunft = "Landesprofil" });
-        foreach (var ft in profil.Feiertage.Where(x => sj.Enthaelt(x.Datum)))
-        {
-            db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = ft.Datum, Bis = ft.Datum, Art = Kalendertagart.Feiertag, Bezeichnung = ft.Name, Herkunft = "Landesprofil" });
-        }
+        // Ergänzung der Schule: Die Datei beginnt erst mit den Herbstferien 2026 ⚑ prüfen
+        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = sj.Beginn, Bis = new DateOnly(2026, 9, 1), Art = Kalendertagart.Ferien, Bezeichnung = "Sommerferien 2026 ⚑ prüfen", Herkunft = Kalenderherkunft.Schule });
+        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2027, 2, 15), Bis = new DateOnly(2027, 2, 16), Art = Kalendertagart.BeweglicherFerientag, Bezeichnung = "Karneval (beweglicher Ferientag)", Herkunft = Kalenderherkunft.Schule });
+        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2027, 5, 7), Bis = new DateOnly(2027, 5, 7), Art = Kalendertagart.BeweglicherFerientag, Bezeichnung = "Brückentag nach Christi Himmelfahrt", Herkunft = Kalenderherkunft.Schule });
+        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2026, 11, 18), Bis = new DateOnly(2026, 11, 18), Art = Kalendertagart.PaedagogischerTag, Bezeichnung = "Pädagogischer Tag", Herkunft = Kalenderherkunft.Schule });
+        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2027, 1, 29), Bis = new DateOnly(2027, 1, 29), Art = Kalendertagart.Termin, Bezeichnung = "Zeugnisausgabe (Halbjahr)", Herkunft = Kalenderherkunft.Schule });
+    }
 
-        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2027, 2, 15), Bis = new DateOnly(2027, 2, 16), Art = Kalendertagart.BeweglicherFerientag, Bezeichnung = "Karneval (beweglicher Ferientag)", Herkunft = "Schule" });
-        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2027, 5, 7), Bis = new DateOnly(2027, 5, 7), Art = Kalendertagart.BeweglicherFerientag, Bezeichnung = "Brückentag nach Christi Himmelfahrt", Herkunft = "Schule" });
-        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2026, 11, 18), Bis = new DateOnly(2026, 11, 18), Art = Kalendertagart.PaedagogischerTag, Bezeichnung = "Pädagogischer Tag", Herkunft = "Schule" });
-        db.Add(new Kalendereintrag { KalenderstandId = stand.Id, Von = new DateOnly(2027, 1, 29), Bis = new DateOnly(2027, 1, 29), Art = Kalendertagart.Termin, Bezeichnung = "Zeugnisausgabe (Halbjahr)", Herkunft = "Schule" });
+    /// <summary>Nachgestellte Kalenderdatei mit den Ferien NRW 2026/27 (kein amtliches Dokument).</summary>
+    internal static byte[] Ferienbeispiel()
+    {
+        using var quelle = typeof(Demoschule).Assembly.GetManifestResourceStream("SchulPerfekt.Startdaten.ferien-nrw-2026-2027-nachgestellt.ics")!;
+        using var ms = new MemoryStream();
+        quelle.CopyTo(ms);
+        return ms.ToArray();
     }
 
     private Guid Zeitraster()

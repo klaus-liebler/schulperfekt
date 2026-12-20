@@ -9,7 +9,7 @@ Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bed
 
 | ID | Anwendungsfall | Hauptakteur | Angebotener Folgeschritt | Phase |
 | --- | --- | --- | --- | --- |
-| UC-301 | Schuljahr anlegen: Ferien, Feiertage, bewegliche Ferientage, pädagogische Tage, Zeugnistermine | Schulleitung | Terminkalender an alle veröffentlichen | 0 |
+| UC-301 | Schuljahr anlegen: Ferien aus der amtlichen Kalenderdatei importieren (Vorschau, FA-328), Feiertage berechnet, bewegliche Ferientage, unterrichtsfreie Tage (Konferenz, Fortbildung, pädagogischer Tag) und Zeugnistermine von Hand | Schulleitung | Terminkalender an alle veröffentlichen | 0 |
 | UC-302 | Stundentafel je Jahrgang und Schulform pflegen (Landesvorgabe + Schulprofil) | Koordination | Unterrichtsverteilung starten | 1 |
 | UC-303 | Unterrichtsverteilung: Lehrkräfte Fächern und Lerngruppen zuordnen, Soll/Ist je Lehrkraft und Klasse sehen | Schulleitung / Stundenplaner | Stundenplan erzeugen | 1 |
 | UC-304 | Stundenplan importieren (Untis u. a.) oder mit eigenem Planer erzeugen (UC-309 bis UC-314) | Stundenplaner | Konflikte und Plausibilität prüfen | 1 (Import) / 3 (Planer) |
@@ -30,7 +30,7 @@ Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bed
 
 | ID | Anforderung | Prio | Phase |
 | --- | --- | --- | --- |
-| FA-301 | Schuljahreskalender mit Ferien und Feiertagen je Bundesland (Landesprofil), beweglichen Ferientagen und schulischen Sonderterminen | Muss | 0 |
+| FA-301 | Schuljahreskalender mit Ferien (amtliche Kalenderdatei, FA-328) und berechneten gesetzlichen Feiertagen des Bundeslands aus dem Landesprofil, beweglichen Ferientagen und schulischen Sonderterminen | Muss | 0 |
 | FA-302 | Zeitraster (Stunden, Pausen, Doppelstunden, Tagesformen wie Kurztag) mehrfach je Schule | Muss | 0 |
 | FA-303 | Stundentafel je Schulform/Jahrgang aus Landesprofil, schulspezifisch anpassbar | Muss | 1 |
 | FA-304 | Unterrichtsverteilung mit Soll/Ist-Anzeige je Lehrkraft (Deputat) und je Klasse (Stundentafel) | Muss | 1 |
@@ -57,11 +57,13 @@ Jeder Anwendungsfall nennt den Folgeschritt, den das System danach anbietet (Bed
 | FA-325 | **Raumgruppen und Nutzungszeiten:** Unterricht braucht „einen Raum mit Merkmal X“ (z. B. eine der Sporthallen); der Planer wählt den konkreten Raum je Stunde (möglichst derselbe am Tag). Räume können nur zu bestimmten Zeiten nutzbar sein (z. B. städtische Halle laut Hallenbelegungsplan „Di ab 10:00“); Uhrzeiten werden auf das Zeitraster abgebildet, die Zeiten gelten hart, sind bitemporal und werden unter „Räume“ gepflegt. Vorprüfung vergleicht Bedarf und nutzbare Raumstunden | Muss | 3 |
 | FA-326 | **Pädagogische Regeln** als Bausteine, je hart oder weich und auf Jahrgänge einschränkbar: Fach täglich, Fächer einer pflegbaren Fächergruppe (z. B. „Hauptfächer“) nicht direkt nacheinander, Doppelstunde „immer“, Fach nicht nach der n-ten Stunde, nicht in bestimmten Stunden, höchstens n Stunden am Tag, nicht an aufeinanderfolgenden Tagen | Muss | 3 |
 | FA-327 | Qualitätsbericht je Variante: jede Schulregel mit „erfüllt“ bzw. Zahl der Verletzungen (gleiche Auslegung wie der Prüfer) und Belegung der Räume mit Merkmal oder Nutzungszeiten; bei Unlösbarkeit nennt der Planer die widersprüchlichen Regeln (z. B. Hallenzeiten, Doppelstunde, Wochenstunden) | Muss | 3 |
+| FA-328 | **Ferienimport:** Die Schulleitung lädt die amtliche Kalenderdatei (.ics, Ferienseite der KMK) je Schuljahr hoch; Vorschau mit neuen, geänderten und weggefallenen Zeiträumen und nicht lesbaren Terminen, dann Übernahme als neuer freigegebener Kalenderstand. Ersetzt nur importierte Ferien und berechnete Feiertage, Einträge der Schule bleiben; wiederholter Import ändert nichts. Feiertage, die nur in einem Teil des Landes gelten, werden genannt, aber nicht eingetragen | Muss | 0 |
 
 ## Umsetzungsstand (23.11.2026)
 
 | Anforderung | Stand |
 | --- | --- |
+| UC-301, FA-301, FA-328 | **Ferienimport (20.12.2026):** Seite „Kalender“ mit Auswahl des Schuljahres, Datei-Upload, Vorschau und „Übernehmen und freigeben“; Lesen der Datei und Feiertage über den Baustein Webkern.Kalender. Ein neues Schuljahr aus dem Schuljahreswechsel bekommt seine Feiertage sofort berechnet. Demoschule mit nachgestellter Datei, Ferientermine ⚑ prüfen; Zuordnung der Feiertage zu den Ländern ⚑ prüfen (Webkern) |
 | FA-305 | Import des Untis-Exports GPU001.TXT (wird im Importfeld erkannt; Komma oder Semikolon, mit oder ohne Anführungszeichen) in einen Planstand-Entwurf mit Vergleich, Befunden und Zuordnung unbekannter Schlüssel; nicht lesbare Zeilen werden Befund. ⚑ Spalten gegen einen echten Export prüfen; weitere Untis-Dateien (Unterrichtsverteilung GPU002, Räume, Vertretungen) offen |
 | FA-306, FA-316, UC-312 | Seite „Stundenplaner“ (Stundenplanung, Schulleitung): CP-SAT (OR-Tools) setzt jede Wochenstunde der Unterrichtsverteilung auf Tag und Stunde des Zeitrasters. Hart: Wochenstunden, keine Lehrkraft, Klasse oder kein Fach-/Hallenraum doppelt, Kopplungen gleichzeitig, höchstens zwei Stunden eines Unterrichts je Tag und dann nebeneinander, Klassen ohne Lücken (Grundschule; abschaltbar). Weich: wenig Springstunden, früh beginnen, zweite Stunde am Tag nur mit Regel „Doppelstunde“. Räume aus dem geltenden Plan (Klassenraum bzw. fester Fachraum). Metaheuristik für große Instanzen (FA-316) offen |
 | FA-311, FA-314, FA-315 | Grundlage sind Unterrichtsverteilung, Zeitraster und nur angenommene Regeln aus dem Bausteinkatalog (Wünsche in eigenen Worten → KI-Vorschlag → Bestätigung → Annahme durch die planende Rolle, Seite „Planung und Wünsche“); Bausteine für den Stundenplan: nicht verfügbar, freier Tag, nicht in Randstunde, Doppelstunde, höchstens n Springstunden. Stundenplankonzept des Kollegiums als Dokument (FA-312, UC-309/310) und Lehrkraft-Verfügbarkeiten aus Teilzeitregeln offen |

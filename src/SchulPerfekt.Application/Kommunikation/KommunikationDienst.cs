@@ -198,7 +198,6 @@ public sealed class KommunikationDienst(Datenbank db, Ausfuehrung ausfuehrung, V
         }
 
         var schule = await db.Gueltig<Zugehoerigkeit>(von).Where(z => z.PersonId == kindId && z.Art == Zugehoerigkeitsart.Schueler).Select(z => z.SchuleId).FirstAsync(abbruch);
-        var profil = await regeln.ProfilAsync(schule, abbruch);
         var grenze = await regeln.WertAsync(schule, Regelschluessel.BeurlaubungKlassenleitungTage, von, abbruch);
         var tage = 0;
         for (var d = von; d <= bis; d = d.AddDays(1))
@@ -209,7 +208,7 @@ public sealed class KommunikationDienst(Datenbank db, Ausfuehrung ausfuehrung, V
             }
         }
 
-        var zust = Beurlaubungsregel.Bestimmen(von, bis, tage, grenze.AlsZahl, profil.Ferien.Select(f => (f.Von, f.Bis)).ToList());
+        var zust = Beurlaubungsregel.Bestimmen(von, bis, tage, grenze.AlsZahl, await plan.FerienAsync(schule, von.AddDays(-3), bis.AddDays(3), abbruch));
         var v = vorgaenge.Neu("Beurlaubung beantragt", Umkehrbarkeit.Umkehrbar, schuleId: schule);
         var a = new Beurlaubungsantrag { SchuleId = schule, KindId = kindId, Von = von, Bis = bis, Anlass = anlass, Text = text,
             ZustaendigeRolle = zust.Klassenleitung ? Rolle.Klassenleitung : Rolle.Schulleitung, Zustaendigkeitsgrund = $"{zust.Grund} ({grenze.Begruendung})", VorgangId = v.Id };

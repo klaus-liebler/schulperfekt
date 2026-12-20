@@ -26,6 +26,10 @@
     <EmbeddedResource Include="Schriften\*.ttf" LogicalName="SchulPerfekt.Schriften.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <!-- nachgestellte Ferientermine für die Demoschule -->
+    <EmbeddedResource Include="Startdaten\*.ics" LogicalName="SchulPerfekt.Startdaten.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SchulPerfekt.Infrastructure.Tests" />
     <InternalsVisibleTo Include="SchulPerfekt.Application.Tests" />
   </ItemGroup>

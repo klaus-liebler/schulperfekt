@@ -1,6 +1,7 @@
 {
   "kuerzel": "nrw",
   "name": "Nordrhein-Westfalen",
+  "bundesland": "NordrheinWestfalen",
   "version": 1,
   "gueltigAb": "2026-08-01",
   "hinweis": "Pilotprofil. Alle rechtlichen Werte sind Vorschläge und als „⚑ prüfen“ markiert, bis sie gegen SchulG NRW, AO-GS und BASS geprüft sind.",
@@ -73,26 +74,6 @@
     { "schulform": "GS", "jahrgang": 4, "fach": "MU", "wochenstunden": 2 },
     { "schulform": "GS", "jahrgang": 4, "fach": "SP", "wochenstunden": 3 },
     { "schulform": "GS", "jahrgang": 4, "fach": "ER", "wochenstunden": 2 }
-  ],
-  "ferien": [
-    { "name": "Herbstferien 2026 ⚑ prüfen", "von": "2026-10-17", "bis": "2026-10-31" },
-    { "name": "Weihnachtsferien 2026/27 ⚑ prüfen", "von": "2026-12-23", "bis": "2027-01-06" },
-    { "name": "Osterferien 2027 ⚑ prüfen", "von": "2027-03-22", "bis": "2027-04-03" },
-    { "name": "Pfingstferien 2027 ⚑ prüfen", "von": "2027-05-18", "bis": "2027-05-18" },
-    { "name": "Sommerferien 2027 ⚑ prüfen", "von": "2027-07-19", "bis": "2027-08-31" }
-  ],
-  "feiertage": [
-    { "datum": "2026-10-03", "name": "Tag der Deutschen Einheit" },
-    { "datum": "2026-11-01", "name": "Allerheiligen" },
-    { "datum": "2026-12-25", "name": "1. Weihnachtstag" },
-    { "datum": "2026-12-26", "name": "2. Weihnachtstag" },
-    { "datum": "2027-01-01", "name": "Neujahr" },
-    { "datum": "2027-03-26", "name": "Karfreitag" },
-    { "datum": "2027-03-29", "name": "Ostermontag" },
-    { "datum": "2027-05-01", "name": "Tag der Arbeit" },
-    { "datum": "2027-05-06", "name": "Christi Himmelfahrt" },
-    { "datum": "2027-05-17", "name": "Pfingstmontag" },
-    { "datum": "2027-05-27", "name": "Fronleichnam" }
   ],
   "abgangsgruende": [
     { "schluessel": "WECHSEL_SEK1", "text": "Übergang in die Sekundarstufe I" },

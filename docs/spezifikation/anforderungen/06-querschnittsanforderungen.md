@@ -32,7 +32,7 @@
 
 ## Landesprofile
 
-- Alles Länderspezifische (Schlüsseltabellen, Stundentafeln, Zeugnisformulare, Versetzungs- und Prüfungsregeln, Statistikformate, Ferien, Fristen) liegt in einem versionierten **Landesprofil** (Daten + Regeln), nicht im Kern.
+- Alles Länderspezifische (Schlüsseltabellen, Stundentafeln, Zeugnisformulare, Versetzungs- und Prüfungsregeln, Statistikformate, Fristen) liegt in einem versionierten **Landesprofil** (Daten + Regeln), nicht im Kern. Ausnahme: Ferien kommen aus der amtlichen Kalenderdatei (FA-328), Feiertage werden für das Bundesland des Profils berechnet.
 - Pilot NRW (Grundschule im fiktiven Ort Lindenbrück); Baden-Württemberg als zweites Profil vorbereitet; weitere Länder durch die Community pflegbar.
 
 ## Offline und Robustheit

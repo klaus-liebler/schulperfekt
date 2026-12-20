@@ -63,7 +63,7 @@ Regeln:
 ## Beurlaubung (UC-802, FA-803)
 
 1. Eltern beantragen mit Zeitraum und Anlass (Auswahl + Text), ggf. Nachweis.
-2. Zuständigkeit wird beim Antrag berechnet und angezeigt: Klassenleitung bis zur Grenze der Schulregel (Standard 1 Tag), Schulleitung darüber und unmittelbar vor/nach Ferien (Landesprofil ⚑ prüfen).
+2. Zuständigkeit wird beim Antrag berechnet und angezeigt: Klassenleitung bis zur Grenze der Schulregel (Standard 1 Tag), Schulleitung darüber und unmittelbar vor/nach Ferien (Regel ⚑ prüfen; Ferien aus dem freigegebenen Schuljahreskalender, FK-04).
 3. Entscheidung mit Begründung; Bescheid als Dokument (FK-09) an die Antragstellenden, bei gemeinsamem Sorgerecht an beide Zustellberechtigten.
 4. Genehmigung erzeugt eine Erklärung „beurlaubt“ für das Klassenbuch; Folgeschritt für Lehrkräfte: Klassenbuch ist vorgemerkt.
 

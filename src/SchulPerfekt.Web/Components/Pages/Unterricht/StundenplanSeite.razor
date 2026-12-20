@@ -12,15 +12,27 @@
 <NaechsteSchritteAnzeige Schritte="@folge" />
 @if (Nav.Uri.Contains("/schuljahr") || Nav.Uri.Contains("/kalender"))
 {
-    <h1>Schuljahr @schuljahr?.Name und Kalender</h1>
-    <p class="sc-unter">Ferien und Feiertage aus dem Landesprofil, ergänzt durch die Schule; jede Änderung ist ein neuer freigegebener Kalenderstand (UC-301). Bewegliche Ferientage zählen gegen die Höchstzahl (R5).</p>
+    <div class="sc-kopf">
+        <h1>Schuljahr @schuljahr?.Name und Kalender</h1>
+        @if (schuljahre.Count > 1)
+        {
+            <RadzenDropDown TValue="Guid" Value="@(schuljahr?.Id ?? Guid.Empty)" Data="@schuljahre" TextProperty="Name" ValueProperty="Id" Change="@(v => SchuljahrWaehlen((Guid)v))" aria-label="Schuljahr" />
+        }
+    </div>
+    <p class="sc-unter">Ferien aus dem amtlichen Ferienkalender, Feiertage berechnet, ergänzt durch die Schule; jede Änderung ist ein neuer freigegebener Kalenderstand (UC-301). Bewegliche Ferientage zählen gegen die Höchstzahl (R5).</p>
+    @if (schuljahr is { } sj)
+    {
+        <section class="sc-karte">
+            <Ferienimport Schuljahr="@sj" Uebernommen="Importiert" />
+        </section>
+    }
     <div class="sc-raster-2">
         <section class="sc-karte">
             <table class="sc-tabelle">
-                <thead><tr><th>von</th><th>bis</th><th>Art</th><th>Bezeichnung</th><th>Herkunft</th></tr></thead>
+                <thead><tr><th>Zeitraum</th><th>Art</th><th>Bezeichnung</th><th>Herkunft</th></tr></thead>
                 @foreach (var e in kalender)
                 {
-                    <tr><td>@e.Von.ToString("dd.MM.yyyy")</td><td>@e.Bis.ToString("dd.MM.yyyy")</td><td>@e.Art</td><td>@e.Bezeichnung</td><td>@e.Herkunft</td></tr>
+                    <tr><td>@e.Von.ToString("dd.MM.yyyy")@(e.Bis == e.Von ? "" : $" – {e.Bis:dd.MM.yyyy}")</td><td>@e.Art.Anzeigetext()</td><td>@e.Bezeichnung</td><td>@e.Herkunft.Anzeigetext()</td></tr>
                 }
             </table>
         </section>
@@ -106,6 +118,7 @@ else
 
 @code {
     private Schuljahr? schuljahr;
+    private IReadOnlyList<Schuljahr> schuljahre = [];
     private IReadOnlyList<Kalendereintrag> kalender = [];
     private IReadOnlyList<Klassenzeile> klassen = [];
     private Guid klasse;
@@ -127,7 +140,8 @@ else
         {
             var a = sp.GetRequiredService<Ausfuehrung>();
             var plan = sp.GetRequiredService<StundenplanDienst>();
-            schuljahr = await plan.SchuljahrAsync(a.Schule, a.Heute);
+            schuljahre = await plan.SchuljahreAsync();
+            schuljahr = schuljahre.FirstOrDefault(s => s.Enthaelt(a.Heute));
             kalender = schuljahr is null ? [] : await plan.KalenderAsync(schuljahr.Id);
             klassen = await sp.GetRequiredService<Personenakte>().KlassenAsync();
             sollIst = await plan.SollIstAsync();
@@ -157,8 +171,22 @@ else
     private async Task Ergaenzen()
     {
         folge = await Arbeit.VersuchenAsync(sp => sp.GetRequiredService<StundenplanDienst>().KalendereintragAsync(schuljahr!.Id, DateOnly.FromDateTime(von), DateOnly.FromDateTime(bis), art, bezeichnung));
-        await OnInitializedAsync();
+        await KalenderLaden();
     }
+
+    private async Task Importiert(NaechsteSchritte schritte)
+    {
+        folge = schritte;
+        await KalenderLaden();
+    }
+
+    private async Task SchuljahrWaehlen(Guid id)
+    {
+        schuljahr = schuljahre.Single(s => s.Id == id);
+        await KalenderLaden();
+    }
+
+    private async Task KalenderLaden() => kalender = await Arbeit.MitAsync<StundenplanDienst, IReadOnlyList<Kalendereintrag>>(d => d.KalenderAsync(schuljahr!.Id));
 
     private async Task Abo() => abo = Nav.BaseUri + "kalender/" + await Arbeit.MitAsync<StundenplanDienst, string>(d => d.KalenderaboAsync()) + ".ics";
 

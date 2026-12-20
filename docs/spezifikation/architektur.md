@@ -88,7 +88,7 @@ src/SchulPerfekt.Adapters.Mocks  Mocks für KI, Übersetzung, Mail/Push/SMS, Lan
 src/SchulPerfekt.Web             Server: Verwaltung (Blazor), REST-API, SignalR-Hubs, Geräte-Endpunkt, Monitore
 src/SchulPerfekt.Portal          PWA (Blazor WebAssembly) für Lehrkräfte, Eltern, Schüler/innen
 android/geraete-app             Geräte-App (Kotlin, Gradle), Instrumentierungstests
-landesprofile/bw, landesprofile/nrw   Schlüsseltabellen, Ferien, Stundentafeln, Regeln (versioniert, als Daten)
+landesprofile/bw, landesprofile/nrw   Schlüsseltabellen, Stundentafeln, Regeln, Bundesland (versioniert, als Daten; ohne Ferien und Feiertage)
 tests/…                         je Projekt; tests/Touren (Tourprüfung), tests/Geraete (Ende-zu-Ende mit Emulator)
 deploy/                         docker-compose.yml, Server-Runbook
 ```
@@ -145,6 +145,7 @@ Die Tabellen stehen in [datenmodell.md](datenmodell.md) (aus dem Code erzeugt), 
 | Planungsschicht (FK-05) | Bausteine als C#-Typen mit Prüflogik; CP-SAT-Modell wird aus aktiven Regeln erzeugt; unabhängiger Prüfer prüft jedes Ergebnis |
 | KI (FK-10) | Port `IKiAnbieter` mit Funktionen und JSON-Schema; Pseudonymisierer davor; Mock und Cloud-Adapter (z. B. Claude), lokal später |
 | Landesprofile | Daten im Repository (`landesprofile/bw`, `landesprofile/nrw`), beim Start versioniert eingelesen; Pilot NRW |
+| Ferien und Feiertage (FA-328) | Baustein `Webkern.Kalender` (webkern, Submodul `extern/webkern`): `Ferienkalender.Lesen` liest die hochgeladene .ics-Datei, `Feiertage.Fuer` berechnet je Bundesland; kein Netzabruf. Reine Regeln in `Schulkalender`, Import in `StundenplanDienst`; auch die Demoschule wird so vorbelegt |
 | Offline (FA-503) | PWA hält Tagesplan, Lerngruppen und Erklärungen des Tages in IndexedDB; Erfassungen als Ereignisse mit Gerätezeit, Abgleich nach FK-07 R4 |
 
 ## Geräteverwaltung Android

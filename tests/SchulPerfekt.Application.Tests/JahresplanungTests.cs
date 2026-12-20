@@ -92,6 +92,10 @@ public sealed class JahresplanungTests(JahresplanungUmgebung umgebung)
             var dienst = s.ServiceProvider.GetRequiredService<WechselDienst>();
             await dienst.VorschlaegeAnlegenAsync();
             var vorher = await dienst.StandAsync();
+            // das neue Schuljahr bekommt seine Feiertage berechnet (UC-301)
+            var kalender = await s.ServiceProvider.GetRequiredService<Application.Stundenplan.StundenplanDienst>().KalenderAsync(vorher.Vorhaben.NachSchuljahrId);
+            kalender.ShouldAllBe(e => e.Herkunft == Domain.Stundenplan.Kalenderherkunft.Feiertagsberechnung);
+            kalender.ShouldContain(e => e.Bezeichnung == "Fronleichnam" && e.Von == new DateOnly(2028, 6, 15));
             vorher.Kinder.Count(k => k.Herkunft == "Aufnahmeverfahren").ShouldBe(108);
             // Teamklassenleitung der 1a wandert als Team in die 2a
             vorher.Klassen.Single(k => k.Name == "2a").Klassenleitung.ShouldNotBeNull().ShouldContain(" / ");

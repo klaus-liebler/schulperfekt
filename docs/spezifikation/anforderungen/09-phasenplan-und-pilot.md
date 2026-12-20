@@ -20,7 +20,7 @@ Pilot-Landesprofil**; Baden-Württemberg bleibt als zweites Profil vorbereitet, 
 
 | Bereich | Folge für den Pilot |
 | --- | --- |
-| Landesprofil NRW | Schlüsseltabellen, Ferien, Stundentafel Grundschule (AO-GS), Zeugnis- und Statistikformate NRW, Anbindung an SchILD-NRW ⚑ prüfen; alle ⚑-Stellen zuerst für NRW verifizieren |
+| Landesprofil NRW | Schlüsseltabellen, Stundentafel Grundschule (AO-GS), Zeugnis- und Statistikformate NRW, Anbindung an SchILD-NRW ⚑ prüfen; alle ⚑-Stellen zuerst für NRW verifizieren |
 | Besonders wichtig in der Grundschule | Krankmeldung und Elternkommunikation (Phase 1), Abholung und Abholberechtigte (Familienmodell), Offene Ganztagsschule (OGS) mit Anwesenheit und Abholzeiten (FA-510, vorgezogen auf Phase 2), Berichtszeugnisse und Lernentwicklung in der Schuleingangsphase (FA-610, vorgezogen auf Phase 2), Notfallinformationen (Phase 2), Schulanmeldung (Modul 34 in der Grundschulvariante), begründete Empfehlung für die weiterführende Schule ⚑ prüfen |
 | Im Pilot nicht benötigt (bleibt im Endausbau) | Oberstufe, Kurswahlen und Klausurplan (FA-308, FA-602), Abitur (FA-608), Berufsorientierung (FA-2603), Klausurmodus der Geräte |
 | Aufnahmeverfahren | Grundschule NRW: Anmeldung im Herbst, freie Schulwahl (Schulbezirke nur nach Festlegung des Trägers), bei Überhang Kriterien nach AO-GS mit Losverfahren, Schuleingangsuntersuchung ⚑ prüfen |

@@ -42,25 +42,25 @@ jeder bitemporalen Version zeigen auf Vorgänge; sie stehen in den Tabellen unte
 ## Tabellen
 
 <!-- generiert:anfang -->
-Stand: erzeugt aus `src/SchulPerfekt.Domain` · 276 Tabellen (Ereignis 103, bitemporal 80, Stammsatz 75, eingefroren 11, Planstand 7)
+Stand: erzeugt aus `src/SchulPerfekt.Domain` · 342 Tabellen (Ereignis 134, Stammsatz 105, bitemporal 84, eingefroren 11, Planstand 8)
 
 | Bereich | Tabellen |
 | --- | --- |
 | [Mandanten und Schulen](#mandanten-und-schulen) | Schule, Schulangaben, Standort, Schulregel |
 | [Vorgang und Zeitachse](#vorgang-und-zeitachse) | Vorgang, VorgangBezug |
-| [Querschnitt (KI-Aufrufe, Lernstand, Rückmeldungen, Übung, Kalender)](#querschnitt-ki-aufrufe-lernstand-rückmeldungen-übung-kalender) | KiAufruf, Lernstand, Rueckmeldung, Uebungsidentitaet, Kalenderabo |
-| [Identität und Rechte](#identität-und-rechte) | Konto, KontoStatusVersion, Anmeldeverfahren, Zugangscode, Rollenvergabe, ManuelleGruppe, Gruppenmitgliedschaft, Pushabonnement |
+| [Querschnitt (KI-Aufrufe, Lernstand, Rückmeldungen, Übung, Kalender)](#querschnitt-ki-aufrufe-lernstand-rückmeldungen-übung-kalender) | KiAufruf, Lernstand, Rueckmeldung, Uebungsidentitaet, Kalenderabo, Tourzuweisung |
+| [Identität und Rechte](#identität-und-rechte) | Konto, KontoStatusVersion, Zugangscode, Rollenvergabe, ManuelleGruppe, Gruppenmitgliedschaft, Pushabonnement |
 | [Personen und Familie](#personen-und-familie) | Person, Personenname, Personenkern, Merkmalart, Merkmalauswahl, Merkmal, Haushalt, Anschrift, Wechselrhythmus, Wechselabschnitt, Wechselausnahme, Haushaltsmitgliedschaft, Kontaktweg, Zugehoerigkeit, Beschaeftigung, Lehrbefaehigung, Organisation, Organisationsangaben, Ansprechperson, Sorgebeziehung, Sorgebeziehungsversion, Befugnisabweichung, Sperre, Bezugsperson, Geschwisterbeziehung, ExterneSchulzugehoerigkeit, Dublettenausschluss |
 | [Schuljahreswechsel](#schuljahreswechsel) | Wechselvorhaben, Wechselstatuswechsel, Wechselschritt, WechselNeuaufnahme, WechselAbgang, Versetzungsentscheidung, Klassenvorgabe, Klassenzuteilung, Freundeswunsch, Trennungswunsch, Wechsellauf, Befund, Befundquittung, WechselFreigabe, Pruefauftrag, Klassenvorgabeleitung |
-| [Schuljahr und Stundenplan](#schuljahr-und-stundenplan) | Schuljahr, Schuljahresabschnitt, Kalenderstand, Kalendereintrag, KalendereintragLerngruppe, Zeitraster, Zeitfenster, Rasterzuordnung, Fach, Fachangaben, Raum, Raumangaben, Raummerkmal, Lagerort, Lerngruppe, Lerngruppenangaben, Lerngruppenmitgliedschaft, Lerngruppenableitung, Klassenleitung, Unterricht, Unterrichtsumfang, UnterrichtLerngruppe, UnterrichtLehrkraft, Planstand, Planeintrag, Stundeninstanz, Importzuordnung |
+| [Schuljahr und Stundenplan](#schuljahr-und-stundenplan) | Schuljahr, Schuljahresabschnitt, Kalenderstand, Kalendereintrag, KalendereintragLerngruppe, Zeitraster, Zeitfenster, Rasterzuordnung, Fach, Fachangaben, Raum, Raumangaben, Raummerkmal, Raumverfuegbarkeit, Faechergruppe, Faechergruppenangaben, Faechergruppenfach, Lagerort, Lerngruppe, Lerngruppenangaben, Lerngruppenmitgliedschaft, Lerngruppenableitung, Klassenleitung, Unterricht, Unterrichtsumfang, UnterrichtLerngruppe, UnterrichtLehrkraft, Planstand, Planeintrag, Stundeninstanz, Importzuordnung |
 | [Planungsmodell und Optimierer](#planungsmodell-und-optimierer) | Regel, Regelversion, Regelparameter, Wunsch, Planungslauf, Laufregel, Vorschlagsentscheidung, Verletzung |
 | [Vertretungsplanung](#vertretungsplanung) | Abwesenheit, Abwesenheitszeitraum, Abwesenheitsentscheidung, Vertretungsplanstand, Massnahme, Vertretungskenntnisnahme, Arbeitsauftrag |
 | [Klassenbuch und Anwesenheit](#klassenbuch-und-anwesenheit) | Stundeneintrag, AufgabeAnLerngruppe, Zwischenstand, Anwesenheitserfassung, Beobachtung, Entschuldigung, Entschuldigungsentscheidung, Abzeichnung, Befreiung, SchulischeVeranstaltung, Veranstaltungsbegleitung, Veranstaltungsteilnahme |
-| [Krankmeldung und Elternkommunikation](#krankmeldung-und-elternkommunikation) | Schuelerabwesenheit, Schuelerabwesenheitszeitraum, Meldungskenntnisnahme, Beurlaubungsantrag, Beurlaubungsentscheidung, Nachricht, Nachrichtenziel, Antwortoption, Empfaengerzuordnung, Zustellung, ZustellungEmpfaenger, Zustellstatuswechsel, Bestaetigung, Einwilligungszweck, Einwilligungstext, Einwilligung, Kontaktaenderungsantrag |
+| [Krankmeldung und Elternkommunikation](#krankmeldung-und-elternkommunikation) | Schuelerabwesenheit, Schuelerabwesenheitszeitraum, Meldungskenntnisnahme, Beurlaubungsantrag, Beurlaubungsentscheidung, Nachricht, Nachrichtenziel, Antwortoption, Empfaengerzuordnung, Zustellung, ZustellungEmpfaenger, Zustellstatuswechsel, Bestaetigung, Einwilligungszweck, Einwilligungstext, Einwilligung, Kontaktaenderungsantrag, Feedzugang, Neuigkeit, Infoveranstaltung, Infoanmeldung, Telefonnotiz |
 | [Aufgaben](#aufgaben) | Aufgabe, Aufgabenstatuswechsel, Abwesenheitsvertretung, Zeitplanerlauf |
 | [Dokumente und Signatur](#dokumente-und-signatur) | Dokumentvorlage, Dokumentvorlagenversion, Dokument, Zertifizierungsstelle, Nutzerzertifikat, Zertifikatsperre, Schulsiegel, Signatur |
 | [Schulanmeldung und Aufnahme](#schulanmeldung-und-aufnahme) | Aufnahmeverfahren, Verfahrensstatuswechsel, Kapazitaetsvorgabe, Wiederholerprognose, Aufnahmekriterium, Anmeldung, Anmeldestatuswechsel, Profilwunsch, Nachweis, Entscheidungslauf, Laufergebnis, Losprotokoll, LaufFreigabe |
-| [Geräteverwaltung](#geräteverwaltung) | Geraet, Geraetezuordnung, Einrichtungscode, Geraetebefehl, Geraetemeldung, Bildschirmuebertragung, Bildschirmteilnahme, Unterrichtsprofil, Profilapp, Grundprofil, Profilaktivierung |
+| [Geräteverwaltung](#geräteverwaltung) | Geraet, Geraetepool, Geraetezuordnung, Einrichtungscode, Geraetelieferung, Geraeteerwartung, Massenauftrag, Massenauftragsgeraet, Geraetebefehl, Geraetemeldung, Bildschirmuebertragung, Bildschirmteilnahme, Unterrichtsprofil, Profilapp, Grundprofil, Profilaktivierung |
 | [Betrieb (Postausgang, Ereignisse, Protokoll)](#betrieb-postausgang-ereignisse-protokoll) | Postausgangseintrag, AusgehendesEreignis, Ereignisverarbeitung, Protokolleintrag, Sicherungslauf |
 
 ## Mandanten und Schulen
@@ -191,6 +191,7 @@ erDiagram
     Person ||--o{ Uebungsidentitaet : UebungsPersonId
     Person ||--o{ Kalenderabo : PersonId
     Schule ||--o{ Kalenderabo : SchuleId
+    Schule ||--o{ Tourzuweisung : SchuleId
 ```
 
 ### KiAufruf
@@ -270,6 +271,21 @@ Persönliches, widerrufbares Kalenderabo (UC-307): nur der Prüfwert des Tokens 
 | ErstelltAm | `DateTimeOffset` |  |  |
 | WiderrufenAm | `DateTimeOffset?` |  |  |
 
+### Tourzuweisung
+
+**Stammsatz**
+
+Von der Schulleitung zugewiesene Tour (FA-3215): gilt für alle Personen mit einer Rolle der Tour, mit Frist. Der Fortschritt wird nur zusammengefasst gezeigt (ab Mindestgröße), der Einzelstand gehört der Person.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| TourId | `string` |  |  |
+| ZugewiesenAm | `DateOnly` |  |  |
+| Frist | `DateOnly` |  |  |
+| AufgehobenAm | `DateOnly?` |  |  |
+
 
 ## Identität und Rechte
 
@@ -279,7 +295,6 @@ Fachkonzept: FK-01 · Code: `src/SchulPerfekt.Domain/Identitaet/`
 erDiagram
     Person ||--o{ Konto : PersonId
     Konto ||--o{ KontoStatusVersion : KontoId
-    Konto ||--o{ Anmeldeverfahren : KontoId
     Konto |o--o{ Zugangscode : KontoId
     Sorgebeziehung |o--o{ Zugangscode : SorgebeziehungId
     Person ||--o{ Rollenvergabe : PersonId
@@ -316,23 +331,6 @@ Status des Kontos, versioniert (vorbereitet, aktiv, gesperrt, gelöscht).
 | KontoId | `Guid` | → Konto |  |
 | Status | `Kontostatus` |  |  |
 | *GueltigVon, GueltigBis, ErfasstDurchId, ErsetztDurchId, Erfassungsart* | | → Vorgang | Zeitachsen der bitemporalen Version |
-
-### Anmeldeverfahren
-
-**Ereignis**
-
-Weg, sich als Konto auszuweisen (FK-01). Passwort nur als PBKDF2-Prüfwert; TOTP-Geheimnis verschlüsselt.
-
-| Spalte | Typ | Verweis | Bedeutung |
-| --- | --- | --- | --- |
-| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
-| KontoId | `Guid` | → Konto |  |
-| Art | `Anmeldeart` |  |  |
-| ExterneKennung | `string?` |  |  |
-| PasswortPruefwert | `string?` |  |  |
-| ZweiterFaktorGeheimnis | `byte[]?` |  | TOTP-Geheimnis, in der Anwendung verschlüsselt (Schlüssel außerhalb der Datenbank). |
-| EingerichtetAm | `DateTimeOffset` |  |  |
-| WiderrufenAm | `DateTimeOffset?` |  |  |
 
 ### Zugangscode
 
@@ -1094,6 +1092,11 @@ erDiagram
     Raum ||--o{ Raumangaben : RaumId
     Standort |o--o{ Raumangaben : StandortId
     Raum ||--o{ Raummerkmal : RaumId
+    Raum ||--o{ Raumverfuegbarkeit : RaumId
+    Schule ||--o{ Faechergruppe : SchuleId
+    Faechergruppe ||--o{ Faechergruppenangaben : FaechergruppeId
+    Faechergruppe ||--o{ Faechergruppenfach : FaechergruppeId
+    Fach ||--o{ Faechergruppenfach : FachId
     Raum ||--o{ Lagerort : RaumId
     Schule ||--o{ Lerngruppe : SchuleId
     Schuljahr ||--o{ Lerngruppe : SchuljahrId
@@ -1181,7 +1184,8 @@ Eintrag des Kalenderstands (Datum bzw. Zeitraum, Art, Bezeichnung, Herkunft).
 | Bis | `DateOnly` |  | Letzter Tag (inklusive). |
 | Art | `Kalendertagart` |  |  |
 | Bezeichnung | `string` |  |  |
-| Herkunft | `string` |  | „Landesprofil“ oder „Schule“. |
+| Herkunft | `Kalenderherkunft` |  | Amtliche Kalenderdatei, Feiertagsberechnung oder Schule. |
+| Kennung | `string?` |  | UID aus der Kalenderdatei, um den Zeitraum beim nächsten Import wiederzuerkennen; nur bei Herkunft Ferienkalender. |
 | FuerAlle | `bool` |  | Sondertage gelten für alle Lerngruppen, außer es gibt Einträge in `KalendereintragLerngruppe`. |
 
 ### KalendereintragLerngruppe
@@ -1286,6 +1290,54 @@ Merkmal eines Raums (Fachraum Musik …), normalisiert.
 | --- | --- | --- | --- |
 | RaumId | `Guid` | → Raum |  |
 | Merkmal | `string` |  |  |
+| *GueltigVon, GueltigBis, ErfasstDurchId, ErsetztDurchId, Erfassungsart* | | → Vorgang | Zeitachsen der bitemporalen Version |
+
+### Raumverfuegbarkeit
+
+**bitemporal** · Gegenstand: RaumId, Wochentag, Beginn (keine überlappenden gültigen Versionen)
+
+Nutzungszeit eines Raums für die Schule (FA-325): Hat ein Raum Einträge, ist er nur in diesen Zeitfenstern nutzbar – etwa eine städtische Sporthalle laut Hallenbelegungsplan des Schulträgers („Di ab 10:00“). Ohne Einträge ist der Raum immer nutzbar. Der Stundenplaner bildet die Uhrzeiten auf das Zeitraster ab.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| RaumId | `Guid` | → Raum |  |
+| Wochentag | `DayOfWeek` |  |  |
+| Beginn | `TimeOnly` |  |  |
+| Ende | `TimeOnly` |  |  |
+| Quelle | `string` |  | Herkunft, z. B. „Hallenbelegungsplan der Stadt 2026/27“. |
+| *GueltigVon, GueltigBis, ErfasstDurchId, ErsetztDurchId, Erfassungsart* | | → Vorgang | Zeitachsen der bitemporalen Version |
+
+### Faechergruppe
+
+**Stammsatz**
+
+Fächergruppe der Schule (z. B. „Hauptfächer“), auf die Stundenplanregeln verweisen (FA-326).
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+
+### Faechergruppenangaben
+
+**bitemporal** · Gegenstand: FaechergruppeId (keine überlappenden gültigen Versionen)
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| FaechergruppeId | `Guid` | → Faechergruppe |  |
+| Name | `string` |  |  |
+| *GueltigVon, GueltigBis, ErfasstDurchId, ErsetztDurchId, Erfassungsart* | | → Vorgang | Zeitachsen der bitemporalen Version |
+
+### Faechergruppenfach
+
+**bitemporal** · Gegenstand: FaechergruppeId, FachId (keine überlappenden gültigen Versionen)
+
+Fach in einer Fächergruppe (normalisiert, bitemporal).
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| FaechergruppeId | `Guid` | → Faechergruppe |  |
+| FachId | `Guid` | → Fach |  |
 | *GueltigVon, GueltigBis, ErfasstDurchId, ErsetztDurchId, Erfassungsart* | | → Vorgang | Zeitachsen der bitemporalen Version |
 
 ### Lagerort
@@ -1986,7 +2038,6 @@ erDiagram
     Schule ||--o{ Nachricht : SchuleId
     Person |o--o{ Nachricht : AbsenderPersonId
     Einwilligungstext |o--o{ Nachricht : EinwilligungstextId
-    Signatur |o--o{ Nachricht : SignaturId
     Nachricht ||--o{ Nachrichtenziel : NachrichtId
     Lerngruppe |o--o{ Nachrichtenziel : LerngruppeId
     Person |o--o{ Nachrichtenziel : KindId
@@ -2013,6 +2064,13 @@ erDiagram
     Einwilligungstext ||--o{ Einwilligung : TextId
     Person ||--o{ Einwilligung : ErteiltDurchId
     Person ||--o{ Kontaktaenderungsantrag : PersonId
+    Schule ||--o{ Feedzugang : SchuleId
+    Schule ||--o{ Neuigkeit : SchuleId
+    Person ||--o{ Neuigkeit : ErstelltVonId
+    Schule ||--o{ Infoveranstaltung : SchuleId
+    Infoveranstaltung ||--o{ Infoanmeldung : InfoveranstaltungId
+    Schule ||--o{ Telefonnotiz : SchuleId
+    Person |o--o{ Telefonnotiz : PersonId
 ```
 
 ### Schuelerabwesenheit
@@ -2107,9 +2165,9 @@ Elternbrief oder Mitteilung; ab Versand eingefroren (F6).
 | EinwilligungstextId | `Guid?` | → Einwilligungstext | Bei Einwilligung: Zweck und Textversion. |
 | IstNachfrage | `bool` |  | Automatische Nachfrage bei unerklärtem Fehlen (FK-07 R6) statt Elternbrief. |
 | Versandzeitpunkt | `DateTimeOffset?` |  |  |
-| SignaturId | `Guid?` | → Signatur |  |
 | VorgangId | `Guid` | → Vorgang |  |
 | VersandVorgangId | `Guid?` | → Vorgang |  |
+| Gestaltung | `Briefgestaltung` |  | Rahmen des Briefs; der Inhalt ist bereinigtes HTML aus dem Editor (ältere Nachrichten: reiner Text). |
 
 ### Nachrichtenziel
 
@@ -2271,6 +2329,87 @@ Kontaktänderung aus dem Elternportal als Antrag (UC-809, FA-810).
 | VorgangId | `Guid` | → Vorgang |  |
 | Uebernommen | `bool?` |  |  |
 | EntscheidungVorgangId | `Guid?` | → Vorgang |  |
+
+### Feedzugang
+
+**Stammsatz**
+
+Geheime Adresse der öffentlichen Feeds einer Schule (FA-3001), widerrufbar wie Monitoradressen.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Pruefwert | `string` |  | SHA-256 der Adresse; die Adresse selbst ist nur beim Anlegen sichtbar. |
+| Erstellt | `DateTimeOffset` |  |  |
+| Widerrufen | `DateTimeOffset?` |  |  |
+
+### Neuigkeit
+
+**Ereignis**
+
+Neuigkeit für Website und Feed (FA-3001); ohne Personendaten, Fotos nur nach Einwilligungsprüfung (FA-3004, noch offen).
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Titel | `string` |  |  |
+| Text | `string` |  |  |
+| Veroeffentlicht | `DateTimeOffset` |  |  |
+| ErstelltVonId | `Guid` | → Person |  |
+| Zurueckgezogen | `DateTimeOffset?` |  |  |
+| VorgangId | `Guid` | → Vorgang |  |
+
+### Infoveranstaltung
+
+**Ereignis**
+
+Infoabend bzw. Tag der offenen Tür für künftige Familien (FA-3002) mit Plätzen und öffentlicher Anmeldung.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Titel | `string` |  |  |
+| Beginn | `DateTimeOffset` |  |  |
+| Ort | `string` |  |  |
+| Plaetze | `int` |  |  |
+| VorgangId | `Guid` | → Vorgang |  |
+
+### Infoanmeldung
+
+**Ereignis**
+
+Anmeldung einer Familie zum Infoabend; Daten nur für diesen Zweck, Löschung nach der Schulanmeldung ⚑.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| InfoveranstaltungId | `Guid` | → Infoveranstaltung |  |
+| Name | `string` |  |  |
+| Email | `string` |  |  |
+| Personen | `int` |  |  |
+| Zeitpunkt | `DateTimeOffset` |  |  |
+
+### Telefonnotiz
+
+**Ereignis**
+
+Telefonnotiz (FA-3108) – vom Sekretariat oder als Zusammenfassung des Sprachagenten (FA-3104, ohne Tonaufnahme); mit Rückrufbitte bis zur Erledigung. Zusammenfassungen des Agenten haben eine kurze Löschfrist (FA-3107, 30 Tage ⚑).
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Rufnummer | `string` |  |  |
+| PersonId | `Guid?` | → Person | Zugeordnete Person, nur bei eindeutiger Rufnummer. |
+| Zusammenfassung | `string` |  |  |
+| Rueckruf | `bool` |  |  |
+| VomSprachagenten | `bool` |  |  |
+| Zeitpunkt | `DateTimeOffset` |  |  |
+| ErledigtUm | `DateTimeOffset?` |  |  |
+| LoeschenAb | `DateOnly` |  |  |
 
 
 ## Aufgaben
@@ -2715,11 +2854,23 @@ Fachkonzept: Modul 15 · Code: `src/SchulPerfekt.Domain/Geraete/`
 ```mermaid
 erDiagram
     Schule ||--o{ Geraet : SchuleId
+    Schule ||--o{ Geraetepool : SchuleId
     Geraet ||--o{ Geraetezuordnung : GeraetId
     Person |o--o{ Geraetezuordnung : PersonId
     Lerngruppe |o--o{ Geraetezuordnung : LerngruppeId
+    Geraetepool |o--o{ Geraetezuordnung : GeraetepoolId
     Schule ||--o{ Einrichtungscode : SchuleId
     Geraet |o--o{ Einrichtungscode : EingeloestFuerGeraetId
+    Geraetelieferung |o--o{ Einrichtungscode : GeraetelieferungId
+    Schule ||--o{ Geraetelieferung : SchuleId
+    Geraetepool |o--o{ Geraetelieferung : GeraetepoolId
+    Lerngruppe |o--o{ Geraetelieferung : LerngruppeId
+    Geraetelieferung ||--o{ Geraeteerwartung : GeraetelieferungId
+    Geraet |o--o{ Geraeteerwartung : GeraetId
+    Schule ||--o{ Massenauftrag : SchuleId
+    Massenauftrag ||--o{ Massenauftragsgeraet : MassenauftragId
+    Geraet ||--o{ Massenauftragsgeraet : GeraetId
+    Geraetebefehl |o--o{ Massenauftragsgeraet : GeraetebefehlId
     Geraet ||--o{ Geraetebefehl : GeraetId
     Geraet ||--o{ Geraetemeldung : GeraetId
     Schule ||--o{ Bildschirmuebertragung : SchuleId
@@ -2759,6 +2910,22 @@ Verwaltetes Android-Gerät (architektur.md „Geräteverwaltung Android“, FA-1
 | Seriennummer | `string?` |  |  |
 | TokenPruefwert | `string?` |  | Prüfwert des Geräte-Tokens für die Verbindung (zusätzlich zum Zertifikat, für den Emulator-Test ohne mTLS). |
 | LetzterKontakt | `DateTimeOffset?` |  | Letzter Abruf der Richtlinie durch das Gerät (Betriebswert, nicht versioniert; Grundlage für „Geräte ohne Kontakt“, FA-1517). |
+| Inventarnummer | `string?` |  | Inventarnummer der Schule bzw. des Trägers (Etikett mit QR-Code, FA-1531). |
+| Modell | `string?` |  |  |
+| Plattform | `Plattform` |  |  |
+| AusgesondertAm | `DateOnly?` |  | Ausgesondert (defekt, verkauft, entsorgt): erscheint nicht mehr in Auswahlen; Befehle sind nicht mehr möglich (FA-1531). |
+
+### Geraetepool
+
+**Stammsatz**
+
+Gerätekoffer bzw. Pool (z. B. „Koffer 3 – Jahrgang 3“), optional einer Lerngruppe zugeordnet (FA-1531).
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Name | `string` |  |  |
 
 ### Geraetezuordnung
 
@@ -2771,6 +2938,7 @@ Zuordnung des Geräts zu einer Person bzw. Klasse, versioniert (Ausgabe, Rückga
 | GeraetId | `Guid` | → Geraet |  |
 | PersonId | `Guid?` | → Person |  |
 | LerngruppeId | `Guid?` | → Lerngruppe |  |
+| GeraetepoolId | `Guid?` | → Geraetepool | Gerät gehört zu einem Koffer bzw. Pool (statt oder zusätzlich zu Person bzw. Lerngruppe). |
 | *GueltigVon, GueltigBis, ErfasstDurchId, ErsetztDurchId, Erfassungsart* | | → Vorgang | Zeitachsen der bitemporalen Version |
 
 ### Einrichtungscode
@@ -2789,6 +2957,76 @@ Einmaliger Einrichtungscode für die QR-Code-Einrichtung (nur Prüfwert gespeich
 | Ablauf | `DateTimeOffset` |  |  |
 | EingeloestFuerGeraetId | `Guid?` | → Geraet |  |
 | VorgangId | `Guid` | → Vorgang |  |
+| GeraetelieferungId | `Guid?` | → Geraetelieferung | Massenaufnahme (FA-1532): Code einer Lieferung gilt für alle erwarteten Geräte (Seriennummer muss passen), nicht nur für eines. |
+
+### Geraetelieferung
+
+**Stammsatz**
+
+Lieferung neuer Geräte (Lieferschein bzw. CSV der Seriennummern, FA-1532) mit Ziel (Koffer oder Lerngruppe) und Eigentumsmodell.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Lieferschein | `string` |  |  |
+| Modell | `string` |  |  |
+| Plattform | `Plattform` |  |  |
+| Eigentumsmodell | `Eigentumsmodell` |  |  |
+| GeraetepoolId | `Guid?` | → Geraetepool |  |
+| LerngruppeId | `Guid?` | → Lerngruppe |  |
+| Eingang | `DateOnly` |  |  |
+| VorgangId | `Guid` | → Vorgang |  |
+
+### Geraeteerwartung
+
+**Stammsatz**
+
+Erwartetes Gerät einer Lieferung; nach der Einrichtung verweist es auf das Gerät.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| GeraetelieferungId | `Guid` | → Geraetelieferung |  |
+| Seriennummer | `string` |  |  |
+| Inventarnummer | `string` |  |  |
+| GeraetId | `Guid?` | → Geraet |  |
+
+### Massenauftrag
+
+**Stammsatz**
+
+Massenaktion für viele Geräte (FA-1530): Auswahl, Aktion, Bestätigung durch Eingabe der Zahl, ab der Schwelle Vier-Augen-Freigabe; ausgeführt als Hintergrundauftrag in Wellen mit Stand je Gerät.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| SchuleId | `Guid` | → Schule |  |
+| Aktion | `Massenaktion` |  |  |
+| Parameter | `string?` |  | Ziel bei Zuordnungen (Koffer bzw. Lerngruppe) oder Sperrtext. |
+| Titel | `string` |  |  |
+| Status | `Massenauftragsstatus` |  |  |
+| Wellengroesse | `int` |  |  |
+| ErstelltDurchId | `Guid` | → Vorgang |  |
+| FreigegebenDurchId | `Guid?` | → Vorgang |  |
+| Abgeschlossen | `DateTimeOffset?` |  |  |
+
+### Massenauftragsgeraet
+
+**Stammsatz**
+
+Ein Gerät im Massenauftrag mit Stand, Versuchen und Hinweis (z. B. „nicht eingerichtet“); der Befehl ist verknüpft.
+
+| Spalte | Typ | Verweis | Bedeutung |
+| --- | --- | --- | --- |
+| Id | `Guid` | Primärschlüssel (UUIDv7) |  |
+| MassenauftragId | `Guid` | → Massenauftrag |  |
+| GeraetId | `Guid` | → Geraet |  |
+| Welle | `int` |  |  |
+| Status | `Massenschrittstatus` |  |  |
+| Versuche | `int` |  |  |
+| Hinweis | `string?` |  |  |
+| GeraetebefehlId | `Guid?` | → Geraetebefehl |  |
 
 ### Geraetebefehl
 
@@ -2927,7 +3165,7 @@ erDiagram
     Schule |o--o{ Postausgangseintrag : SchuleId
     Person |o--o{ Postausgangseintrag : EmpfaengerPersonId
     Dokument |o--o{ Postausgangseintrag : DokumentId
-    Signatur ||--o{ Postausgangseintrag : SignaturId
+    Signatur |o--o{ Postausgangseintrag : SignaturId
     Wechsellauf |o--o{ Postausgangseintrag : TrockenlaufId
     Schule |o--o{ AusgehendesEreignis : SchuleId
     AusgehendesEreignis ||--o{ Ereignisverarbeitung : EreignisId
@@ -2953,7 +3191,7 @@ Postausgang: die einzige Stelle, über die etwas das System verlässt (FK-00 R10
 | Betreff | `string` |  |  |
 | Inhalt | `string` |  |  |
 | DokumentId | `Guid?` | → Dokument |  |
-| SignaturId | `Guid` | → Signatur |  |
+| SignaturId | `Guid?` | → Signatur | Signatur bzw. Schulsiegel, wenn ein Dokument das System verlässt; Benachrichtigungen zu internen Nachrichten sind unsigniert. |
 | Status | `Ausgangsstatus` |  |  |
 | Zeitpunkt | `DateTimeOffset` |  |  |
 | TrockenlaufId | `Guid?` | → Wechsellauf | Im Trockenlauf: Nummer des Laufs. |

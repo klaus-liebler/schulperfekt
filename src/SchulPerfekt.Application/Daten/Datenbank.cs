@@ -123,6 +123,7 @@ public abstract class Datenbank(DbContextOptions optionen)
         m.Entity<Domain.Dokumente.Dokument>().HasIndex(d => d.Pruefcode).IsUnique();
         m.Entity<Domain.Schuljahreswechsel.Wechsellauf>().HasIndex(l => new { l.VorhabenId, l.Nummer }).IsUnique();
         m.Entity<Domain.Aufnahme.Entscheidungslauf>().HasIndex(l => new { l.VerfahrenId, l.Nummer }).IsUnique();
+        m.Entity<Domain.Stundenplan.Kalendereintrag>().Property(e => e.Kennung).HasMaxLength(Webkern.Kalender.Ferienkalender.HoechstlaengeKennung);
         m.Entity<Domain.Querschnitt.Kalenderabo>().HasIndex(l => l.Pruefwert).IsUnique();
         m.Entity<Domain.Betrieb.AusgehendesEreignis>().HasIndex(l => l.Zeitpunkt);
     }

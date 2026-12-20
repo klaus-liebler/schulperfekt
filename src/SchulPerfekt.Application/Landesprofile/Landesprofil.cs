@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SchulPerfekt.Application.Daten;
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Mandanten;
+using Webkern.Kalender;
 
 namespace SchulPerfekt.Application.Landesprofile;
 
@@ -16,6 +17,9 @@ public sealed record Landesprofil
 
     public required string Name { get; init; }
 
+    /// <summary>Land, dessen gesetzliche Feiertage gelten (berechnet mit Webkern.Kalender; Ferien kommen aus der amtlichen Kalenderdatei, UC-301).</summary>
+    public required Bundesland Bundesland { get; init; }
+
     public int Version { get; init; }
 
     public DateOnly GueltigAb { get; init; }
@@ -27,10 +31,6 @@ public sealed record Landesprofil
     public IReadOnlyList<Fachvorgabe> Faecher { get; init; } = [];
 
     public IReadOnlyList<Stundentafelzeile> Stundentafeln { get; init; } = [];
-
-    public IReadOnlyList<Ferienzeitraum> Ferien { get; init; } = [];
-
-    public IReadOnlyList<Feiertag> Feiertage { get; init; } = [];
 
     public IReadOnlyList<Schluesseleintrag> Abgangsgruende { get; init; } = [];
 
@@ -84,10 +84,6 @@ public sealed record Schluesseleintrag(string Schluessel, string Text, string? H
 public sealed record Fachvorgabe(string Kuerzel, string Name, string Landesschluessel);
 
 public sealed record Stundentafelzeile(string Schulform, int Jahrgang, string Fach, decimal Wochenstunden);
-
-public sealed record Ferienzeitraum(string Name, DateOnly Von, DateOnly Bis);
-
-public sealed record Feiertag(DateOnly Datum, string Name);
 
 /// <summary>Zeugnis eines Jahrgangs und Halbjahres: Art (Bericht, Noten oder beides), Arbeits- und Sozialverhalten, Empfehlung für die weiterführende Schule.</summary>
 public sealed record Zeugnisregel(int Jahrgang, int Halbjahr, string Art, bool ArbeitsSozialverhalten, bool Empfehlung, string? Hinweis);

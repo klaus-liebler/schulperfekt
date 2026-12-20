@@ -20,7 +20,7 @@ stabile Kennung, die **Stundeninstanz**, auf die Klassenbuch, Vertretung und Lag
 | Begriff | Bedeutung |
 | --- | --- |
 | Schuljahr | Zeitraum (in NRW und BW 01.08.–31.07.) mit Abschnitten (Halbjahre, ggf. Quartale) |
-| Kalendertag-Art | Unterrichtstag, Ferien, Feiertag, beweglicher Ferientag, pädagogischer Tag, Sondertag (z. B. Projekttag, Kurztag) |
+| Kalendertag-Art | Unterrichtstag, Ferien, Feiertag, beweglicher Ferientag, unterrichtsfreier Tag (Konferenz, Fortbildung, pädagogischer Tag), Sondertag (z. B. Projekttag, Kurztag) |
 | Zeitraster | Folge von Zeitfenstern (1. Stunde 8:00–8:45, große Pause …); eine Schule kann mehrere haben (Sek I, Oberstufe, Kurztag) |
 | Zeitfenster | Unterrichtsstunde oder Pause im Raster mit Nummer, Beginn, Ende |
 | Lerngruppe | Klasse, Kurs, Teilgruppe (Religion, Sport getrennt), AG, Förderkurs; hat Mitglieder mit Gültigkeit |
@@ -39,7 +39,7 @@ stabile Kennung, die **Stundeninstanz**, auf die Klassenbuch, Vertretung und Lag
 | Gegenstand | Wichtige Angaben | Zeitlichkeit |
 | --- | --- | --- |
 | Schuljahr, Abschnitt | Schule, Name, von/bis | Planstand (Kalender wird freigegeben) |
-| Kalendereintrag | Datum bzw. Zeitraum, Art, Bezeichnung, betroffene Lerngruppen (alle oder Auswahl), Herkunft (Landesprofil, Schule) | Planstand |
+| Kalendereintrag | Datum bzw. Zeitraum, Art, Bezeichnung, betroffene Lerngruppen (alle oder Auswahl), Herkunft (Ferienkalender, Feiertagsberechnung, Schule), Kennung aus der Kalenderdatei | Planstand |
 | Zeitraster, Zeitfenster | Name, Nummer, Beginn, Ende, Art (Stunde, Pause) | bitemporal |
 | Rasterzuordnung | Lerngruppe oder Jahrgang × Wochentag → Zeitraster | bitemporal |
 | Fach | Kürzel, Name, Landesschlüssel | bitemporal |
@@ -65,8 +65,8 @@ Klassenwechseln automatisch (FK-00 R3).
 - **R1** Höchstens ein Planstand ist an einem Tag gültig; ein neuer freigegebener Planstand löst den alten ab seinem Gültigkeitsbeginn ab (UC-305), der alte bleibt abrufbar.
 - **R2** Stundeninstanzen werden deterministisch aus Datum, Zeitfenster und Unterricht gebildet. Sie werden gespeichert, sobald etwas auf sie verweist (Klassenbucheintrag, Vertretung, Anwesenheit), und tragen dann den Planstand ihrer Entstehung (FK-00 R4).
 - **R3** Ändert ein neuer Planstand eine bereits gespeicherte, zukünftige Stundeninstanz (Stunde fällt weg), bleiben Verweise erhalten; das System zeigt „Stunde existiert im neuen Plan nicht mehr“ und bietet Übertragen (z. B. vorbereitete Arbeitsaufträge) an.
-- **R4** Unterricht an Tagen der Art Ferien, Feiertag, beweglicher Ferientag, pädagogischer Tag entsteht nicht; Sondertage können für ausgewählte Lerngruppen gelten (Klasse 9 im Praktikum).
-- **R5** Der Kalender wird aus dem Landesprofil (Ferien, Feiertage) vorbelegt und von der Schule ergänzt; bewegliche Ferientage zählen gegen die Höchstzahl des Landesprofils (⚑ prüfen), Überschreitung ist ein blockierender Befund.
+- **R4** Unterricht an Tagen der Art Ferien, Feiertag, beweglicher Ferientag, unterrichtsfreier Tag entsteht nicht; Sondertage können für ausgewählte Lerngruppen gelten (Klasse 9 im Praktikum).
+- **R5** Ferien kommen aus der amtlichen Kalenderdatei (FA-328), gesetzliche Feiertage werden für das Bundesland des Landesprofils berechnet, die Schule ergänzt; ein Import ersetzt nur diese beiden Herkünfte, nie Einträge der Schule; bewegliche Ferientage zählen gegen die Höchstzahl des Landesprofils (⚑ prüfen), Überschreitung ist ein blockierender Befund.
 - **R6** Soll/Ist der Unterrichtsverteilung (FA-304) wird berechnet: Ist je Lehrkraft = Summe der Anteile ihres Unterrichts; Soll aus Beschäftigung (Deputat, Ermäßigungen in Phase 3); je Klasse Ist gegen Stundentafel.
 - **R7** Die Stundeninstanz ist auch der Anker für Reservierungen ab Phase 3 (Material und Versuche je Stunde, FA-1010; Raumbuchung Modul 10). Reservierungen verweisen auf die Stundeninstanz und nicht auf Datum und Uhrzeit, damit eine Verlegung durch Vertretung oder Planstand sie mitnimmt bzw. als „Stunde verlegt“ meldet (R3).
 - **R8** Öffnet eine Lehrkraft eine Stunde mit reserviertem oder im Raum vorgesehenem Gerät, das gesperrt ist (Defekt, überfällige Prüfung, FA-1008, FA-1009), zeigt die Stunde einen Warnhinweis mit Grund und Ersatzvorschlag; die Sperre selbst gehört zur Sammlung (Phase 3), der Tagesplan liest sie nur.
@@ -75,10 +75,11 @@ Klassenwechseln automatisch (FK-00 R3).
 
 ### Schuljahr anlegen (UC-301)
 
-1. Schulleitung legt das Schuljahr an; Ferien und Feiertage kommen aus dem Landesprofil.
-2. Ergänzen: bewegliche Ferientage, pädagogische Tage, Zeugnistermine, Sondertage.
-3. Prüfung (R5), dann Freigabe als Planstand „Kalender 2027/28“.
-4. Folgeschritt: Terminkalender veröffentlichen (Portal, iCal).
+1. Schulleitung legt das Schuljahr an (Schuljahreswechsel, FK-03); die landesweiten gesetzlichen Feiertage werden berechnet und gelten sofort als Kalenderstand 1.
+2. Ferien importieren (FA-328): Kalenderdatei (.ics) des Landes von der Ferienseite der KMK hochladen. Übernommen werden Zeiträume, die das Schuljahr berühren, auf das Schuljahr zugeschnitten. Die Vorschau vergleicht mit dem letzten Kalenderstand (über die Kennung aus der Datei, sonst über Name und Zeitraum): neu, geändert, fällt weg; dazu nicht lesbare Termine und Feiertage, die nur in einem Teil des Landes gelten. Die Datei ersetzt alle früher importierten Ferien des Schuljahres. Ohne Unterschied entsteht kein neuer Stand; eine Datei ohne Ferien im Schuljahr wird abgelehnt.
+3. Ergänzen von Hand: bewegliche Ferientage, unterrichtsfreie Tage (Konferenz, Fortbildung, pädagogischer Tag), Zeugnistermine, Sondertage.
+4. Prüfung (R5), dann Freigabe als Planstand „Kalender 2027/28“.
+5. Folgeschritt: Terminkalender veröffentlichen (Portal, iCal).
 
 ### Stundenplan importieren (UC-304, FA-305)
 
@@ -133,4 +134,5 @@ Dienstkonten „Monitor“ zeigen den Tagesplan einer Schule bzw. eines Raums oh
 
 - Stundeninstanzen nur bei Bedarf speichern (R2) statt alle Stunden des Schuljahres im Voraus (vermeidet Neuberechnung bei jedem Planstand).
 - ⚑ prüfen: Untis-Exportformate und Lizenzfragen; Höchstzahl beweglicher Ferientage (Pilot NRW); Zeitraster von „Schule von acht bis eins“ und Offener Ganztagsschule (Betreuungszeiten vor und nach dem Unterricht) ⚑ prüfen.
+- **Kurzprüfung Kalendereintrag (20.12.2026):** dritte Normalform erfüllt. Bewusste Redundanz: Jeder Kalenderstand hält alle Einträge, auch die berechenbaren Feiertage, weil eine freigegebene Fassung sich nie ändert. Offen: `FuerAlle` ist aus `KalendereintragLerngruppe` ableitbar; diese Tabelle beschreibt noch niemand. Sobald Einträge für einzelne Lerngruppen kommen, `FuerAlle` entfernen und die Zuordnungen in jeden neuen Kalenderstand mitnehmen.
 - Entschieden (E6): beliebig viele Zeitraster je Schule, Zuordnung je Jahrgang bzw. Lerngruppe und Wochentag.

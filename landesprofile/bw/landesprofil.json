@@ -1,6 +1,7 @@
 {
   "kuerzel": "bw",
   "name": "Baden-Württemberg",
+  "bundesland": "BadenWuerttemberg",
   "version": 1,
   "gueltigAb": "2026-08-01",
   "hinweis": "Zweites Profil. Alle rechtlichen Werte sind Vorschläge und als „⚑ prüfen“ markiert (SchG BW, Schulbesuchsverordnung).",
@@ -279,83 +280,6 @@
       "jahrgang": 4,
       "fach": "ER",
       "wochenstunden": 2
-    }
-  ],
-  "ferien": [
-    {
-      "name": "Herbstferien 2026 ⚑ prüfen",
-      "von": "2026-10-26",
-      "bis": "2026-10-30"
-    },
-    {
-      "name": "Weihnachtsferien 2026/27 ⚑ prüfen",
-      "von": "2026-12-23",
-      "bis": "2027-01-09"
-    },
-    {
-      "name": "Osterferien 2027 ⚑ prüfen",
-      "von": "2027-03-29",
-      "bis": "2027-04-10"
-    },
-    {
-      "name": "Pfingstferien 2027 ⚑ prüfen",
-      "von": "2027-05-18",
-      "bis": "2027-05-28"
-    },
-    {
-      "name": "Sommerferien 2027 ⚑ prüfen",
-      "von": "2027-07-29",
-      "bis": "2027-09-11"
-    }
-  ],
-  "feiertage": [
-    {
-      "datum": "2026-10-03",
-      "name": "Tag der Deutschen Einheit"
-    },
-    {
-      "datum": "2026-12-25",
-      "name": "1. Weihnachtstag"
-    },
-    {
-      "datum": "2026-12-26",
-      "name": "2. Weihnachtstag"
-    },
-    {
-      "datum": "2027-01-01",
-      "name": "Neujahr"
-    },
-    {
-      "datum": "2027-03-26",
-      "name": "Karfreitag"
-    },
-    {
-      "datum": "2027-03-29",
-      "name": "Ostermontag"
-    },
-    {
-      "datum": "2027-05-01",
-      "name": "Tag der Arbeit"
-    },
-    {
-      "datum": "2027-05-06",
-      "name": "Christi Himmelfahrt"
-    },
-    {
-      "datum": "2027-05-17",
-      "name": "Pfingstmontag"
-    },
-    {
-      "datum": "2027-05-27",
-      "name": "Fronleichnam"
-    },
-    {
-      "datum": "2027-01-06",
-      "name": "Heilige Drei Könige"
-    },
-    {
-      "datum": "2026-11-01",
-      "name": "Allerheiligen"
     }
   ],
   "abgangsgruende": [

@@ -12,6 +12,7 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Domain.Vertretung;
+using Webkern.Kalender;
 
 namespace SchulPerfekt.Application.Stundenplan;
 
@@ -223,24 +224,51 @@ public sealed class StundenplanDienst(Datenbank db, Ausfuehrung ausfuehrung, Vor
         return await db.Q<Kalendereintrag>().Where(e => e.KalenderstandId == stand).OrderBy(e => e.Von).ToListAsync(abbruch);
     }
 
-    /// <summary>Kalendereintrag ergänzen: neuer Entwurf (Kopie des letzten Stands), Prüfung R5 (bewegliche Ferientage), Freigabe als neuer Planstand.</summary>
-    public async Task<NaechsteSchritte> KalendereintragAsync(Guid schuljahrId, DateOnly von, DateOnly bis, Kalendertagart art, string bezeichnung, CancellationToken abbruch = default)
+    public async Task<IReadOnlyList<Schuljahr>> SchuljahreAsync(CancellationToken abbruch = default) =>
+        await db.Q<Schuljahr>().Where(s => s.SchuleId == ausfuehrung.Schule).OrderBy(s => s.Beginn).ToListAsync(abbruch);
+
+    /// <summary>Ferien aus den freigegebenen Kalenderständen aller Schuljahre, die den Zeitraum berühren (Beurlaubung am Ferienrand, FK-08).</summary>
+    public async Task<IReadOnlyCollection<(DateOnly Von, DateOnly Bis)>> FerienAsync(Guid schuleId, DateOnly von, DateOnly bis, CancellationToken abbruch = default)
     {
-        await rechte.SicherstellenAsync(Taetigkeit.Freigeben, Datenkategorie.Stundenplan, Gegenstandsbereich.Schule(ausfuehrung.Schule), abbruch);
-        var alt = await db.Q<Kalenderstand>().Where(k => k.SchuljahrId == schuljahrId).OrderByDescending(k => k.Nummer).FirstAsync(abbruch);
-        var eintraege = await db.Q<Kalendereintrag>().Where(e => e.KalenderstandId == alt.Id).ToListAsync(abbruch);
-        var neu = eintraege.Select(e => new Kalendereintrag { Von = e.Von, Bis = e.Bis, Art = e.Art, Bezeichnung = e.Bezeichnung, Herkunft = e.Herkunft, FuerAlle = e.FuerAlle }).ToList();
-        neu.Add(new Kalendereintrag { Von = von, Bis = bis, Art = art, Bezeichnung = bezeichnung, Herkunft = "Schule" });
+        var ferien = await (from s in db.Q<Schuljahr>().Where(s => s.SchuleId == schuleId && s.Beginn <= bis && s.Ende >= von)
+                            join k in db.Q<Kalenderstand>().Where(k => k.Status == Planstatus.Freigegeben) on s.Id equals k.SchuljahrId
+                            join e in db.Q<Kalendereintrag>().Where(e => e.Art == Kalendertagart.Ferien) on k.Id equals e.KalenderstandId
+                            select new { e.Von, e.Bis }).ToListAsync(abbruch);
+        return ferien.Select(f => (f.Von, f.Bis)).ToList();
+    }
+
+    private Task KalenderFreigebenDarfAsync(CancellationToken abbruch) =>
+        rechte.SicherstellenAsync(Taetigkeit.Freigeben, Datenkategorie.Stundenplan, Gegenstandsbereich.Schule(ausfuehrung.Schule), abbruch);
+
+    private async Task<(Schuljahr Schuljahr, Kalenderstand? Stand, List<Kalendereintrag> Eintraege)> LetzterKalenderAsync(Guid schuljahrId, CancellationToken abbruch)
+    {
+        var schuljahr = await db.Q<Schuljahr>().SingleOrDefaultAsync(s => s.Id == schuljahrId && s.SchuleId == ausfuehrung.Schule, abbruch)
+                        ?? throw new FachlicherFehler("SCHULJAHR_UNBEKANNT", "Dieses Schuljahr gibt es an dieser Schule nicht.");
+        var stand = await db.Q<Kalenderstand>().Where(k => k.SchuljahrId == schuljahrId).OrderByDescending(k => k.Nummer).FirstOrDefaultAsync(abbruch);
+        return (schuljahr, stand, stand is null ? [] : await db.Q<Kalendereintrag>().Where(e => e.KalenderstandId == stand.Id).ToListAsync(abbruch));
+    }
+
+    /// <summary>R5: Höchstzahl beweglicher Ferientage.</summary>
+    private async Task<Freigabe> KalenderPruefenAsync(IEnumerable<Kalendereintrag> eintraege, CancellationToken abbruch)
+    {
         var hoechstens = await regeln.WertAsync(ausfuehrung.Schule, Regelschluessel.BeweglicheFerientage, ausfuehrung.Heute, abbruch);
-        var bewegliche = neu.Where(e => e.Art == Kalendertagart.BeweglicherFerientag).Sum(e => Werktage(e.Von, e.Bis));
-        if (bewegliche > hoechstens.AlsZahl)
+        var bewegliche = eintraege.Where(e => e.Art == Kalendertagart.BeweglicherFerientag).Sum(e => Werktage(e.Von, e.Bis));
+        return bewegliche <= hoechstens.AlsZahl ? Freigabe.Ja : Freigabe.Nein("FERIENTAGE_UEBERSCHRITTEN",
+            $"Kalender kann nicht freigegeben werden: {bewegliche} bewegliche Ferientage, erlaubt sind {hoechstens.Wert} ({hoechstens.Begruendung}).");
+    }
+
+    /// <summary>Neuer freigegebener Kalenderstand mit diesen Einträgen; der letzte Stand ist danach abgelöst und bleibt unverändert lesbar.</summary>
+    private async Task<Kalenderstand> KalenderFreigebenAsync(Guid schuljahrId, Kalenderstand? alt, IEnumerable<Kalendereintrag> eintraege, string vorgang, CancellationToken abbruch)
+    {
+        var neu = eintraege.Select(Schulkalender.Kopie).ToList();
+        (await KalenderPruefenAsync(neu, abbruch)).Sicherstellen();
+        var v = vorgaenge.Neu(vorgang, Umkehrbarkeit.Umkehrbar);
+        var stand = new Kalenderstand { SchuljahrId = schuljahrId, Nummer = (alt?.Nummer ?? 0) + 1, Status = Planstatus.Freigegeben, ErstelltDurchId = v.Id, FreigegebenDurchId = v.Id };
+        if (alt is not null)
         {
-            throw new FachlicherFehler("FERIENTAGE_UEBERSCHRITTEN", $"Kalender kann nicht freigegeben werden: {bewegliche} bewegliche Ferientage, erlaubt sind {hoechstens.Wert} ({hoechstens.Begruendung}).");
+            alt.Status = Planstatus.Abgeloest;
         }
 
-        var v = vorgaenge.Neu("Kalender freigegeben", Umkehrbarkeit.Umkehrbar);
-        var stand = new Kalenderstand { SchuljahrId = schuljahrId, Nummer = alt.Nummer + 1, Status = Planstatus.Freigegeben, ErstelltDurchId = v.Id, FreigegebenDurchId = v.Id };
-        alt.Status = Planstatus.Abgeloest;
         db.Add(stand);
         foreach (var e in neu)
         {
@@ -249,7 +277,71 @@ public sealed class StundenplanDienst(Datenbank db, Ausfuehrung ausfuehrung, Vor
         }
 
         await db.SaveChangesAsync(abbruch);
+        return stand;
+    }
+
+    /// <summary>Kalendereintrag der Schule ergänzen: Kopie des letzten Stands, Prüfung R5 (bewegliche Ferientage), Freigabe als neuer Kalenderstand.</summary>
+    public async Task<NaechsteSchritte> KalendereintragAsync(Guid schuljahrId, DateOnly von, DateOnly bis, Kalendertagart art, string bezeichnung, CancellationToken abbruch = default)
+    {
+        await KalenderFreigebenDarfAsync(abbruch);
+        var (_, alt, eintraege) = await LetzterKalenderAsync(schuljahrId, abbruch);
+        var eintrag = new Kalendereintrag { Von = von, Bis = bis, Art = art, Bezeichnung = bezeichnung, Herkunft = Kalenderherkunft.Schule };
+        var stand = await KalenderFreigebenAsync(schuljahrId, alt, eintraege.Append(eintrag), "Kalender freigegeben", abbruch);
         return NaechsteSchritte.Mit($"Kalenderstand {stand.Nummer} freigegeben.", new Folgeschritt("Terminkalender abonnieren", "kalender", true));
+    }
+
+    /// <summary>
+    /// Vorschau des Ferienimports (UC-301, FA-328): Unterschiede der amtlichen Kalenderdatei und der berechneten Feiertage zum letzten
+    /// Kalenderstand. Speichert nichts.
+    /// </summary>
+    public async Task<Ferienimportvorschau> FerienimportVorschauAsync(Guid schuljahrId, byte[] datei, CancellationToken abbruch = default)
+    {
+        await KalenderFreigebenDarfAsync(abbruch);
+        return (await FerienimportAsync(schuljahrId, datei, abbruch)).Vorschau;
+    }
+
+    /// <summary>
+    /// Ferien aus der Kalenderdatei übernehmen: neuer freigegebener Kalenderstand. Ersetzt nur Einträge aus Ferienkalender und
+    /// Feiertagsberechnung, Einträge der Schule bleiben. Ohne Unterschied entsteht kein neuer Stand.
+    /// </summary>
+    public async Task<NaechsteSchritte> FerienImportierenAsync(Guid schuljahrId, byte[] datei, CancellationToken abbruch = default)
+    {
+        await KalenderFreigebenDarfAsync(abbruch);
+        var (vorschau, alt, neu) = await FerienimportAsync(schuljahrId, datei, abbruch);
+        var ergaenzen = new Folgeschritt("Bewegliche Ferientage und unterrichtsfreie Tage ergänzen", "kalender", true);
+        if (!vorschau.Aenderungen)
+        {
+            return NaechsteSchritte.Mit("Der Kalender ist schon auf diesem Stand, nichts geändert.", ergaenzen);
+        }
+
+        vorschau.Uebernahme.Sicherstellen();
+        var stand = await KalenderFreigebenAsync(schuljahrId, alt, neu, "Ferienkalender importiert", abbruch);
+        return NaechsteSchritte.Mit($"Kalenderstand {stand.Nummer} freigegeben: {vorschau.Neu.Count} neu, {vorschau.Geaendert.Count} geändert, {vorschau.Weggefallen.Count} weggefallen.",
+            ergaenzen, new Folgeschritt("Terminkalender abonnieren", "kalender"));
+    }
+
+    private async Task<(Ferienimportvorschau Vorschau, Kalenderstand? Alt, List<Kalendereintrag> Neu)> FerienimportAsync(Guid schuljahrId, byte[] datei, CancellationToken abbruch)
+    {
+        Ferienkalenderinhalt inhalt;
+        try
+        {
+            inhalt = Ferienkalender.Lesen(datei);
+        }
+        catch (KalenderdateiException fehler)
+        {
+            throw new FachlicherFehler("KALENDERDATEI", fehler.Message);
+        }
+
+        var (schuljahr, alt, bisher) = await LetzterKalenderAsync(schuljahrId, abbruch);
+        var land = (await regeln.ProfilAsync(ausfuehrung.Schule, abbruch)).Bundesland;
+        var ferien = Schulkalender.Ferieneintraege(schuljahr, inhalt.Zeiten);
+        var neu = bisher.Where(e => e.Herkunft == Kalenderherkunft.Schule).Concat(ferien).Concat(Schulkalender.Feiertagseintraege(schuljahr, land)).ToList();
+        var abgleich = Schulkalender.Vergleichen(bisher, neu);
+        var uebernahme = ferien.Count == 0
+            ? Freigabe.Nein("KEINE_FERIEN", $"Die Datei enthält keine Ferien im Schuljahr {schuljahr.Name} ({schuljahr.Beginn:dd.MM.yyyy}–{schuljahr.Ende:dd.MM.yyyy}).")
+            : !abgleich.Aenderungen ? Freigabe.Nein("KEINE_AENDERUNG", "Der Kalender ist schon auf diesem Stand.")
+            : await KalenderPruefenAsync(neu, abbruch);
+        return (abgleich with { Uebersprungen = inhalt.Uebersprungen, NurRegional = Schulkalender.RegionaleFeiertage(schuljahr, land), Uebernahme = uebernahme }, alt, neu);
     }
 
     private static int Werktage(DateOnly von, DateOnly bis) =>

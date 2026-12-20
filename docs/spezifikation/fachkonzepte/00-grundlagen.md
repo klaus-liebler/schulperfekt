@@ -218,7 +218,7 @@ ergänzen.
 
 | Ebene | Inhalt | Wer pflegt |
 | --- | --- | --- |
-| Landesprofil (versioniert, gültig ab) | Schlüsseltabellen (Schulformen, Abgangsgründe, Fächer, Statistikmerkmale), Ferien, Feiertage, Stundentafeln, Rahmenregeln mit Grenzen (z. B. Beurlaubung an Ferienrändern nur durch Schulleitung ⚑ prüfen) | Projekt bzw. Community |
+| Landesprofil (versioniert, gültig ab) | Schlüsseltabellen (Schulformen, Abgangsgründe, Fächer, Statistikmerkmale), Bundesland (für die berechneten Feiertage), Stundentafeln, Rahmenregeln mit Grenzen (z. B. Beurlaubung an Ferienrändern nur durch Schulleitung ⚑ prüfen) | Projekt bzw. Community |
 | Schulregel (bitemporal) | Werte innerhalb des Rahmens (Nachfrage ab Stunde 2, Attestpflicht ab Tag 4 ⚑ prüfen, Bestätigungsfrist 7 Tage) | Schulleitung |
 
 - **R16** Eine Schulregel kann eine Landesregel nur verschärfen oder innerhalb der erlaubten Spanne einstellen; das Landesprofil legt für jede Regel fest, was erlaubt ist.
