@@ -58,19 +58,17 @@ public sealed record NaechsteSchritte(string Meldung, IReadOnlyList<Folgeschritt
 /// <summary>Zeitzone der Schulen (FK-00 R1: Speicherung in UTC, Anzeige in der Zeitzone der Schule).</summary>
 public static class Schulzeit
 {
-    public static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+    private static readonly Webkern.Kalender.Ortszeit Ort = Webkern.Kalender.Ortszeit.Finden("Europe/Berlin");
 
-    public static DateTime Lokal(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, Zone).DateTime;
+    public static TimeZoneInfo Zone => Ort.Zone;
 
-    public static DateOnly Heute(TimeProvider zeit) => DateOnly.FromDateTime(Lokal(zeit.GetUtcNow()));
+    public static DateTime Lokal(DateTimeOffset utc) => Ort.Lokal(utc);
 
-    public static TimeOnly Uhrzeit(TimeProvider zeit) => TimeOnly.FromDateTime(Lokal(zeit.GetUtcNow()));
+    public static DateOnly Heute(TimeProvider zeit) => Ort.Heute(zeit);
 
-    public static DateTimeOffset AlsUtc(DateOnly tag, TimeOnly uhrzeit)
-    {
-        var lokal = tag.ToDateTime(uhrzeit, DateTimeKind.Unspecified);
-        return new DateTimeOffset(lokal, Zone.GetUtcOffset(lokal)).ToUniversalTime();
-    }
+    public static TimeOnly Uhrzeit(TimeProvider zeit) => TimeOnly.FromDateTime(Ort.Jetzt(zeit));
+
+    public static DateTimeOffset AlsUtc(DateOnly tag, TimeOnly uhrzeit) => Ort.Zeitpunkt(tag, uhrzeit).ToUniversalTime();
 }
 
 /// <summary>Ergebnis einer Aktion mit Wert und Folgeschritten.</summary>

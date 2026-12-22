@@ -29,13 +29,13 @@ public static class Oeffentlich
         // persönliches Abo: Stunden (14 Tage) und Schultermine, Veranstaltungen, Sitzungen (120 Tage, FA-901)
         app.MapGet("/kalender/{token}.ics", async (string token, StundenplanDienst plan, Application.Termine.SchulterminDienst termine, Application.Kern.Ausfuehrung a) =>
         {
-            if (await plan.ICalAsync(token) is not { } ical)
+            if (await plan.KalendertermineAsync(token) is not { } eintraege)
             {
                 return Results.NotFound();
             }
 
-            var weitere = await termine.ICalEintraegeAsync(a.Person);
-            return Results.Text(ical.Replace("END:VCALENDAR", weitere + "END:VCALENDAR", StringComparison.Ordinal), "text/calendar; charset=utf-8");
+            eintraege.AddRange(await termine.KalendertermineAsync(a.Person));
+            return Results.Text(Webkern.Kalender.Kalenderausgabe.Erzeugen(new("-//SchulPerfekt//DE", "SchulPerfekt"), eintraege, a.Jetzt), "text/calendar; charset=utf-8");
         }).AllowAnonymous();
 
         app.MapGet("/pruefen/{code}/pdf", async (string code, Datenbank db) =>

@@ -12,6 +12,7 @@ using SchulPerfekt.Domain.Leistung;
 using SchulPerfekt.Domain.Podium;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Fachregeln;
+using Webkern.Ressourcen;
 
 namespace SchulPerfekt.Application.Podium;
 
@@ -635,13 +636,6 @@ public sealed class QuizDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaenge 
 
     private const int HoechstBild = 5 * 1024 * 1024;
 
-    /// <summary>Bildtyp an den ersten Bytes erkennen (kein SVG – das könnte Skripte enthalten).</summary>
-    public static (string Endung, string Typ)? Bildtyp(ReadOnlySpan<byte> b) =>
-        b.Length >= 8 && b[..8].SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }) ? ("png", "image/png") :
-        b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF ? ("jpg", "image/jpeg") :
-        b.Length >= 6 && (b[..6].SequenceEqual("GIF87a"u8) || b[..6].SequenceEqual("GIF89a"u8)) ? ("gif", "image/gif") :
-        b.Length >= 12 && b[..4].SequenceEqual("RIFF"u8) && b[8..12].SequenceEqual("WEBP"u8) ? ("webp", "image/webp") : null;
-
     /// <summary>
     /// Legt ein Bild für eine Quizfrage ab (PNG, JPEG, GIF, WebP bis 5 MB) und liefert den Markdown-Verweis. Inhalt einmal je Schule
     /// (<see cref="Domain.Dateien.Dateiinhalt"/>), abrufbar über einen zufälligen Schlüssel – auch für Geräte in Spitznamen-Runden.
@@ -654,10 +648,12 @@ public sealed class QuizDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaenge 
             throw new FachlicherFehler("ZU_GROSS", "Bilder sind höchstens 5 MB groß.");
         }
 
-        if (Bildtyp(daten) is not { } typ)
+        if (Fotos.Erkennen(daten) is not { } typ)
         {
             throw new FachlicherFehler("FORMAT", "Bitte ein Bild als PNG, JPEG, GIF oder WebP.");
         }
+
+        daten = Fotoannahme.Bereinigt(daten);
 
         var pruefsumme = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(daten));
         var inhalt = await db.Q<Domain.Dateien.Dateiinhalt>().FirstOrDefaultAsync(i => i.SchuleId == ausfuehrung.Schule && i.Pruefsumme == pruefsumme, abbruch);
@@ -671,7 +667,7 @@ public sealed class QuizDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaenge 
         var bild = new Quizbild
         {
             SchuleId = ausfuehrung.Schule, BesitzerPersonId = ausfuehrung.Person, DateiinhaltId = inhalt.Id, Inhaltstyp = typ.Typ, VorgangId = v.Id,
-            Schluessel = $"{Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16))}.{typ.Endung}",
+            Schluessel = $"{Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16))}{typ.Endung}",
         };
         db.Add(bild);
         vorgaenge.Bezug(v, nameof(Quizbild), bild.Id);

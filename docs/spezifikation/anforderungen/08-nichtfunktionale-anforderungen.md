@@ -40,6 +40,7 @@ nur die Lücken von SchulPerfekt; der Stand je WK-Nummer steht in [sicherheit-un
 | NFA-27 | Betriebsanbindung | Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit` (mit Datenbank), `/gesund/version` (WK-505 bis WK-509). |
 | NFA-28 | Prüfbarkeit | Getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, TOM und ASVS-Checkliste (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
 | NFA-29 | Deploy-Kit | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in webkern (`extern/webkern`). |
+| NFA-30 | Bilder ohne Aufnahmeort | Jeder Dienst, der Bilder speichert (Mangel, Fundstück, Beleg, Quizbild, Monitorfolie), entfernt vorher Aufnahmeort, Gerätedaten und Anhängsel; ein Bild, das sich nicht lesen lässt, wird abgelehnt (WK-1210). Umgesetzt 22.12.2026; früher gespeicherte Bilder bleiben unverändert. |
 
 ### Umsetzungsstand NFA-21 (22.11.2026)
 

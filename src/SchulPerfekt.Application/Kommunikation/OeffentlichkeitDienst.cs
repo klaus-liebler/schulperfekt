@@ -10,6 +10,7 @@ using SchulPerfekt.Application.Rechte;
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Klassenbuch;
 using SchulPerfekt.Domain.Kommunikation;
+using Webkern.Kalender;
 
 namespace SchulPerfekt.Application.Kommunikation;
 
@@ -125,21 +126,10 @@ public sealed class OeffentlichkeitDienst(Datenbank db, Ausfuehrung ausfuehrung,
         var veranstaltungen = await db.Q<SchulischeVeranstaltung>().Where(v => v.SchuleId == ausfuehrung.Schule && v.Oeffentlich && v.GenehmigtDurchId != null && v.Bis >= heute.AddDays(-30))
             .ToListAsync(abbruch);
         var infos = await db.Q<Infoveranstaltung>().Where(i => i.SchuleId == ausfuehrung.Schule).ToListAsync(abbruch);
-        var sb = new StringBuilder($"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//SchulPerfekt//Oeffentlich//DE\r\nX-WR-CALNAME:{schulname}\r\n");
-        foreach (var v in veranstaltungen)
-        {
-            sb.Append($"BEGIN:VEVENT\r\nUID:{v.Id}@schulperfekt\r\nDTSTART;VALUE=DATE:{v.Von:yyyyMMdd}\r\nDTEND;VALUE=DATE:{v.Bis.AddDays(1):yyyyMMdd}\r\nSUMMARY:{Ical(v.Bezeichnung)}\r\nLOCATION:{Ical(v.Ort)}\r\nEND:VEVENT\r\n");
-        }
-
-        foreach (var i in infos)
-        {
-            sb.Append($"BEGIN:VEVENT\r\nUID:{i.Id}@schulperfekt\r\nDTSTART:{i.Beginn.UtcDateTime:yyyyMMddTHHmmssZ}\r\nDTEND:{i.Beginn.UtcDateTime.AddHours(2):yyyyMMddTHHmmssZ}\r\nSUMMARY:{Ical(i.Titel)}\r\nLOCATION:{Ical(i.Ort)}\r\nEND:VEVENT\r\n");
-        }
-
-        return sb.Append("END:VCALENDAR\r\n").ToString();
+        return Kalenderausgabe.Erzeugen(new("-//SchulPerfekt//Oeffentlich//DE", schulname),
+            veranstaltungen.Select(v => Kalendertermin.Ganztaegig($"{v.Id}@schulperfekt", v.Bezeichnung, v.Von, v.Bis) with { Ort = v.Ort })
+                .Concat(infos.Select(i => Kalendertermin.Um($"{i.Id}@schulperfekt", i.Titel, i.Beginn, i.Beginn.AddHours(2)) with { Ort = i.Ort })), ausfuehrung.Jetzt);
     }
-
-    private static string Ical(string s) => s.Replace("\\", "\\\\").Replace(";", "\\;").Replace(",", "\\,").Replace("\n", "\\n");
 
     // ---------- Infoabende ----------
 

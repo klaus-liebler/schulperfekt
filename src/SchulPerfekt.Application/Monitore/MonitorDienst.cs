@@ -14,6 +14,7 @@ using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Monitore;
 using SchulPerfekt.Domain.Vertretung;
 using SchulPerfekt.Fachregeln;
+using Webkern.Ressourcen;
 
 namespace SchulPerfekt.Application.Monitore;
 
@@ -216,7 +217,7 @@ public sealed class MonitorDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaen
             var endung = Path.GetExtension(name).ToLowerInvariant();
             if (Bildtyp(daten) is { } typ)
             {
-                bilder.Add((daten, typ));
+                bilder.Add((Fotoannahme.Bereinigt(daten), typ));
             }
             else if (endung == ".zip")
             {
@@ -226,9 +227,9 @@ public sealed class MonitorDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaen
                     using var s = e.Open();
                     using var ms = new MemoryStream();
                     await s.CopyToAsync(ms, abbruch);
-                    if (Bildtyp(ms.ToArray()) is { } t)
+                    if (Bildtyp(ms.ToArray()) is { } t && Fotos.Bereinigen(ms.ToArray()) is { } sauber)
                     {
-                        bilder.Add((ms.ToArray(), t));
+                        bilder.Add((sauber, t));
                     }
                 }
             }
@@ -286,10 +287,7 @@ public sealed class MonitorDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaen
     });
 
     /// <summary>Nur echte Bilder anhand der Signatur (nicht der Endung): PNG oder JPEG.</summary>
-    public static string? Bildtyp(byte[] d) =>
-        d.Length > 8 && d[0] == 0x89 && d[1] == 0x50 && d[2] == 0x4E && d[3] == 0x47 ? "image/png"
-        : d.Length > 3 && d[0] == 0xFF && d[1] == 0xD8 && d[2] == 0xFF ? "image/jpeg"
-        : null;
+    public static string? Bildtyp(byte[] d) => Fotos.Erkennen(d)?.Typ is "image/png" or "image/jpeg" ? Fotos.Erkennen(d)!.Typ : null;
 
     private async Task<Monitorpraesentation> PraesentationLadenAsync(Guid id, CancellationToken abbruch)
     {

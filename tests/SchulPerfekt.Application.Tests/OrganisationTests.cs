@@ -49,7 +49,7 @@ public sealed class OrganisationTests(OrganisationUmgebung umgebung)
         await using (var s = umgebung.Als("lehrkraft-lor"))
         {
             var raum = (await s.ServiceProvider.GetRequiredService<RaumDienst>().BelegungAsync(Montag))[0].RaumId;
-            mangel = await s.ServiceProvider.GetRequiredService<GebaeudeDienst>().MeldenAsync(raum, null, "Beamer flackert", "seit Freitag", Dringlichkeit.Normal, [1, 2, 3]);
+            mangel = await s.ServiceProvider.GetRequiredService<GebaeudeDienst>().MeldenAsync(raum, null, "Beamer flackert", "seit Freitag", Dringlichkeit.Normal, FotoMetadatenTests.JpegMitOrt());
             (await Should.ThrowAsync<FachlicherFehler>(() => s.ServiceProvider.GetRequiredService<GebaeudeDienst>().StatusAsync(mangel, Mangelstatus.Erledigt, null)))
                 .Grundcode.ShouldBe("KEIN_RECHT");
         }

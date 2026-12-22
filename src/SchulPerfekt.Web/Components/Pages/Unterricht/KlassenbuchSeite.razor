@@ -25,13 +25,13 @@
 }
 <section class="sc-karte">
     <h2>Meine Stunden heute</h2>
-    <Wochenplan Stunden="heute" Verweis="true" LeerText="Heute keine eigenen Stunden." />
+    <Stundenliste Stunden="heute" Verweis="true" LeerText="Heute keine eigenen Stunden." />
 </section>
 @if (ohne.Count > 0)
 {
     <section class="sc-karte">
         <h2>Stunden ohne Anwesenheit (letzte Tage) <span class="sc-zaehler">@ohne.Count</span></h2>
-        <Wochenplan Stunden="ohne" Verweis="true" />
+        <Stundenliste Stunden="ohne" Verweis="true" />
     </section>
 }
 @if (klassen.Count > 0)

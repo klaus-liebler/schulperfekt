@@ -19,13 +19,13 @@ public sealed class GemeinschaftTests(OrganisationUmgebung umgebung)
         await using (var s = umgebung.Als("hausmeister"))
         {
             var g = s.ServiceProvider.GetRequiredService<GemeinschaftDienst>();
-            jacke = await g.FundAsync("Rote Mütze", "Schulhof", [1, 2, 3]);
+            jacke = await g.FundAsync("Rote Mütze", "Schulhof", FotoMetadatenTests.JpegMitOrt());
             dose = await g.FundAsync("Brotdose", "Mensa", null);
             (await Should.ThrowAsync<FachlicherFehler>(() => g.AussondernAsync(jacke))).Grundcode.ShouldBe("FRIST_LAEUFT");
             await g.AbgeholtAsync(dose, "Vater von Paul");
             var liste = await g.FundbueroAsync();
             liste.Single(f => f.Id == dose).Stand.ShouldStartWith("abgeholt");
-            (await g.FotoAsync(jacke))!.Length.ShouldBe(3);
+            (await g.FotoAsync(jacke))!.Take(2).ShouldBe([0xFF, 0xD8]);
         }
 
         // Lehrkräfte dürfen Funde melden und sehen

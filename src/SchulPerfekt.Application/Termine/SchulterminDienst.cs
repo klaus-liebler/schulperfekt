@@ -12,6 +12,7 @@ using SchulPerfekt.Domain.Klassenbuch;
 using SchulPerfekt.Domain.Leistung;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Domain.Termine;
+using Webkern.Kalender;
 
 namespace SchulPerfekt.Application.Termine;
 
@@ -155,32 +156,17 @@ public sealed class SchulterminDienst(Datenbank db, Ausfuehrung ausfuehrung, Vor
         return liste.OrderBy(e => e.Tag).ThenBy(e => e.Beginn).ToList();
     }
 
-    /// <summary>VEVENTs der nächsten 120 Tage für das persönliche Kalenderabo (ohne Begründungen, nur Titel, Ort und Zeit).</summary>
-    public async Task<string> ICalEintraegeAsync(Guid person, CancellationToken abbruch = default)
-    {
-        var sb = new StringBuilder();
-        foreach (var e in await KalenderFuerAsync(person, ausfuehrung.Heute, ausfuehrung.Heute.AddDays(120), abbruch))
+    /// <summary>Termine der nächsten 120 Tage für das persönliche Kalenderabo (ohne Begründungen, nur Titel, Ort und Zeit).</summary>
+    public async Task<IReadOnlyList<Kalendertermin>> KalendertermineAsync(Guid person, CancellationToken abbruch = default) =>
+        (await KalenderFuerAsync(person, ausfuehrung.Heute, ausfuehrung.Heute.AddDays(120), abbruch)).Select(e =>
         {
-            sb.Append(CultureInfo.InvariantCulture, $"BEGIN:VEVENT\r\nUID:{e.Id}@schulperfekt\r\nDTSTAMP:{ausfuehrung.Jetzt:yyyyMMddTHHmmssZ}\r\n");
-            if (e.Beginn is { } b)
+            var kennung = $"{e.Id}@schulperfekt";
+            if (e.Beginn is not { } uhrzeit)
             {
-                var ende = e.Ende ?? b.AddHours(2);
-                sb.Append(CultureInfo.InvariantCulture, $"DTSTART:{Schulzeit.AlsUtc(e.Tag, b):yyyyMMddTHHmmssZ}\r\nDTEND:{Schulzeit.AlsUtc(e.BisTag, ende):yyyyMMddTHHmmssZ}\r\n");
-            }
-            else
-            {
-                sb.Append(CultureInfo.InvariantCulture, $"DTSTART;VALUE=DATE:{e.Tag:yyyyMMdd}\r\nDTEND;VALUE=DATE:{e.BisTag.AddDays(1):yyyyMMdd}\r\n");
+                return Kalendertermin.Ganztaegig(kennung, e.Titel, e.Tag, e.BisTag) with { Ort = e.Ort };
             }
 
-            sb.Append($"SUMMARY:{e.Titel.Replace(",", "\\,", StringComparison.Ordinal)}\r\n");
-            if (e.Ort is { Length: > 0 } o)
-            {
-                sb.Append($"LOCATION:{o.Replace(",", "\\,", StringComparison.Ordinal)}\r\n");
-            }
-
-            sb.Append("END:VEVENT\r\n");
-        }
-
-        return sb.ToString();
-    }
+            var beginn = Schulzeit.AlsUtc(e.Tag, uhrzeit);
+            return Kalendertermin.Um(kennung, e.Titel, beginn, e.Ende is { } ende ? Schulzeit.AlsUtc(e.BisTag, ende) : beginn.AddHours(2)) with { Ort = e.Ort };
+        }).ToList();
 }

@@ -16,4 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SchulPerfekt.Domain\SchulPerfekt.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
+  </ItemGroup>
 </Project>

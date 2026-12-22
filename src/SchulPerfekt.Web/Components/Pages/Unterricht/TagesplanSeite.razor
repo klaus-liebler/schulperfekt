@@ -30,7 +30,7 @@
     }
     else
     {
-        <Wochenplan Stunden="stunden" Verweis="true" LeerText="@(kalender?.Unterricht == false ? $"Kein Unterricht: {kalender.Bezeichnung}." : "Keine Stunden.")" />
+        <Stundenliste Stunden="stunden" Verweis="true" LeerText="@(kalender?.Unterricht == false ? $"Kein Unterricht: {kalender.Bezeichnung}." : "Keine Stunden.")" />
     }
 </section>
 

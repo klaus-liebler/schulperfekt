@@ -48,7 +48,7 @@ public sealed class GebaeudeDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgae
         var m = new Mangel
         {
             SchuleId = ausfuehrung.Schule, RaumId = raum, AnlageId = anlage, Titel = titel.Trim(), Beschreibung = beschreibung.Trim(), Dringlichkeit = dringlichkeit,
-            MelderId = ausfuehrung.Person, Zeitpunkt = ausfuehrung.Jetzt, Foto = foto,
+            MelderId = ausfuehrung.Person, Zeitpunkt = ausfuehrung.Jetzt, Foto = Fotoannahme.Optional(foto),
         };
         db.Add(m);
         db.Add(new Mangelstatuswechsel { MangelId = m.Id, Status = Mangelstatus.Gemeldet, Zeitpunkt = ausfuehrung.Jetzt, VorgangId = v.Id });

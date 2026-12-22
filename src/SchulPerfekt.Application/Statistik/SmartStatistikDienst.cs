@@ -226,7 +226,7 @@ public sealed class SmartStatistikDienst(Datenbank db, Ausfuehrung ausfuehrung, 
 
     // ---------- Fakten je Kennzahl (nur im Server) ----------
 
-    private string Pseudonym(Guid person) => Domain.Gemeinsam.Pseudonym.Kurz(person, ausfuehrung.Schule);
+    private string Pseudonym(Guid person) => Webkern.Personen.Pseudonym.Kurz(person, ausfuehrung.Schule);
 
     private async Task<Dictionary<Guid, (string? Klasse, string? Jahrgang)>> KlassenAsync(IReadOnlyCollection<Guid> personen, DateOnly tag, CancellationToken abbruch)
     {

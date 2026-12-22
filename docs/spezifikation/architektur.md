@@ -79,7 +79,7 @@ Nicht verwendet (wie VhsPerfekt): QuestPDF, MediatR, AutoMapper, FluentAssertion
 ## Struktur
 
 ```
-src/SchulPerfekt.Domain          Fachmodell: bitemporale Versionen, Ereignisse, Planstände, Prüfergebnis; keine Abhängigkeiten
+src/SchulPerfekt.Domain          Fachmodell: bitemporale Versionen, Ereignisse, Planstände, Prüfergebnis; keine Abhängigkeiten außer reinen Regelbausteinen aus webkern
 src/SchulPerfekt.Fachregeln      reine Regeln, die Server und PWA teilen (Fehlzeitbewertung, Bestätigungsstand, Validierung)
 src/SchulPerfekt.Application     Dienste je Modul, Ports (I…Speicher, IPostausgang, IKiAnbieter …), Rechteprüfung, Protokoll
 src/SchulPerfekt.Planung         Planungsschicht: Bausteinkatalog, Prüfer, Löser (OR-Tools), Begründungen (FK-05)

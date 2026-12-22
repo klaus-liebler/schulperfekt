@@ -42,7 +42,7 @@ public sealed class GemeinschaftDienst(Datenbank db, Ausfuehrung ausfuehrung, Vo
         var v = vorgaenge.Neu("Fundstück erfasst");
         var f = new Fundstueck
         {
-            SchuleId = ausfuehrung.Schule, Beschreibung = beschreibung.Trim(), Fundort = fundort.Trim(), GefundenAm = ausfuehrung.Heute, Foto = foto,
+            SchuleId = ausfuehrung.Schule, Beschreibung = beschreibung.Trim(), Fundort = fundort.Trim(), GefundenAm = ausfuehrung.Heute, Foto = Fotoannahme.Optional(foto),
             ErfasstVonId = ausfuehrung.Person, VorgangId = v.Id,
         };
         db.Add(f);

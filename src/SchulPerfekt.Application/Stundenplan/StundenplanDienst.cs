@@ -582,8 +582,8 @@ public sealed class StundenplanDienst(Datenbank db, Ausfuehrung ausfuehrung, Vor
         return token;
     }
 
-    /// <summary>iCal mit Fach, Lerngruppe, Raum und Kürzel, keine Gründe (UC-307); 14 Tage ab heute.</summary>
-    public async Task<string?> ICalAsync(string token, CancellationToken abbruch = default)
+    /// <summary>Kalenderabo mit Fach, Lerngruppe, Raum und Kürzel, keine Gründe (UC-307); 14 Tage ab heute.</summary>
+    public async Task<List<Kalendertermin>?> KalendertermineAsync(string token, CancellationToken abbruch = default)
     {
         var pw = Pruefwerte.Von(Encoding.UTF8.GetBytes(token));
         var abo = await db.Q<Domain.Querschnitt.Kalenderabo>().SingleOrDefaultAsync(k => k.Pruefwert == pw && k.WiderrufenAm == null, abbruch);
@@ -594,20 +594,18 @@ public sealed class StundenplanDienst(Datenbank db, Ausfuehrung ausfuehrung, Vor
 
         ausfuehrung.SchuleId = abo.SchuleId;
         ausfuehrung.PersonId = abo.PersonId;
-        var sb = new StringBuilder("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//SchulPerfekt//DE\r\n");
+        var termine = new List<Kalendertermin>();
         for (var i = 0; i < 14; i++)
         {
             var tag = ausfuehrung.Heute.AddDays(i);
             foreach (var s in await PersoenlichAsync(abo.PersonId, tag, abbruch))
             {
-                var beginn = Schulzeit.AlsUtc(tag, s.Beginn);
-                var ende = Schulzeit.AlsUtc(tag, s.Ende);
-                sb.Append(CultureInfo.InvariantCulture, $"BEGIN:VEVENT\r\nUID:{s.StundeninstanzId}@schulperfekt\r\nDTSTAMP:{ausfuehrung.Jetzt:yyyyMMddTHHmmssZ}\r\n");
-                sb.Append(CultureInfo.InvariantCulture, $"DTSTART:{beginn:yyyyMMddTHHmmssZ}\r\nDTEND:{ende:yyyyMMddTHHmmssZ}\r\n");
-                sb.Append(CultureInfo.InvariantCulture, $"SUMMARY:{(s.Entfaellt ? "Entfall: " : "")}{s.Fach} {s.Lerngruppentext} ({s.VertretungKuerzel ?? s.LehrkraftKuerzel})\r\nLOCATION:{s.Raum}\r\nEND:VEVENT\r\n");
+                termine.Add(Kalendertermin.Um($"{s.StundeninstanzId}@schulperfekt",
+                    $"{(s.Entfaellt ? "Entfall: " : "")}{s.Fach} {s.Lerngruppentext} ({s.VertretungKuerzel ?? s.LehrkraftKuerzel})",
+                    Schulzeit.AlsUtc(tag, s.Beginn), Schulzeit.AlsUtc(tag, s.Ende)) with { Ort = s.Raum });
             }
         }
 
-        return sb.Append("END:VCALENDAR\r\n").ToString();
+        return termine;
     }
 }

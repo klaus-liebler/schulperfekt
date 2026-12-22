@@ -95,7 +95,7 @@
 }
 <section class="sc-karte">
     <h2>Vertretungsplan (freigegeben)</h2>
-    <Wochenplan Stunden="@plan.Where(p => p.Massnahme is not null).ToList()" LeerText="Noch keine Vertretungen freigegeben." />
+    <Stundenliste Stunden="@plan.Where(p => p.Massnahme is not null).ToList()" LeerText="Noch keine Vertretungen freigegeben." />
 </section>
 
 @code {

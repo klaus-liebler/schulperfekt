@@ -14,6 +14,7 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Kommunikation;
 using SchulPerfekt.Domain.Personen;
+using Webkern.Ressourcen;
 
 namespace SchulPerfekt.Application.Finanzen;
 
@@ -344,6 +345,12 @@ public sealed class FinanzDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorgaeng
         if (beleg.Length > 10_000_000)
         {
             throw new FachlicherFehler("BELEG_ZU_GROSS", "Der Beleg ist größer als 10 MB.");
+        }
+
+        // Fotografierte Belege ohne Standort speichern; PDF bleibt, wie es ist
+        if (belegArt.StartsWith("image/", StringComparison.OrdinalIgnoreCase) || Fotos.Erkennen(beleg) is not null)
+        {
+            beleg = Fotoannahme.Bereinigt(beleg);
         }
 
         var pruefsumme = Pruefwerte.Von(beleg);

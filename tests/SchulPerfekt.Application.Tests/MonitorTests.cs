@@ -13,7 +13,7 @@ namespace SchulPerfekt.Application.Tests;
 [Collection("Organisation")]
 public sealed class MonitorTests(OrganisationUmgebung umgebung)
 {
-    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 1, 2];
+    private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
     [Fact]
     public async Task Foyer_ohne_Kuerzel_Lehrerzimmer_mit_Kuerzel_Token_widerrufbar_Aushang_laeuft_ab()

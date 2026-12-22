@@ -9,6 +9,7 @@ using SchulPerfekt.Domain.Dokumente;
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Mitwirkung;
 using SchulPerfekt.Domain.Personen;
+using Webkern.Abstimmungen;
 
 namespace SchulPerfekt.Application.Mitwirkung;
 
@@ -92,14 +93,16 @@ public sealed class MitwirkungDienst(Datenbank db, Ausfuehrung ausfuehrung, Vorg
             throw new FachlicherFehler("STIMMEN_UNSTIMMIG", $"Mehr Stimmen als anwesende Stimmberechtigte (höchstens {Math.Min(anwesend, stimmrechte)}, je Kind eine Stimme ⚑).");
         }
 
-        var hoechste = stimmen.Max(s => s.Anzahl);
-        var vorne = stimmen.Where(s => s.Anzahl == hoechste).ToList();
-        if (vorne.Count > 1)
+        // Es entscheidet die höchste Stimmenzahl ⚑ Wahlordnung prüfen
+        var ausgang = Wahlauswertung.Auswerten(stimmen.Select(s => new Personenstimmen(s.PersonId, s.Anzahl)).ToList(), relativ: true);
+        if (ausgang.Gewaehlt.Count == 0)
         {
-            throw new FachlicherFehler("STICHWAHL", $"Gleichstand mit je {hoechste} Stimmen – bitte eine Stichwahl durchführen und deren Ergebnis erfassen.");
+            throw ausgang.Strittig.Count > 1
+                ? new FachlicherFehler("STICHWAHL", $"Gleichstand mit je {stimmen.Max(s => s.Anzahl)} Stimmen – bitte eine Stichwahl durchführen und deren Ergebnis erfassen.")
+                : new FachlicherFehler("NICHT_GEWAEHLT", "Ohne eine einzige Stimme ist niemand gewählt – bitte neu wählen.");
         }
 
-        var gewaehlt = vorne[0];
+        var gewaehlt = stimmen.First(s => s.PersonId == ausgang.Gewaehlt[0]);
         if (!gewaehlt.NimmtAn)
         {
             throw new FachlicherFehler("NICHT_ANGENOMMEN", "Die gewählte Person hat die Wahl nicht angenommen – bitte neu wählen (ohne sie).");
