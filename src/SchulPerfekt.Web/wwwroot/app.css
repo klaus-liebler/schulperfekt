@@ -238,5 +238,5 @@ a.sc-start-kpi:hover { border-color: var(--sc-tanne-hell); }
 /* Geräteverwaltung ohne Gerätezertifikat (Testphase): gut sichtbarer gelber Hinweis */
 .sc-geraete-ohne-zertifikat { background: #fff3c4; color: var(--sc-tinte); border: 1px solid #e3b400; margin: 8px 0 12px; max-width: 900px; }
 
-/* Sprachwahl im Kopf (webkern-Komponente Sprachwahl) */
+/* Sprachwahl im Kopf (coreperfect-Komponente Sprachwahl) */
 .sc-sprachwahl select { padding: 3px 6px; border: 1px solid var(--sc-linie, #ccc); border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: inherit; }

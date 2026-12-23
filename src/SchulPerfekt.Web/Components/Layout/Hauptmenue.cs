@@ -1,6 +1,6 @@
 using SchulPerfekt.Domain.Identitaet;
 
-using Webkern.Sprache;
+using CorePerfect.Sprache;
 
 namespace SchulPerfekt.Web.Components.Layout;
 
@@ -8,7 +8,7 @@ namespace SchulPerfekt.Web.Components.Layout;
 public sealed record Menuepunkt(string Gruppe, string Titel, string Ziel, string? Gesperrt, int? Nummer = null);
 
 /// <summary>
-/// Hauptmenü (eine Quelle für <see cref="Hauptlayout"/> und die Befehlssuche aus webkern, <see cref="SchulPerfektBefehle"/>). Die Freigabe
+/// Hauptmenü (eine Quelle für <see cref="Hauptlayout"/> und die Befehlssuche aus coreperfect, <see cref="SchulPerfektBefehle"/>). Die Freigabe
 /// hängt an den eigenen Rollen; angezeigt wird nach Gruppen in der Reihenfolge ihres ersten Auftretens (<see cref="InMenueReihenfolge"/>).
 /// Jeder Punkt hat eine feste Nummer für Alt+Nummer (Alt halten, Ziffern tippen, loslassen) – fest vergeben, nicht aus der Reihenfolge
 /// errechnet: 1–10 die häufigsten (Heute, Noten), 11–19 weitere Heute, 21–39 Unterricht, 41–59 Schule, 61–69 Haus, 71–79 Sicherheit,

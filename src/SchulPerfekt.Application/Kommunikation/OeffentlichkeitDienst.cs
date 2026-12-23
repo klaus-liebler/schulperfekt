@@ -10,7 +10,7 @@ using SchulPerfekt.Application.Rechte;
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Klassenbuch;
 using SchulPerfekt.Domain.Kommunikation;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Kommunikation;
 

@@ -35,7 +35,7 @@ public static class Oeffentlich
             }
 
             eintraege.AddRange(await termine.KalendertermineAsync(a.Person));
-            return Results.Text(Webkern.Kalender.Kalenderausgabe.Erzeugen(new("-//SchulPerfekt//DE", "SchulPerfekt"), eintraege, a.Jetzt), "text/calendar; charset=utf-8");
+            return Results.Text(CorePerfect.Kalender.Kalenderausgabe.Erzeugen(new("-//SchulPerfekt//DE", "SchulPerfekt"), eintraege, a.Jetzt), "text/calendar; charset=utf-8");
         }).AllowAnonymous();
 
         app.MapGet("/pruefen/{code}/pdf", async (string code, Datenbank db) =>

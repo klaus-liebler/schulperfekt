@@ -14,7 +14,7 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Kommunikation;
 using SchulPerfekt.Domain.Personen;
-using Webkern.Ressourcen;
+using CorePerfect.Ressourcen;
 
 namespace SchulPerfekt.Application.Finanzen;
 

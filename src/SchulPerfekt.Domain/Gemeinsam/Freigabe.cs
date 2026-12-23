@@ -58,7 +58,7 @@ public sealed record NaechsteSchritte(string Meldung, IReadOnlyList<Folgeschritt
 /// <summary>Zeitzone der Schulen (FK-00 R1: Speicherung in UTC, Anzeige in der Zeitzone der Schule).</summary>
 public static class Schulzeit
 {
-    private static readonly Webkern.Kalender.Ortszeit Ort = Webkern.Kalender.Ortszeit.Finden("Europe/Berlin");
+    private static readonly CorePerfect.Kalender.Ortszeit Ort = CorePerfect.Kalender.Ortszeit.Finden("Europe/Berlin");
 
     public static TimeZoneInfo Zone => Ort.Zone;
 

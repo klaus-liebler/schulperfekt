@@ -4,12 +4,12 @@
 > `deploy/server/konfiguration.lokal.env` (nicht im Repository), `-Server <ziel>` überschreibt es für einen Lauf; der Lauf lädt das Kit
 > einmal hoch, prüft auf dem Server umfassend vor (ändert nichts), zeigt den Plan und setzt ihn nach „ja“ um – Einrichten und
 > Datenbank-Container nur, wenn sie fehlen. Trockenlauf: `-NurPruefen`; Tests nur noch mit `-Tests`. Alle Optionen:
-> [`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md) bzw. `Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed`.
+> [`extern/coreperfect/deploy/server/README.md`](../../extern/coreperfect/deploy/server/README.md) bzw. `Get-Help .\extern\coreperfect\deploy\server\deploy.ps1 -Detailed`.
 
 Seit 28.11.2026 rollt SchulPerfekt mit dem **gemeinsamen Deploy-Kit** aus, wie ProfOMat, FraktionPerfekt und VhsPerfekt. Beschreibung des
 Kits (Ablauf, Prüfungen, Rückweg, Betriebsarten framework/self-contained/docker, Simulation):
-[`extern/webkern/deploy/server/README.md`](../../extern/webkern/deploy/server/README.md). Das Kit liegt nur in webkern (Submodul
-`extern/webkern`); `deploy/server/deploy.ps1` ruft es auf. Zusätzliche Schritte von SchulPerfekt liegen in `schritte/`.
+[`extern/coreperfect/deploy/server/README.md`](../../extern/coreperfect/deploy/server/README.md). Das Kit liegt nur in coreperfect (Submodul
+`extern/coreperfect`); `deploy/server/deploy.ps1` ruft es auf. Zusätzliche Schritte von SchulPerfekt liegen in `schritte/`.
 
 > **Jeder Schritt auf einem Server nur nach Klaus' Go.** Bei jedem Schritt eine zweite SSH-Sitzung offen lassen.
 

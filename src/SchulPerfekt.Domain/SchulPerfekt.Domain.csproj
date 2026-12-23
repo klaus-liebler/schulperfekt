@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Fachmodell: bitemporale Versionen, Ereignisse, Planstände, Prüfergebnis. Keine Abhängigkeiten außer reinen Regelbausteinen aus webkern. -->
+  <!-- Fachmodell: bitemporale Versionen, Ereignisse, Planstände, Prüfergebnis. Keine Abhängigkeiten außer reinen Regelbausteinen aus coreperfect. -->
   <ItemGroup>
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Kalender\Webkern.Kalender.csproj" />
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Personen\Webkern.Personen.csproj" />
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Kalender\CorePerfect.Kalender.csproj" />
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Personen\CorePerfect.Personen.csproj" />
   </ItemGroup>
 </Project>

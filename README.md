@@ -49,8 +49,8 @@ Sicherheit und Notfall, Gebäude, Geräte, Schulträger und Schulaufsicht.
 | Daten | Row-Level Security je Schule; AES-256-GCM-Feldverschlüsselung für die meisten besonders schutzbedürftigen Felder (Krankmeldungen noch nicht). |
 | Betrieb | Deploy-Kit mit Prüfphase und Rückweg, nächtliches `pg_dump` mit Rücksicherungsprobe und `age`; noch keine Metriken. |
 
-Zielbild, Anforderungen und Präsentation gelten gemeinsam für alle Anwendungen auf Basis von webkern
-([Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)).
+Zielbild, Anforderungen und Präsentation gelten gemeinsam für alle Anwendungen auf Basis von coreperfect
+([Präsentation (PDF)](https://github.com/klaus-liebler/coreperfect/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)).
 Systemprofil und Stand je Anforderung mit Fundstellen im Code: [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
 
 ## Grundsätze
@@ -69,7 +69,7 @@ Systemprofil und Stand je Anforderung mit Fundstellen im Code: [sicherheit-und-b
 ## Schnellstart
 
 Voraussetzungen: .NET SDK 11 und Docker (unter Windows Docker Desktop).
-Nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/webkern`, MIT: Befehlssuche und Tastenkürzel –
+Nach dem Klonen einmal `git submodule update --init` (gemeinsame Bausteine in `extern/coreperfect`, MIT: Befehlssuche und Tastenkürzel –
 jede Ansicht mit fester Nummer: Alt halten, Nummer tippen, Alt loslassen, Strg+K oder / für die Alles-Suche, ? für alle Kürzel; Registrierung in
 `src/SchulPerfekt.Web/SchulPerfektBefehle.cs`).
 
@@ -162,7 +162,7 @@ Mit echten Bildschirmfotos der laufenden Anwendung (erfundene Daten), gebaut aus
 | Eine turbulente Schulwoche | alle – die Geschichte einer Woche an der Lindenhofschule | [PPTX](docs/praesentation/schulwoche/schulwoche.pptx) · [PDF](docs/praesentation/schulwoche/schulwoche.pdf) · [Drehbuch](docs/praesentation/schulwoche/drehbuch.md) |
 | Für die Schulleitung | Schulleitungen | [PPTX](docs/praesentation/schulleitung/schulleitung.pptx) · [PDF](docs/praesentation/schulleitung/schulleitung.pdf) |
 | Für den Schulträger | Stadtverwaltung als Schulträger | [PPTX](docs/praesentation/schultraeger/schultraeger.pptx) · [PDF](docs/praesentation/schultraeger/schultraeger.pdf) |
-| Sicherheit, Datenschutz und Betrieb | IT-Leitung und Datenschutzbeauftragte des Schulträgers (gemeinsam für alle Anwendungen auf Basis von webkern) | [PDF](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) · [was in SchulPerfekt gilt](docs/sicherheit-und-betrieb.md) |
+| Sicherheit, Datenschutz und Betrieb | IT-Leitung und Datenschutzbeauftragte des Schulträgers (gemeinsam für alle Anwendungen auf Basis von coreperfect) | [PDF](https://github.com/klaus-liebler/coreperfect/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) · [was in SchulPerfekt gilt](docs/sicherheit-und-betrieb.md) |
 
 ## Technik
 

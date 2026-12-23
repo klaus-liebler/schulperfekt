@@ -14,7 +14,7 @@ using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Monitore;
 using SchulPerfekt.Domain.Vertretung;
 using SchulPerfekt.Fachregeln;
-using Webkern.Ressourcen;
+using CorePerfect.Ressourcen;
 
 namespace SchulPerfekt.Application.Monitore;
 

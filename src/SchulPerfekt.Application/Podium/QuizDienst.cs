@@ -12,7 +12,7 @@ using SchulPerfekt.Domain.Leistung;
 using SchulPerfekt.Domain.Podium;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Fachregeln;
-using Webkern.Ressourcen;
+using CorePerfect.Ressourcen;
 
 namespace SchulPerfekt.Application.Podium;
 

@@ -13,7 +13,7 @@ using SchulPerfekt.Domain.Organisation;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Infrastructure.Persistenz;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Infrastructure.Startdaten;
 

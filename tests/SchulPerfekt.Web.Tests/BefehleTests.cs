@@ -7,13 +7,13 @@ using SchulPerfekt.Web;
 using SchulPerfekt.Web.Components;
 using SchulPerfekt.Web.Components.Layout;
 
-using Webkern.Oberflaeche;
-using Webkern.Oberflaeche.Befehle;
-using Webkern.Oberflaeche.Suche;
+using CorePerfect.Oberflaeche;
+using CorePerfect.Oberflaeche.Befehle;
+using CorePerfect.Oberflaeche.Suche;
 
 namespace SchulPerfekt.Web.Tests;
 
-/// <summary>Befehlssuche und Tastaturbefehle (webkern): Gruppe „Befehle“ der Alles-Suche, Alt-Kürzel, Freigabe wie im Menü.</summary>
+/// <summary>Befehlssuche und Tastaturbefehle (coreperfect): Gruppe „Befehle“ der Alles-Suche, Alt-Kürzel, Freigabe wie im Menü.</summary>
 public sealed class BefehleTests
 {
     private static readonly Befehlsregister Register = Befehlsregister.Erstellen(SchulPerfektBefehle.Registrieren);
@@ -31,14 +31,14 @@ public sealed class BefehleTests
     [Fact]
     public void Jede_Seite_hat_einen_Befehl_oder_ist_ausgenommen()
     {
-        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
-        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, CorePerfect.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, CorePerfect.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
     }
 
     [Fact]
     public void Jede_Ansicht_hat_eine_feste_Nummer()
     {
-        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, CorePerfect.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
         Register.Befehle.Where(b => b.Ziel is not null).ShouldAllBe(b => b.Nummer != null);
         Hauptmenue.Punkte(_ => true, testanmeldung: true).ShouldAllBe(p => p.Nummer != null);
     }

@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//webkern//Testdatei//DE
+PRODID:-//coreperfect//Testdatei//DE
 BEGIN:VEVENT
 UID:herbstferien-20261017@example.org
 DTSTAMP:20261201T080000Z

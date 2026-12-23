@@ -27,18 +27,18 @@
   <ItemGroup>
     <!-- Beispielfolien für den Foyer-Monitor der Demoschule (erfunden) -->
     <EmbeddedResource Include="Startdaten\Folien\*.png" LogicalName="Demofolie.%(Filename)%(Extension)" />
-    <!-- Sprachpakete der Oberfläche (webkern, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
+    <!-- Sprachpakete der Oberfläche (coreperfect, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
     <EmbeddedResource Include="Sprachen\*.po" LogicalName="Sprachen.%(Filename).po" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Gemeinsame Bausteine (Git-Submodul extern/webkern): Befehlssuche und Tastaturbefehle -->
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Oberflaeche\Webkern.Oberflaeche.csproj" />
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit\Webkern.Sicherheit.csproj" />
+    <!-- Gemeinsame Bausteine (Git-Submodul extern/coreperfect): Befehlssuche und Tastaturbefehle -->
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Oberflaeche\CorePerfect.Oberflaeche.csproj" />
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Sicherheit\CorePerfect.Sicherheit.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SchulPerfekt.Web.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="CorePerfect.Personen.Pseudonym" Alias="Pseudonym" />
   </ItemGroup>
 </Project>

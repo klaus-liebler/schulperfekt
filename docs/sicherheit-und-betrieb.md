@@ -1,10 +1,10 @@
 # SchulPerfekt – Sicherheit und Betrieb
 
 > **Für Technik, Datenschutz und IT-Betrieb des Schulträgers.** Zielbild, Anforderungen und Präsentation stehen gemeinsam für
-> alle Systeme auf Basis von webkern:
-> [Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) ·
-> [Zielbild](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/zielbild.md) ·
-> [Anforderungen WK-…](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md).
+> alle Systeme auf Basis von coreperfect:
+> [Präsentation (PDF)](https://github.com/klaus-liebler/coreperfect/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) ·
+> [Zielbild](https://github.com/klaus-liebler/coreperfect/blob/main/docs/sicherheit-und-betrieb/zielbild.md) ·
+> [Anforderungen WK-…](https://github.com/klaus-liebler/coreperfect/blob/main/docs/sicherheit-und-betrieb/anforderungen.md).
 > Diese Seite nennt nur, was in SchulPerfekt anders ist (Systemprofil), und wie weit das Zielbild umgesetzt ist (Ist-Stand).
 > Architektur: [architektur.md](spezifikation/architektur.md), Servereinrichtung: [README-server.md](../deploy/server/README-server.md).
 
@@ -32,7 +32,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-101 | ✅ | Deploy-Kit aus webkern, eigene Dateien in `deploy/server`: framework, self-contained, docker. |
+| WK-101 | ✅ | Deploy-Kit aus coreperfect, eigene Dateien in `deploy/server`: framework, self-contained, docker. |
 | WK-102 | ✅ | PostgreSQL 17 im eigenen Container, kein veröffentlichter Port. |
 | WK-103 | ✅ | Kestrel bzw. Container nur auf `127.0.0.1`. |
 | WK-104 | ✅ | `X-Forwarded-*` und `X-Client-Zertifikat` nur aus `Proxy:Netze`. |
@@ -48,7 +48,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 | WK-201 | ⚠️ | HSTS nur in der nginx-Vorlage, nicht in der Anwendung. → NFA-23 |
 | WK-202 | ❌ | Keine CSP und kein `frame-ancestors` in der Anwendung; nosniff und Referrer-Policy nur in nginx. → NFA-23 |
 | WK-203 | ❌ | Kein Rate-Limiter in der Anwendung. → NFA-23 |
-| WK-204 | ✅ | Anmeldebremse je IP und Kennung (`Webkern.Sicherheit`). |
+| WK-204 | ✅ | Anmeldebremse je IP und Kennung (`CorePerfect.Sicherheit`). |
 | WK-205 | ✅ | EF Core mit Parametern, Antiforgery. |
 | WK-206 | ⚠️ | Uploads mit Größenlimit, Dateisignatur teilweise geprüft; Formelschutz für CSV und DTD-Sperre für XML nicht gefunden. → NFA-23 |
 | WK-207 | ⚠️ | TLS 1.2/1.3 und Umleitung in der Vorlage; `server_tokens off` und `limit_req` fehlen in `schulperfekt.conf`. → NFA-23 |
@@ -57,9 +57,9 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-301 | ✅ | ASP.NET Core Identity über den Baustein `Webkern.Sicherheit` (`AddAnmeldung` in `Startkonfiguration.cs`); systemeigen nur `Zugang/SchulPerfektBruecke.cs`. |
+| WK-301 | ✅ | ASP.NET Core Identity über den Baustein `CorePerfect.Sicherheit` (`AddAnmeldung` in `Startkonfiguration.cs`); systemeigen nur `Zugang/SchulPerfektBruecke.cs`. |
 | WK-302 | ✅ | `Anmeldung:Verfahren` (Saml, Oidc, Passwort, Passkey), getrennte Kacheln. |
-| WK-303 | ✅ | Sustainsys.Saml2 (`Webkern.Sicherheit`). Nicht gegen den Identitätsdienst des Landes geprüft. |
+| WK-303 | ✅ | Sustainsys.Saml2 (`CorePerfect.Sicherheit`). Nicht gegen den Identitätsdienst des Landes geprüft. |
 | WK-304 | ✅ | OpenID Connect mit Code-Flow. Nicht gegen einen echten Anbieter geprüft. |
 | WK-305 | ✅ | Mindestlänge 12; Zugangsbrief-Codes nur als SHA-256. |
 | WK-306 | ✅ | Identity-Sperre nach Fehlversuchen. |
@@ -94,7 +94,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Kit aus webkern (Submodul `extern/webkern`), hier nur die eigenen Dateien. |
+| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Kit aus coreperfect (Submodul `extern/coreperfect`), hier nur die eigenen Dateien. |
 | WK-502 | ⚠️ | `EnsureCreated` mit Prüfwert, keine EF-Migrationen (NFA-17: ab dem ersten Produktivbetrieb). |
 | WK-503 | ✅ | systemd-Härtung bzw. Container ohne Root (Kit). |
 | WK-504 | ✅ | SHA-256 und SBOM je Paket. |

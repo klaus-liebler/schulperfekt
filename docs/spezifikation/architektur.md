@@ -79,7 +79,7 @@ Nicht verwendet (wie VhsPerfekt): QuestPDF, MediatR, AutoMapper, FluentAssertion
 ## Struktur
 
 ```
-src/SchulPerfekt.Domain          Fachmodell: bitemporale Versionen, Ereignisse, Planstände, Prüfergebnis; keine Abhängigkeiten außer reinen Regelbausteinen aus webkern
+src/SchulPerfekt.Domain          Fachmodell: bitemporale Versionen, Ereignisse, Planstände, Prüfergebnis; keine Abhängigkeiten außer reinen Regelbausteinen aus coreperfect
 src/SchulPerfekt.Fachregeln      reine Regeln, die Server und PWA teilen (Fehlzeitbewertung, Bestätigungsstand, Validierung)
 src/SchulPerfekt.Application     Dienste je Modul, Ports (I…Speicher, IPostausgang, IKiAnbieter …), Rechteprüfung, Protokoll
 src/SchulPerfekt.Planung         Planungsschicht: Bausteinkatalog, Prüfer, Löser (OR-Tools), Begründungen (FK-05)
@@ -140,12 +140,12 @@ Die Tabellen stehen in [datenmodell.md](datenmodell.md) (aus dem Code erzeugt), 
 | Anlegen und Rückfragen (FA-3229, FA-3230) | Baustein `Anlegen` („+ ‹Objekt› hinzufügen“, modaler Dialog, Felder bleiben Teil der Seite, OK nur bei Erfolg geschlossen), `Hinzufuegen`, `Dialogknoepfe`; `Rueckfragen.BestaetigenAsync/LoeschenAsync` (Radzen-Dialog) vor allem Unumkehrbaren |
 | Fehlertolerante Suche (FA-3227) | `Fachregeln.Unscharf` (Normalisierung von Umlauten, ß, Akzenten; Präfix; Damerau-Levenshtein ≤ 1 bzw. 2); `Personenverzeichnis.SuchenAsync` bewertet die Namen der Schule im Arbeitsspeicher; Baustein `Personenauswahl` und Dialog `PersonZuordnenDialog` |
 | Schnellauswahl und Hilferuf (FK-16) | Baustein `Schnellauswahl` (<kbd>F8</kbd> über `verhalten.js`, Ziffern im Dialog), `Notfallbestaetigung` (rotes Vollbild), `Hilferufleiste` (Abfrage alle 5 s); Dienste `Schnellmeldung` (Krankmeldung Kind oder Beschäftigte) und `HilferufDienst` (Tabelle `Hilferuf`, Push über den Postausgang, Empfänger über vergebene Rollen inkl. „Ersthelfer“) |
-| Alles-Suche (FA-3231) | Dienst `Allessuche` mit `Rechtepruefer.LeserechtAsync` (Rollen einmal laden, je Treffer dieselben Schritte wie die Einzelprüfung; nur Kategorien ohne Protokollpflicht); Baustein `AllesSuchfeld` in der Kopfzeile mit der Gruppe „Befehle“ aus `BefehlsSuche` (webkern, Submodul `extern/webkern`, Registrierung `SchulPerfektBefehle`, FA-3237); <kbd>Strg</kbd>+<kbd>K</kbd>, <kbd>/</kbd>, <kbd>Alt</kbd>+Ziffer und <kbd>?</kbd> über `webkern.js` |
+| Alles-Suche (FA-3231) | Dienst `Allessuche` mit `Rechtepruefer.LeserechtAsync` (Rollen einmal laden, je Treffer dieselben Schritte wie die Einzelprüfung; nur Kategorien ohne Protokollpflicht); Baustein `AllesSuchfeld` in der Kopfzeile mit der Gruppe „Befehle“ aus `BefehlsSuche` (coreperfect, Submodul `extern/coreperfect`, Registrierung `SchulPerfektBefehle`, FA-3237); <kbd>Strg</kbd>+<kbd>K</kbd>, <kbd>/</kbd>, <kbd>Alt</kbd>+Ziffer und <kbd>?</kbd> über `coreperfect.js` |
 | Rechte (FK-01) | Rechteprüfung im Dienst; abgeleitete Rollen werden berechnet, ein Zwischenspeicher je Anfrage bzw. aus Ereignissen neu aufgebaut |
 | Planungsschicht (FK-05) | Bausteine als C#-Typen mit Prüflogik; CP-SAT-Modell wird aus aktiven Regeln erzeugt; unabhängiger Prüfer prüft jedes Ergebnis |
 | KI (FK-10) | Port `IKiAnbieter` mit Funktionen und JSON-Schema; Pseudonymisierer davor; Mock und Cloud-Adapter (z. B. Claude), lokal später |
 | Landesprofile | Daten im Repository (`landesprofile/bw`, `landesprofile/nrw`), beim Start versioniert eingelesen; Pilot NRW |
-| Ferien und Feiertage (FA-328) | Baustein `Webkern.Kalender` (webkern, Submodul `extern/webkern`): `Ferienkalender.Lesen` liest die hochgeladene .ics-Datei, `Feiertage.Fuer` berechnet je Bundesland; kein Netzabruf. Reine Regeln in `Schulkalender`, Import in `StundenplanDienst`; auch die Demoschule wird so vorbelegt |
+| Ferien und Feiertage (FA-328) | Baustein `CorePerfect.Kalender` (coreperfect, Submodul `extern/coreperfect`): `Ferienkalender.Lesen` liest die hochgeladene .ics-Datei, `Feiertage.Fuer` berechnet je Bundesland; kein Netzabruf. Reine Regeln in `Schulkalender`, Import in `StundenplanDienst`; auch die Demoschule wird so vorbelegt |
 | Offline (FA-503) | PWA hält Tagesplan, Lerngruppen und Erklärungen des Tages in IndexedDB; Erfassungen als Ereignisse mit Gerätezeit, Abgleich nach FK-07 R4 |
 
 ## Geräteverwaltung Android

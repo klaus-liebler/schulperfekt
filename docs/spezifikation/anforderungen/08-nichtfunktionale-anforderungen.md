@@ -17,7 +17,7 @@
 | NFA-13 | Erweiterbarkeit | Landesprofile, Adapter und Module ohne Änderung des Kerns ergänzbar |
 | NFA-14 | Nachvollziehbarkeit | Protokolle unveränderlich (Anhängen mit Prüfsumme), Aufbewahrung konfigurierbar |
 | NFA-15 | Qualität | automatisierte Tests für Rechte und Grenzfälle, Browserprüfung der Oberfläche, Architekturtests für Datenregeln |
-| NFA-16 | Sprache | Fachcode auf Deutsch (Konvention aus VhsPerfekt). Oberfläche Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch (Sprachpakete nach webkern WK-701 ff., Wahl je Konto, Cookie oder Browser). Umgestellt sind Kopf, Menü, Befehlssuche und Anmeldung; Seiteninhalte und die App folgen schrittweise. Formate, Dokumente und Protokoll bleiben deutsch. |
+| NFA-16 | Sprache | Fachcode auf Deutsch (Konvention aus VhsPerfekt). Oberfläche Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch (Sprachpakete nach coreperfect WK-701 ff., Wahl je Konto, Cookie oder Browser). Umgestellt sind Kopf, Menü, Befehlssuche und Anmeldung; Seiteninhalte und die App folgen schrittweise. Formate, Dokumente und Protokoll bleiben deutsch. |
 | NFA-17 | Datenbank | PostgreSQL für Mehrschulbetrieb; Schema mit Migrationen ab dem ersten Produktivbetrieb |
 | NFA-18 | Massenvorgänge | Trockenlauf des Schuljahreswechsels für eine Schule mit 2.000 Schüler/innen unter 5 Minuten (Entscheidung 22.11.2026, Fachkonzept FK-03) |
 | NFA-19 | Signatur | Signaturen nach anerkannten Formaten (PDF: PAdES-B-B/-B-T, Mail: S/MIME, Nachrichten: JWS/CMS), Algorithmen nach BSI TR-02102 (z. B. ECDSA P-256 mit SHA-256) ⚑ prüfen; private Nutzerschlüssel nicht exportierbar im Browser; Schlüssel der Zertifizierungsstelle getrennt vom Anwendungsserver gesichert |
@@ -26,8 +26,8 @@
 
 ### Sicherheit und Betrieb: Umsetzung des Zielbilds
 
-Das Zielbild und die Anforderungen `WK-…` gelten gemeinsam für alle Systeme auf Basis von webkern
-([Anforderungen](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md)). Hier stehen
+Das Zielbild und die Anforderungen `WK-…` gelten gemeinsam für alle Systeme auf Basis von coreperfect
+([Anforderungen](https://github.com/klaus-liebler/coreperfect/blob/main/docs/sicherheit-und-betrieb/anforderungen.md)). Hier stehen
 nur die Lücken von SchulPerfekt; der Stand je WK-Nummer steht in [sicherheit-und-betrieb.md](../../sicherheit-und-betrieb.md).
 
 | ID | Bereich | Anforderung |
@@ -39,7 +39,7 @@ nur die Lücken von SchulPerfekt; der Stand je WK-Nummer steht in [sicherheit-un
 | NFA-26 | Betroffenenrechte | Auskunft nach Art. 15 DSGVO als Gesamtexport je Person; Löschfristen je Datenart aus dem Landesprofil mit allgemeinem Löschlauf (WK-408, WK-409; konkretisiert NFA-08). |
 | NFA-27 | Betriebsanbindung | Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit` (mit Datenbank), `/gesund/version` (WK-505 bis WK-509). |
 | NFA-28 | Prüfbarkeit | Getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, TOM und ASVS-Checkliste (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
-| NFA-29 | Deploy-Kit | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in webkern (`extern/webkern`). |
+| NFA-29 | Deploy-Kit | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in coreperfect (`extern/coreperfect`). |
 | NFA-30 | Bilder ohne Aufnahmeort | Jeder Dienst, der Bilder speichert (Mangel, Fundstück, Beleg, Quizbild, Monitorfolie), entfernt vorher Aufnahmeort, Gerätedaten und Anhängsel; ein Bild, das sich nicht lesen lässt, wird abgelehnt (WK-1210). Umgesetzt 22.12.2026; früher gespeicherte Bilder bleiben unverändert. |
 
 ### Umsetzungsstand NFA-21 (22.11.2026)

@@ -1,5 +1,5 @@
 using SchulPerfekt.Domain.Gemeinsam;
-using Webkern.Ressourcen;
+using CorePerfect.Ressourcen;
 
 namespace SchulPerfekt.Application.Kern;
 

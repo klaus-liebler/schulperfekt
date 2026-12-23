@@ -24,6 +24,6 @@
     <Compile Include="..\Gemeinsam\*.cs" Link="Gemeinsam\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <Using Include="Webkern.Personen.Pseudonym" Alias="Pseudonym" />
+    <Using Include="CorePerfect.Personen.Pseudonym" Alias="Pseudonym" />
   </ItemGroup>
 </Project>

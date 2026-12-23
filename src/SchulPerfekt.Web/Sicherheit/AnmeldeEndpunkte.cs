@@ -10,7 +10,7 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Domain.Mandanten;
 using SchulPerfekt.Domain.Personen;
-using Webkern.Sicherheit;
+using CorePerfect.Sicherheit;
 using SchulPerfekt.Web.Zugang;
 
 namespace SchulPerfekt.Web.Sicherheit;

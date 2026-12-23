@@ -1,6 +1,6 @@
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Stundenplan;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Stundenplan;
 

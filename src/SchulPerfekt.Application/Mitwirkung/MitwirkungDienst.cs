@@ -9,7 +9,7 @@ using SchulPerfekt.Domain.Dokumente;
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Mitwirkung;
 using SchulPerfekt.Domain.Personen;
-using Webkern.Abstimmungen;
+using CorePerfect.Abstimmungen;
 
 namespace SchulPerfekt.Application.Mitwirkung;
 

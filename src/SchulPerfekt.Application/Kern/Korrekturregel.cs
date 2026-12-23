@@ -1,5 +1,5 @@
 using SchulPerfekt.Domain.Gemeinsam;
-using Korrekturfrist = Webkern.Ablauf.Korrekturfrist;
+using Korrekturfrist = CorePerfect.Ablauf.Korrekturfrist;
 
 namespace SchulPerfekt.Application.Kern;
 

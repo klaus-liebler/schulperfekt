@@ -12,7 +12,7 @@ using SchulPerfekt.Domain.Klassenbuch;
 using SchulPerfekt.Domain.Leistung;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Domain.Termine;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Termine;
 

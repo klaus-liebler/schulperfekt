@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SchulPerfekt.Application.Stundenplan;
 using SchulPerfekt.Application.Termine;
 using SchulPerfekt.Tests.Gemeinsam;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Tests;
 

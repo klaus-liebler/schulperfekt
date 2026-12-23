@@ -9,14 +9,14 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Infrastructure.Startdaten;
 using SchulPerfekt.Tests.Gemeinsam;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Tests;
 
 /// <summary>Eigene Demoschule für den Schuljahreskalender, damit geänderte Ferien keine anderen Abläufe stören.</summary>
 public sealed class KalenderUmgebung : Testumgebung;
 
-/// <summary>Ferien aus der amtlichen Kalenderdatei und berechnete Feiertage (UC-301, FA-328). Ferien über Kennung und Zeitraum prüfen: Wie der Titel heißt, entscheidet Webkern.Kalender.</summary>
+/// <summary>Ferien aus der amtlichen Kalenderdatei und berechnete Feiertage (UC-301, FA-328). Ferien über Kennung und Zeitraum prüfen: Wie der Titel heißt, entscheidet CorePerfect.Kalender.</summary>
 public sealed class FerienimportTests(KalenderUmgebung umgebung) : IClassFixture<KalenderUmgebung>
 {
     private static byte[] Datei(params (string Uid, string Name, string Von, string Danach)[] ferien) => Encoding.UTF8.GetBytes(

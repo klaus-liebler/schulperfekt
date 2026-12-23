@@ -13,7 +13,7 @@ using SchulPerfekt.Infrastructure.Startdaten;
 using SchulPerfekt.Web.Sicherheit;
 
 using SchulPerfekt.Web.Zugang;
-using Webkern.Sicherheit;
+using CorePerfect.Sicherheit;
 
 namespace SchulPerfekt.Web;
 
@@ -76,8 +76,8 @@ public static class Startkonfiguration
                     return Task.CompletedTask;
                 };
             });
-        // Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete dieses Systems vor denen von webkern.
-        Webkern.Oberflaeche.Sprache.SprachenErweiterungen.AddWebkernSprachen(builder.Services, builder.Configuration, typeof(Components.App).Assembly);
+        // Mehrsprachige Oberfläche (coreperfect, WK-701 ff.): Sprachpakete dieses Systems vor denen von coreperfect.
+        CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.AddCorePerfectSprachen(builder.Services, builder.Configuration, typeof(Components.App).Assembly);
         builder.Services.AddAuthorization();
         if (schulung.Aktiv)
         {
@@ -88,7 +88,7 @@ public static class Startkonfiguration
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<Arbeitsbereich>();
         builder.Services.AddScoped<Application.Bedienhilfen.Allessuche>();
-        Webkern.Oberflaeche.BefehleErweiterungen.AddBefehle(builder.Services, SchulPerfektBefehle.Registrieren);   // Befehlssuche, Tastaturbefehle (webkern)
+        CorePerfect.Oberflaeche.BefehleErweiterungen.AddBefehle(builder.Services, SchulPerfektBefehle.Registrieren);   // Befehlssuche, Tastaturbefehle (coreperfect)
         builder.Services.AddScoped<Application.Bedienhilfen.Schnellmeldung>();
         builder.Services.AddScoped<Application.Notfall.HilferufDienst>();
         builder.Services.AddSingleton<Proxyvertrauen>();
@@ -274,7 +274,7 @@ public static class Startkonfiguration
         app.UseStaticFiles();
         app.UseAnmeldung();
         app.UseAuthentication();
-        Webkern.Oberflaeche.Sprache.SprachenErweiterungen.UseWebkernSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
+        CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.UseCorePerfectSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
         app.UseAuthorization();
         // nach der Anmeldung: Formular-Token gehören zur angemeldeten Person (sonst schlagen Formulare angemeldeter Personen fehl)
         app.UseAntiforgery();
@@ -299,7 +299,7 @@ public static class Startkonfiguration
         // Uhr des Servers für die App (im Schulungsbetrieb die Spielzeit, FK-14 R5)
         app.MapGet("/api/uhr", (TimeProvider uhr) => Results.Ok(new { Jetzt = uhr.GetUtcNow(), Tempo = uhr is Spielzeit s ? s.Tempo : 1.0 })).AllowAnonymous();
         app.MapAnmeldung();
-        Webkern.Oberflaeche.Sprache.SprachenErweiterungen.MapWebkernSprachen(app);
+        CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.MapCorePerfectSprachen(app);
         Sicherheit.AnmeldeEndpunkte.Abbilden(app);
         Api.Endpunkte.Abbilden(app);
         Api.Oeffentlich.Abbilden(app);

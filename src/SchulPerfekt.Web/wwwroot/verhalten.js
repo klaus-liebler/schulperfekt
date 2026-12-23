@@ -39,7 +39,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', starten); else starten();
 })();
 
-// Alles-Suche (FA-3231): Strg+K bzw. „/“ springt in das Suchfeld der Kopfzeile – das erledigt jetzt webkern.js
+// Alles-Suche (FA-3231): Strg+K bzw. „/“ springt in das Suchfeld der Kopfzeile – das erledigt jetzt coreperfect.js
 // (SchulPerfektBefehle.Suchfeld), zusammen mit Alt+1 … Alt+0 und der Kürzelübersicht mit „?“.
 
 // Schnellauswahl (FK-16): F8 öffnet sie überall in der Verwaltung (Sekretariat und Schulleitung).

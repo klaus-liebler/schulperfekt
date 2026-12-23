@@ -1,13 +1,13 @@
 @*
     Alles-Suche in der Kopfzeile (FA-3231, nach VhsPerfekt „GlobaleSuche“): zuerst die Gruppe „Befehle“ (Ansichten, Formulare, Aktionen aus der
-    webkern-Befehlssuche, SchulPerfektBefehle), dann Personen, Klassen, Räume, Schlüssel und Mängel, fehlertolerant. Es erscheint nur, was die
-    angemeldete Person lesen bzw. öffnen darf. Tastatur: Strg+K oder / springt hinein (webkern.js), Pfeile wählen, Eingabe öffnet.
+    coreperfect-Befehlssuche, SchulPerfektBefehle), dann Personen, Klassen, Räume, Schlüssel und Mängel, fehlertolerant. Es erscheint nur, was die
+    angemeldete Person lesen bzw. öffnen darf. Tastatur: Strg+K oder / springt hinein (coreperfect.js), Pfeile wählen, Eingabe öffnet.
 *@
 @using SchulPerfekt.Application.Bedienhilfen
 @implements IDisposable
 @inject SchulPerfekt.Web.Sicherheit.Arbeitsbereich Arbeit
 @inject NavigationManager Nav
-@inject Webkern.Oberflaeche.Suche.BefehlsSuche Befehlssuche
+@inject CorePerfect.Oberflaeche.Suche.BefehlsSuche Befehlssuche
 @inject IJSRuntime JS
 
 <div class="sc-allessuche" @onfocusout="ZuklappenSpaeter" role="search">
@@ -95,11 +95,11 @@
         {
             try
             {
-                await JS.InvokeVoidAsync("webkern.ausfuehren", t.Ziel[AktionPraefix.Length..]);
+                await JS.InvokeVoidAsync("coreperfect.ausfuehren", t.Ziel[AktionPraefix.Length..]);
             }
             catch (JSException)
             {
-                // webkern.js nicht geladen: Aktion entfällt
+                // coreperfect.js nicht geladen: Aktion entfällt
             }
             catch (JSDisconnectedException)
             {

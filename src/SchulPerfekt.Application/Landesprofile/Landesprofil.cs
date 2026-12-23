@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SchulPerfekt.Application.Daten;
 using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Mandanten;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Landesprofile;
 
@@ -17,7 +17,7 @@ public sealed record Landesprofil
 
     public required string Name { get; init; }
 
-    /// <summary>Land, dessen gesetzliche Feiertage gelten (berechnet mit Webkern.Kalender; Ferien kommen aus der amtlichen Kalenderdatei, UC-301).</summary>
+    /// <summary>Land, dessen gesetzliche Feiertage gelten (berechnet mit CorePerfect.Kalender; Ferien kommen aus der amtlichen Kalenderdatei, UC-301).</summary>
     public required Bundesland Bundesland { get; init; }
 
     public int Version { get; init; }

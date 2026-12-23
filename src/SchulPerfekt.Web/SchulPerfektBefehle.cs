@@ -8,13 +8,13 @@ using SchulPerfekt.Domain.Identitaet;
 using SchulPerfekt.Web.Components.Layout;
 using SchulPerfekt.Web.Sicherheit;
 
-using Webkern.Oberflaeche.Befehle;
-using Webkern.Sprache;
+using CorePerfect.Oberflaeche.Befehle;
+using CorePerfect.Sprache;
 
 namespace SchulPerfekt.Web;
 
 /// <summary>
-/// Befehle für die Alles-Suche (Gruppe „Befehle“) und die Tastaturbefehle (webkern): alle Menüpunkte mit derselben Freigabe wie im Menü
+/// Befehle für die Alles-Suche (Gruppe „Befehle“) und die Tastaturbefehle (coreperfect): alle Menüpunkte mit derselben Freigabe wie im Menü
 /// (eigene Rollen, <see cref="Hauptmenue"/>), dazu Unterseiten ohne eigenen Menüpunkt. Jede Ansicht hat eine feste Nummer für
 /// Alt+Nummer (Schema in <see cref="Hauptmenue"/>, FA-3237); Strg+K oder „/“ springen wie bisher in die Alles-Suche (FA-3231).
 /// </summary>
@@ -85,7 +85,7 @@ public static class SchulPerfektBefehle
             .Ansicht("Meine Rechte", "rechte", "rollen berechtigung zugriff", nummer: 121)
             .Ansicht("Anmeldung und Sicherheit", "konto/sicherheit", "passwort zweiter faktor passkey", nummer: 122)
             .Ansicht("Zugänge verwalten", "verwaltung/zugaenge", "zugangslink sperren zweiter faktor", nummer: 123, pruefung: Hat(Rolle.Systemverwaltung)));
-        b.Aktion("Tastenkürzel anzeigen", "webkern:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Hilfe");
+        b.Aktion("Tastenkürzel anzeigen", "coreperfect:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Hilfe");
 
         b.Ausnehmen("/anmelden", "Anmeldeseite")
             .Ausnehmen("/anmelden/zweiter-faktor", "Schritt innerhalb der Anmeldung")

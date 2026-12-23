@@ -36,6 +36,6 @@ Die Module 23 bis 31 haben inzwischen eine erste Oberfläche; in der Schulwoche 
 
 ## „Sicherheit, Datenschutz und Betrieb“
 
-Gemeinsam für alle Anwendungen auf Basis von webkern, gepflegt im webkern-Repository
-([PDF](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)).
+Gemeinsam für alle Anwendungen auf Basis von coreperfect, gepflegt im coreperfect-Repository
+([PDF](https://github.com/klaus-liebler/coreperfect/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)).
 Was davon in SchulPerfekt gilt: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).

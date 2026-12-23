@@ -12,7 +12,7 @@ using SchulPerfekt.Domain.Gemeinsam;
 using SchulPerfekt.Domain.Personen;
 using SchulPerfekt.Domain.Stundenplan;
 using SchulPerfekt.Domain.Vertretung;
-using Webkern.Kalender;
+using CorePerfect.Kalender;
 
 namespace SchulPerfekt.Application.Stundenplan;
 
